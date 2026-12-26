@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "phase": 0,
+  "generator": "scripts/verify_phase0.py",
+  "started_at": "2026-12-26T12:49:03+00:00",
+  "finished_at": "2026-12-26T12:52:07+00:00",
+  "state": "pre-commit",
+  "commit": "7b0e4b299f14cf7044d0a9611aa482034d025b66",
+  "tree_digest": "c135fc2b99bd55f30830d20af5ef8c857e8ff0bc075feac734d0fc46ab5b0a22",
+  "tools": {
+    "python": "3.14.10",
+    "git": "2.53.0"
+  },
+  "results": [
+    {
+      "requirement_id": "P0-AC01",
+      "task_id": "P0.1",
+      "check": "repository_identity",
+      "description": "The only remote is the official one for fetch and push, the branch is the Phase 0 branch (or main, once a commit is approved) and it descends from the baseline commit.",
+      "started_at": "2026-12-26T12:49:03+00:00",
+      "status": "PASS",
+      "command": "git remote; git remote get-url; git branch --show-current; git merge-base --is-ancestor",
+      "exit_code": 0,
+      "details": {
+        "urls": [
+          "https://github.com/Faizanpatel10/universal-ai-governance"
+        ],
+        "branch": "phase-0/repository-foundation",
+        "head": "7b0e4b299f14cf7044d0a9611aa482034d025b66",
+        "working_tree_status": [
+          " M README.md",
+          "?? .gitignore",
+          "?? 01-ai-governance/README.md",
+          "?? 02-testing-and-validation/README.md",
+          "?? 03-independent-enforcement/README.md",
+          "?? AGENTS.md",
+          "?? CLAUDE.md",
+          "?? THIRD_PARTY_NOTICES.md",
+          "?? docs/ARCHITECTURE.md",
+          "?? docs/PROJECT_STATE.md",
+          "?? docs/ROADMAP.md",
+          "?? governance/RULES.md",
+          "?? governance/upstream-registry.json",
+          "?? scripts/fault_inject.py",
+          "?? scripts/snapshot_upstreams.py",
+          "?? scripts/validate_inventory.py",
+          "?? scripts/verify_phase0.py",
+          "?? tests/fixtures.py",
+          "?? tests/test_fault_inject.py",
+          "?? tests/test_inventory_validator.py",
+          "?? tests/test_phase0_checks.py",
+          "?? tests/test_verify_phase0.py",
+          "?? verification/README.md",
+          "?? verification/acceptance/phase-0.json"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P0-AC02",
+      "task_id": "P0.2",
+      "check": "group_directories",
+      "description": "The three group directories exist and each README table matches its registry entries, including status. No Markdown file links to a GitHub repository outside the registry.",
+      "started_at": "2026-12-26T12:49:03+00:00",
+      "status": "PASS",
+      "command": "compare group README tables with the registry",
+      "exit_code": null,
+      "details": {
+        "listed": {
+          "01-ai-governance": 6,
+          "02-testing-and-validation": 7,
+          "03-independent-enforcement": 8
+        }
+      }
+    },
+    {
+      "requirement_id": "P0-AC03",
+      "task_id": "P0.3",
+      "check": "registry_valid",
+      "description": "The registry holds exactly the 21 required repositories split 6/7/8 with valid statuses, and claims no integration: every entry is INVENTORIED and NOT_RUN.",
+      "started_at": "2026-12-26T12:49:03+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/validate_inventory.py",
+      "exit_code": 0,
+      "details": {
+        "output": [
+          "VALID: 21 repositories",
+          "  01-ai-governance: 6",
+          "  02-testing-and-validation: 7",
+          "  03-independent-enforcement: 8"
+        ]
+      },
+      "artifact": "verification/evidence/phase-0/logs/registry_valid.log"
+    },
+    {
+      "requirement_id": "P0-AC04",
+      "task_id": "P0.3",
+      "check": "upstream_observed",
+      "description": "Every registry entry was read from GitHub, none is archived, and licenses agree with the snapshot or a pinned manual review.",
+      "started_at": "2026-12-26T12:49:03+00:00",
+      "status": "PASS",
+      "command": "compare upstream-snapshot.json with the registry (offline)",
+      "exit_code": null,
+      "details": {
+        "snapshot_fetched_at": "2026-12-26T11:14:09+00:00",
+        "observed": 21,
+        "gsd_lineage": {
+          "predecessor": "gsd-build/get-shit-done",
+          "predecessor_archived": true,
+          "readme_links_to_successor": true,
+          "successor": "https://github.com/open-gsd/gsd-core"
+        }
+      }
+    },
+    {
+      "requirement_id": "P0-AC05",
+      "task_id": "P0.4",
+      "check": "unit_tests",
+      "description": "Every unit test that is defined runs and passes with none skipped, including rejection of invalid inventories.",
+      "started_at": "2026-12-26T12:49:03+00:00",
+      "status": "PASS",
+      "command": "python3 -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "details": {
+        "counts": {
+          "ran": 143,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 143,
+          "defined": 143
+        }
+      },
+      "artifact": "verification/evidence/phase-0/logs/unit_tests.log"
+    },
+    {
+      "requirement_id": "P0-AC06",
+      "task_id": "P0.4",
+      "check": "fault_injection",
+      "description": "Each deliberately disabled check makes a test assertion fail. A fault that merely crashes the code does not count.",
+      "started_at": "2026-12-26T12:49:19+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/fault_inject.py",
+      "exit_code": 0,
+      "details": {
+        "detected": "93",
+        "injected": "93"
+      },
+      "artifact": "verification/evidence/phase-0/logs/fault_injection.log"
+    },
+    {
+      "requirement_id": "P0-AC07",
+      "task_id": "P0.5",
+      "check": "governance_documents",
+      "description": "Every canonical rule is present in its recorded wording, and the agent instruction files exist, are linked and contain the hard stops. Not checked: whether the rules are right or followed.",
+      "started_at": "2026-12-26T12:52:02+00:00",
+      "status": "PASS",
+      "command": "compare rules with their recorded wording; look for required instructions and links",
+      "exit_code": null,
+      "details": {}
+    },
+    {
+      "requirement_id": "P0-AC08",
+      "task_id": "P0.6",
+      "check": "state_and_plan_documents",
+      "description": "Project state, architecture and roadmap documents contain the required sections with content, and each roadmap acceptance criterion is present in its recorded wording. Not checked: whether the content is right.",
+      "started_at": "2026-12-26T12:52:02+00:00",
+      "status": "PASS",
+      "command": "look for required sections; compare roadmap criteria with their recorded wording",
+      "exit_code": null,
+      "details": {}
+    },
+    {
+      "requirement_id": "P0-AC09",
+      "task_id": "P0.3",
+      "check": "notices_cover_inventory",
+      "description": "Third-party notices list exactly the registry entries, each with its license identifier.",
+      "started_at": "2026-12-26T12:52:02+00:00",
+      "status": "PASS",
+      "command": "match THIRD_PARTY_NOTICES.md rows to the registry",
+      "exit_code": null,
+      "details": {}
+    },
+    {
+      "requirement_id": "P0-AC10",
+      "task_id": "P0.7",
+      "check": "license_preserved",
+      "description": "LICENSE is byte-identical to the baseline.",
+      "started_at": "2026-12-26T12:52:02+00:00",
+      "status": "PASS",
+      "command": "sha256sum LICENSE; git diff --quiet 7b0e4b2 -- LICENSE",
+      "exit_code": 0,
+      "details": {
+        "sha256": "75aa6e7ba0e3635e622ab4874f85177ecb0f5820640499df07bc2400969f05db"
+      }
+    },
+    {
+      "requirement_id": "P0-AC11",
+      "task_id": "P0.7",
+      "check": "existing_files_preserved",
+      "description": "No baseline file was deleted or renamed and the original README text is intact.",
+      "started_at": "2026-12-26T12:52:02+00:00",
+      "status": "PASS",
+      "command": "git ls-tree; git diff --name-status 7b0e4b2",
+      "exit_code": null,
+      "details": {
+        "baseline_files": [
+          "LICENSE",
+          "README.md"
+        ],
+        "tracked_changes": [
+          "M\tREADME.md"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P0-AC12",
+      "task_id": "P0.7",
+      "check": "diff_clean",
+      "description": "Changed and new files have no whitespace errors or conflict markers.",
+      "started_at": "2026-12-26T12:52:02+00:00",
+      "status": "PASS",
+      "command": "git diff --check (tracked); git diff --no-index --check (untracked)",
+      "exit_code": null,
+      "details": {
+        "untracked_files_checked": 27
+      }
+    },
+    {
+      "requirement_id": "P0-AC13",
+      "task_id": "P0.7",
+      "check": "secret_scan",
+      "description": "A pattern scan that is first shown to detect canaries finds no credential or personal data in the working tree, index or commits, and no links. The scan is not comprehensive.",
+      "started_at": "2026-12-26T12:52:02+00:00",
+      "status": "PASS",
+      "command": "pattern scan inside verify_phase0.py",
+      "exit_code": null,
+      "details": {
+        "files_scanned": 29,
+        "commits_scanned": 1,
+        "patterns": 14,
+        "gitleaks": {
+          "status": "PASS",
+          "version": "8.30.1",
+          "binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+          "network": "disabled",
+          "planted_token_detected": true,
+          "scans": [
+            {
+              "scope": "tracked, staged and untracked files",
+              "exit_code": 0,
+              "findings": 0,
+              "scanned": "31 files"
+            },
+            {
+              "scope": "full Git history",
+              "exit_code": 0,
+              "findings": 0,
+              "scanned": "1 commits"
+            }
+          ]
+        },
+        "limitation": "A short pattern list is not comprehensive; no finding is not proof of no secret."
+      }
+    },
+    {
+      "requirement_id": "P0-AC14",
+      "task_id": "P0.7",
+      "check": "publication_state",
+      "description": "Before an approved commit: no local ref holds a commit beyond the baseline and the official remote refs are unchanged. After one: HEAD holds exactly the verified files, and only the expected branches hold new commits. Not checked: whether the owner approved.",
+      "started_at": "2026-12-26T12:52:06+00:00",
+      "status": "PASS",
+      "command": "git ls-remote origin; git rev-list --all --not <baseline>",
+      "exit_code": 0,
+      "details": {
+        "state": "pre-commit",
+        "remote_refs": {
+          "HEAD": "7b0e4b299f14cf7044d0a9611aa482034d025b66",
+          "refs/heads/main": "7b0e4b299f14cf7044d0a9611aa482034d025b66"
+        },
+        "local_commits_beyond_baseline": 0,
+        "limitation": "Shows what was committed and pushed, not whether the owner approved it."
+      }
+    }
+  ],
+  "artifacts": {
+    "verification/evidence/phase-0/upstream-snapshot.json": "fced8943479155fbb5634f013e2f4bcd0bd80085f33df79d0a51d358ef0ab309",
+    "verification/evidence/phase-0/logs/registry_valid.log": "730d41bdfe2807524c69e8a489268c774f6a18632b0e28a218752ccba8b023b7",
+    "verification/evidence/phase-0/logs/unit_tests.log": "7058b72cd68f845cbdb6c4552f5c57e77c8cf76cc1328317696393b7f0b41a88",
+    "verification/evidence/phase-0/logs/fault_injection.log": "206d0f745736574700e3d77801b20ab01cfe4478a2ce0d4edce1d93b5da092e4"
+  },
+  "summary": {
+    "PASS": 14
+  },
+  "verdict": "VERIFIED_PASS",
+  "scope": "Phase 0 foundation only. No upstream tool was installed, integrated or run.",
+  "limitations": [
+    "Verifier and code under test share an author; this is not independent verification.",
+    "Evidence is not tamper-proof.",
+    "Document checks notice missing or changed text, not whether it is right or followed.",
+    "Secret scanning is not comprehensive."
+  ],
+  "human_approval": null
+}

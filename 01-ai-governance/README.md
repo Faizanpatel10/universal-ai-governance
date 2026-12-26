@@ -1,0 +1,29 @@
+# Group 01: AI governance
+
+How an agent plans, records decisions, grounds itself in real documentation and resumes work. Integration is Phase 1.
+
+**Status:** every entry below is `INVENTORIED`: listed and identified only. Nothing in this group is installed, configured, integrated or verified. The `../governance/upstream-registry.json` file is the source of truth for status and risk notes, and Phase 0 verification fails if this table differs from it.
+
+| ID | Upstream | Intended capability | License | Status |
+|---|---|---|---|---|
+| GOV-01 | [Superpowers](https://github.com/obra/superpowers) | TDD, verification before completion, systematic debugging, planning, requirements compliance, code review | MIT | INVENTORIED |
+| GOV-02 | [GitHub Spec Kit](https://github.com/github/spec-kit) | Specification-driven development, project constitutions, requirements and acceptance criteria, traceability | MIT | INVENTORIED |
+| GOV-03 | [Context7](https://github.com/upstash/context7) | Version-specific library documentation over MCP to reduce invented API usage | MIT | INVENTORIED |
+| GOV-04 | [GSD Core](https://github.com/open-gsd/gsd-core) | Persistent project context, phase-based implementation, fresh-session recovery, gap detection | MIT | INVENTORIED |
+| GOV-05 | [AGENTS.md](https://github.com/agentsmd/agents.md) | Persistent repository instructions readable by several coding agents | MIT | INVENTORIED |
+| GOV-06 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | Structured change proposals for existing projects, specification management, change tracking | MIT | INVENTORIED |
+
+## To investigate in Phase 1
+
+| ID | Questions |
+|---|---|
+| GOV-01 | Which verification, debugging and review workflows can be adopted without conflicting with the rules in `governance/RULES.md`? |
+| GOV-02 | Constitutions, requirement traceability and implementation verification: what is enforced by tooling and what is prompt text only? |
+| GOV-03 | How is documentation pinned to a library version? What leaves the machine, under which terms and limits? |
+| GOV-04 | Context management, phase tracking and recovery. Which exact version to pin? |
+| GOV-05 | Which agents read the file, and how does instruction precedence differ between them? |
+| GOV-06 | Change proposals on an existing codebase, and how implementation is tracked against them. |
+
+## Workflow selection (proposed, not yet evaluated)
+
+GOV-02, GOV-04 and GOV-06 overlap. A project should use **at most one** of them as its specification workflow. See [the architecture notes](../docs/ARCHITECTURE.md#workflow-selection).
