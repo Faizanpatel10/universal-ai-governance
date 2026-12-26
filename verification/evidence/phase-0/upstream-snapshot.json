@@ -1,0 +1,585 @@
+{
+  "schema_version": 1,
+  "generator": "scripts/snapshot_upstreams.py",
+  "fetched_at": "2026-12-26T11:14:09+00:00",
+  "tool": "gh version 2.105.0 (2026-11-17)",
+  "repositories": [
+    {
+      "id": "GOV-01",
+      "url": "https://github.com/obra/superpowers",
+      "full_name": "obra/superpowers",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-25T21:18:50Z",
+      "head_commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "latest_release": {
+        "tag": "v7.1.0",
+        "published_at": "2026-12-12T00:03:32Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "GOV-02",
+      "url": "https://github.com/github/spec-kit",
+      "full_name": "github/spec-kit",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-24T21:53:14Z",
+      "head_commit": "571736d35db0f0611f2faf90bc0703f2eb632670",
+      "latest_release": {
+        "tag": "v1.5.1",
+        "published_at": "2026-12-15T17:14:11Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "28a50fa22639e32febe14e4ffc7a732b0ba8c90a",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "GOV-03",
+      "url": "https://github.com/upstash/context7",
+      "full_name": "upstash/context7",
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-25T16:15:26Z",
+      "head_commit": "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8",
+      "latest_release": {
+        "tag": "@upstash/context7-mcp@4.9.20",
+        "published_at": "2026-12-25T11:01:32Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "17900de42d69131467aaa7a53fa88b92d238dc63",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "GOV-04",
+      "url": "https://github.com/open-gsd/gsd-core",
+      "full_name": "open-gsd/gsd-core",
+      "archived": false,
+      "fork": false,
+      "default_branch": "next",
+      "pushed_at": "2026-12-26T10:46:03Z",
+      "head_commit": "1bc221d3fb13bf7d4150ce97c13eb77c19fa8102",
+      "latest_release": {
+        "tag": "v1.25.0",
+        "published_at": "2026-12-12T15:03:03Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "d47f8ea21c0c46de01da7f0f61f92d4bee44631b",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "GOV-05",
+      "url": "https://github.com/agentsmd/agents.md",
+      "full_name": "agentsmd/agents.md",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-09-10T18:46:16Z",
+      "head_commit": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+      "latest_release": null,
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "e5ad2c5aa30343f143a5c418004ca1a8d2cfaff4",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "GOV-06",
+      "url": "https://github.com/Fission-AI/OpenSpec",
+      "full_name": "Fission-AI/OpenSpec",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-25T17:01:54Z",
+      "head_commit": "4f1cfc7be541eb04ecb11f4356d2642bdf6c9d17",
+      "latest_release": {
+        "tag": "v2.4.2",
+        "published_at": "2026-12-21T18:36:01Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "e1ae484c4b14624a2f25987236434960fa29feb1",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "TEST-07",
+      "url": "https://github.com/stryker-mutator/stryker-net",
+      "full_name": "stryker-mutator/stryker-net",
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-25T15:21:54Z",
+      "head_commit": "ce3b7be580aaa23a16e1a9626ed1fdfb7581ede9",
+      "latest_release": {
+        "tag": "dotnet-stryker@5.2.0",
+        "published_at": "2026-11-29T18:08:24Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+        "spdx_reported_by_github": "Apache-2.0"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "TEST-08",
+      "url": "https://github.com/boxed/mutmut",
+      "full_name": "boxed/mutmut",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-24T14:48:53Z",
+      "head_commit": "3f39f038fea9367ed83717f46843f34840da3cd4",
+      "latest_release": {
+        "tag": "3.8.0",
+        "published_at": "2026-09-12T22:05:54Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "7f8adbefa389624fea4bae90a205e8bd9cdac538",
+        "spdx_reported_by_github": "BSD-3-Clause"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "TEST-09",
+      "url": "https://github.com/stryker-mutator/stryker-js",
+      "full_name": "stryker-mutator/stryker-js",
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-26T09:02:52Z",
+      "head_commit": "79fd471e1d1fe2d9e3bc6bebc244791aadd96915",
+      "latest_release": {
+        "tag": "v10.2.0",
+        "published_at": "2026-12-18T17:06:27Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "8dada3edaf50dbc082c9a125058f25def75e625a",
+        "spdx_reported_by_github": "Apache-2.0"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "TEST-10",
+      "url": "https://github.com/HypothesisWorks/hypothesis",
+      "full_name": "HypothesisWorks/hypothesis",
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-26T10:59:56Z",
+      "head_commit": "604625d3f412d3523b13cbc151fc39231c498cd1",
+      "latest_release": {
+        "tag": "v6.178.0",
+        "published_at": "2026-12-24T13:31:24Z"
+      },
+      "license": {
+        "path": "LICENSE.txt",
+        "blob_sha": "a37c2bca372e6c2c58fba6ddb50122d0d4536793",
+        "spdx_reported_by_github": "NOASSERTION"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "TEST-11",
+      "url": "https://github.com/microsoft/playwright",
+      "full_name": "microsoft/playwright",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-26T02:02:40Z",
+      "head_commit": "e37c0154b5ba3016ff215a628dd05238c6c993e7",
+      "latest_release": {
+        "tag": "v1.66.1",
+        "published_at": "2026-12-18T00:10:29Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "df112373eb2e23e459bf93ec412be1764dc5a38b",
+        "spdx_reported_by_github": "Apache-2.0"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "TEST-12",
+      "url": "https://github.com/testcontainers/testcontainers-dotnet",
+      "full_name": "testcontainers/testcontainers-dotnet",
+      "archived": false,
+      "fork": false,
+      "default_branch": "develop",
+      "pushed_at": "2026-12-24T11:47:02Z",
+      "head_commit": "de82ad3232b0d31d52fcdf8714c32b98715b6810",
+      "latest_release": {
+        "tag": "4.17.0",
+        "published_at": "2026-11-16T18:30:05Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "809ba9a330434d9feed4d9fd46b975a32ac9c6d6",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "TEST-13",
+      "url": "https://github.com/schemathesis/schemathesis",
+      "full_name": "schemathesis/schemathesis",
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-26T11:08:54Z",
+      "head_commit": "3d6f1790ffa973e33962e8063f9fac2a51cf1890",
+      "latest_release": {
+        "tag": "v4.36.5",
+        "published_at": "2026-12-22T00:43:48Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "11d5fded1e5cadaa9c11c8ee965310c0c0caef04",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "ENF-14",
+      "url": "https://github.com/pre-commit/pre-commit",
+      "full_name": "pre-commit/pre-commit",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-22T00:22:35Z",
+      "head_commit": "e2d26b6868e6eeb7cced42d72e49efb5530876d4",
+      "latest_release": {
+        "tag": "v4.7.0",
+        "published_at": "2026-10-13T15:35:39Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "4a071fc533d4fd07dbe81e1e8f0f0998b17220be",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "ENF-15",
+      "url": "https://github.com/actions/runner",
+      "full_name": "actions/runner",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-21T07:03:45Z",
+      "head_commit": "55f52e57985ab40b2bce0e5747564787525abaae",
+      "latest_release": {
+        "tag": "v2.339.1",
+        "published_at": "2026-12-16T14:41:58Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "f97f5c674845bbb3a82cea59afcc307d43acb072",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 1,
+      "latest_advisories": [
+        {
+          "ghsa_id": "GHSA-2c6m-6gqh-6qg3",
+          "severity": "medium",
+          "published_at": "2022-10-24T16:00:18Z",
+          "vulnerable_ranges": [
+            "< 2.296.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENF-16",
+      "url": "https://github.com/nektos/act",
+      "full_name": "nektos/act",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-21T15:54:51Z",
+      "head_commit": "9ae6f10002ba61c3af7112d2a2df1458e22d872a",
+      "latest_release": {
+        "tag": "v0.2.99",
+        "published_at": "2026-11-28T00:03:44Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "15bc72f8da540982436f0c0cae6710260a6fa8c6",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 13,
+      "latest_advisories": [
+        {
+          "ghsa_id": "GHSA-f6r7-ghpj-6p4f",
+          "severity": "medium",
+          "published_at": "2026-11-28T00:08:01Z",
+          "vulnerable_ranges": [
+            "< 0.2.99"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-qxx6-9833-92r5",
+          "severity": "medium",
+          "published_at": "2026-11-16T03:36:38Z",
+          "vulnerable_ranges": [
+            ">= 0.2.92, < 0.2.98"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-hq2j-cfvm-66rg",
+          "severity": "high",
+          "published_at": "2026-11-16T03:35:03Z",
+          "vulnerable_ranges": [
+            ">= 0.2.92, < 0.2.98"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-5xfg-9629-mqgg",
+          "severity": "medium",
+          "published_at": "2026-11-04T16:45:12Z",
+          "vulnerable_ranges": [
+            ">= 0.2.26, < 0.2.97"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-9j7q-g3ch-2283",
+          "severity": "high",
+          "published_at": "2026-11-03T16:22:24Z",
+          "vulnerable_ranges": [
+            "< 0.2.96"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-jpm2-x6wf-fxjc",
+          "severity": "high",
+          "published_at": "2026-11-03T04:00:59Z",
+          "vulnerable_ranges": [
+            "< 0.2.95"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-9xfw-6wqp-rq8f",
+          "severity": "low",
+          "published_at": "2026-10-31T18:37:40Z",
+          "vulnerable_ranges": [
+            "<= 0.2.92"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-74m9-q5m3-x53f",
+          "severity": "medium",
+          "published_at": "2026-10-31T18:37:11Z",
+          "vulnerable_ranges": [
+            "<= 0.2.92"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-7x4h-3p32-rrc3",
+          "severity": "high",
+          "published_at": "2026-10-28T18:36:09Z",
+          "vulnerable_ranges": [
+            "<= 0.2.91"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-jm9r-836x-3vhh",
+          "severity": "medium",
+          "published_at": "2026-03-26T21:02:43Z",
+          "vulnerable_ranges": [
+            "> 0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENF-17",
+      "url": "https://github.com/open-policy-agent/conftest",
+      "full_name": "open-policy-agent/conftest",
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-21T17:43:00Z",
+      "head_commit": "c53335ef1ee32d02301f1d5f716cd2807ae5f24d",
+      "latest_release": {
+        "tag": "v0.71.1",
+        "published_at": "2026-10-06T04:53:53Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "079b383dacccbaccc7174faad248a3348dc70a0f",
+        "spdx_reported_by_github": "NOASSERTION"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "ENF-18",
+      "url": "https://github.com/semgrep/semgrep",
+      "full_name": "semgrep/semgrep",
+      "archived": false,
+      "fork": false,
+      "default_branch": "develop",
+      "pushed_at": "2026-12-25T00:02:35Z",
+      "head_commit": "1ddf67633d7d8330ca701918e1904a750772017c",
+      "latest_release": {
+        "tag": "v1.190.0",
+        "published_at": "2026-12-17T19:23:53Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "8000a6faacf471c537530805ab29523c7732e11a",
+        "spdx_reported_by_github": "LGPL-2.1"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "ENF-19",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "full_name": "gitleaks/gitleaks",
+      "archived": false,
+      "fork": false,
+      "default_branch": "master",
+      "pushed_at": "2026-12-09T04:11:55Z",
+      "head_commit": "5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c",
+      "latest_release": {
+        "tag": "v8.30.1",
+        "published_at": "2026-03-21T02:17:58Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "3c270b36c539ca8fbc4cc1017d3cbb7be1e44bbc",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    },
+    {
+      "id": "ENF-20",
+      "url": "https://github.com/aquasecurity/trivy",
+      "full_name": "aquasecurity/trivy",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-25T07:33:50Z",
+      "head_commit": "b2f6600b80d2763e67901dc84b5a028efc8f6d65",
+      "latest_release": {
+        "tag": "v0.77.0",
+        "published_at": "2026-12-01T10:54:41Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "spdx_reported_by_github": "Apache-2.0"
+      },
+      "advisories_returned": 5,
+      "latest_advisories": [
+        {
+          "ghsa_id": "GHSA-8rc5-4fr6-64pw",
+          "severity": "medium",
+          "published_at": "2026-06-30T12:14:12Z",
+          "vulnerable_ranges": [
+            "<0.72.0"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-mcj4-mphf-j9ff",
+          "severity": "high",
+          "published_at": "2026-06-15T10:05:30Z",
+          "vulnerable_ranges": [
+            "<0.71.1"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-q3fv-x8vg-qqm4",
+          "severity": "medium",
+          "published_at": "2026-06-04T07:41:17Z",
+          "vulnerable_ranges": [
+            "<0.71.0"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-69fq-xp46-6x23",
+          "severity": "critical",
+          "published_at": "2026-03-21T15:51:56Z",
+          "vulnerable_ranges": [
+            "=0.69.4",
+            "<0.35.0",
+            "<0.2.6"
+          ]
+        },
+        {
+          "ghsa_id": "GHSA-xcq4-m2r3-cmrj",
+          "severity": "medium",
+          "published_at": "2024-05-20T07:09:20Z",
+          "vulnerable_ranges": [
+            "< 0.51.2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENF-21",
+      "url": "https://github.com/promptfoo/promptfoo",
+      "full_name": "promptfoo/promptfoo",
+      "archived": false,
+      "fork": false,
+      "default_branch": "main",
+      "pushed_at": "2026-12-26T11:12:15Z",
+      "head_commit": "d00a196aa3b5e619e076d9f646a545abf80b51cf",
+      "latest_release": {
+        "tag": "0.128.0",
+        "published_at": "2026-12-13T07:33:50Z"
+      },
+      "license": {
+        "path": "LICENSE",
+        "blob_sha": "af3fa111d9303b3041d225fb851534e50a4bbec2",
+        "spdx_reported_by_github": "MIT"
+      },
+      "advisories_returned": 0,
+      "latest_advisories": []
+    }
+  ],
+  "gsd_lineage": {
+    "predecessor": "gsd-build/get-shit-done",
+    "predecessor_archived": true,
+    "readme_links_to_successor": true,
+    "successor": "https://github.com/open-gsd/gsd-core"
+  }
+}

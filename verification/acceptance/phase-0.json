@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "phase": 0,
+  "source": "Derived by the implementing agent from the owner directive, sections 15 and 18 (P0.1 to P0.7). Not yet reviewed by the owner.",
+  "criteria": [
+    {
+      "id": "P0-AC01",
+      "task": "P0.1",
+      "check": "repository_identity",
+      "description": "The only remote is the official one for fetch and push, the branch is the Phase 0 branch (or main, once a commit is approved) and it descends from the baseline commit."
+    },
+    {
+      "id": "P0-AC02",
+      "task": "P0.2",
+      "check": "group_directories",
+      "description": "The three group directories exist and each README table matches its registry entries, including status. No Markdown file links to a GitHub repository outside the registry."
+    },
+    {
+      "id": "P0-AC03",
+      "task": "P0.3",
+      "check": "registry_valid",
+      "description": "The registry holds exactly the 21 required repositories split 6/7/8 with valid statuses, and claims no integration: every entry is INVENTORIED and NOT_RUN."
+    },
+    {
+      "id": "P0-AC04",
+      "task": "P0.3",
+      "check": "upstream_observed",
+      "description": "Every registry entry was read from GitHub, none is archived, and licenses agree with the snapshot or a pinned manual review."
+    },
+    {
+      "id": "P0-AC05",
+      "task": "P0.4",
+      "check": "unit_tests",
+      "description": "Every unit test that is defined runs and passes with none skipped, including rejection of invalid inventories."
+    },
+    {
+      "id": "P0-AC06",
+      "task": "P0.4",
+      "check": "fault_injection",
+      "description": "Each deliberately disabled check makes a test assertion fail. A fault that merely crashes the code does not count."
+    },
+    {
+      "id": "P0-AC07",
+      "task": "P0.5",
+      "check": "governance_documents",
+      "description": "Every canonical rule is present in its recorded wording, and the agent instruction files exist, are linked and contain the hard stops. Not checked: whether the rules are right or followed."
+    },
+    {
+      "id": "P0-AC08",
+      "task": "P0.6",
+      "check": "state_and_plan_documents",
+      "description": "Project state, architecture and roadmap documents contain the required sections with content, and each roadmap acceptance criterion is present in its recorded wording. Not checked: whether the content is right."
+    },
+    {
+      "id": "P0-AC09",
+      "task": "P0.3",
+      "check": "notices_cover_inventory",
+      "description": "Third-party notices list exactly the registry entries, each with its license identifier."
+    },
+    {
+      "id": "P0-AC10",
+      "task": "P0.7",
+      "check": "license_preserved",
+      "description": "LICENSE is byte-identical to the baseline."
+    },
+    {
+      "id": "P0-AC11",
+      "task": "P0.7",
+      "check": "existing_files_preserved",
+      "description": "No baseline file was deleted or renamed and the original README text is intact."
+    },
+    {
+      "id": "P0-AC12",
+      "task": "P0.7",
+      "check": "diff_clean",
+      "description": "Changed and new files have no whitespace errors or conflict markers."
+    },
+    {
+      "id": "P0-AC13",
+      "task": "P0.7",
+      "check": "secret_scan",
+      "description": "A pattern scan that is first shown to detect canaries finds no credential or personal data in the working tree, index or commits, and no links. The scan is not comprehensive."
+    },
+    {
+      "id": "P0-AC14",
+      "task": "P0.7",
+      "check": "publication_state",
+      "description": "Before an approved commit: no local ref holds a commit beyond the baseline and the official remote refs are unchanged. After one: HEAD holds exactly the verified files, and only the expected branches hold new commits. Not checked: whether the owner approved."
+    }
+  ]
+}

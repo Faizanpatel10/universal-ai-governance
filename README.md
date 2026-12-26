@@ -1,2 +1,36 @@
 # universal-ai-governance
 Universal AI development, verification, governance and quality assurance framework.
+
+## Status
+
+**Phase 0: foundation only.** This repository holds governance rules, an inventory of 21 upstream projects and checks for that inventory. **None of those projects is installed or integrated yet**, and nothing here enforces rules in your project.
+
+No framework can guarantee zero hallucinations or perfect software.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| [`01-ai-governance/`](01-ai-governance/README.md) | 6 upstreams: specification, context, documentation grounding |
+| [`02-testing-and-validation/`](02-testing-and-validation/README.md) | 7 upstreams: mutation, property, browser, integration and API testing |
+| [`03-independent-enforcement/`](03-independent-enforcement/README.md) | 8 upstreams: hooks, CI, policy, scanning, evaluation |
+| [`governance/`](governance/RULES.md) | Canonical rules and the machine-readable registry |
+| [`verification/`](verification/README.md) | Acceptance criteria and evidence |
+| [`docs/`](docs/ARCHITECTURE.md) | Architecture, [roadmap](docs/ROADMAP.md) and [project state](docs/PROJECT_STATE.md) |
+
+## Verify
+
+Uses only the Python standard library and Git. **Verified only on Linux x86-64 with the Python version named in the evidence record.** Other Python versions, macOS and Windows are unverified. Use a full clone, because the checks read the baseline commit.
+
+```sh
+python3 scripts/validate_inventory.py
+python3 -m unittest discover -s tests
+python3 scripts/fault_inject.py
+python3 scripts/verify_phase0.py --check
+```
+
+The last command reports whether the stored evidence still applies to the files you have, before or after a commit. See [verification](verification/README.md) for how that works and what it does not prove.
+
+## License
+
+Original code is MIT licensed; see [LICENSE](LICENSE). Referenced upstream projects keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

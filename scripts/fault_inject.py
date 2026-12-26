@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Disable one check at a time and confirm that the tests notice.
+
+Each fault is applied to a throwaway copy of the repository. Nothing in the real
+tree is modified. A fault counts as detected only if the mutated file still
+compiles, the tests run, an assertion fails and nothing crashes. A crash would
+show that the code broke, not that a test checks the behaviour.
+
+Exit codes: 0 all detected, 1 a fault went unnoticed, 2 no conclusion possible.
+
+Limits: covers only the faults listed here. This is not mutation testing with
+a mutation tool.
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+V = ("scripts/validate_inventory.py", "test_inventory_validator")
+H = ("scripts/verify_phase0.py", "test_verify_phase0")
+# The largest test module, split by what a fault can affect so that the run stays short.
+_BOTH = ("ReviewRegressionTests", "SurvivingMutantTests")
+C = ("scripts/verify_phase0.py", " ".join(f"test_phase0_checks.{name}" for name in (
+    "FileCheckTests", "UpstreamSnapshotTests", "GitStateTests", "PublicationStateTests", "ConsistencyTests",
+    "SecretScopeTests", "UnitTestCheckTests", "ExitCodeTests", *_BOTH)))
+E = ("scripts/verify_phase0.py", " ".join(f"test_phase0_checks.{name}" for name in (
+    "RecordRoundTripTests", "EvidenceIntegrityTests", "CommitLifecycleTests", *_BOTH)))
+F = ("scripts/fault_inject.py", "test_fault_inject")
+
+# (description, target, exact original text, replacement)
+FAULTS = [
+    ("total count not checked", V, "if len(entries) != EXPECTED_TOTAL:", "if False:"),
+    ("category counts not checked", V, "if categories[category] != expected:", "if False:"),
+    ("duplicate ids accepted", V, 'add("E_DUP_ID",', "str("),
+    ("duplicate urls accepted", V, 'add("E_DUP_URL",', "str("),
+    ("missing repository accepted", V, 'add("E_MISSING",', "str("),
+    ("unapproved repository accepted", V, 'add("E_UNEXPECTED",', "str("),
+    ("wrong category accepted", V, 'if entry["category"] != required_category:', "if False:"),
+    ("invalid status accepted", V, "if entry[field] not in allowed:", "if False:"),
+    ("license mismatch accepted", V, 'add("E_LICENSE", f"{label}: UNKNOWN', 'str(f"{label}: UNKNOWN'),
+    ("success claim without evidence", V, 'if claims_success and "PASS" not in statuses:', "if False:"),
+    ("evidence for another subject", V, 'if record.get("subject") != subject:', "if False:"),
+    ("PASS with nonzero exit", V, 'if record["status"] == "PASS" and record["exit_code"] != 0:', "if False:"),
+    ("evidence outside repository", V, "if not target.is_relative_to(Path(root).resolve()):", "if False:"),
+    ("duplicate JSON keys accepted", V, "    if repeated:\n", "    if False:\n"),
+    ("NOT_RUN counted as success", H, 'if all(status == "PASS" for status in statuses):',
+     'if all(status != "FAIL" for status in statuses):'),
+    ("skipped tests counted as pass", H, 'if counts["skipped"] or counts["expected_failures"]:', "if False:"),
+    ("secret scan matches nothing", H, "if re.search(pattern, line):", "if False:"),
+    ("digest ignores file content", H,
+     'content = hashlib.sha256(target.read_bytes()).hexdigest() if target.is_file() else "DELETED"',
+     'content = "same"'),
+    ("stale record accepted", H, 'if record.get("tree_digest") != tree_digest(root):', "if False:"),
+    ("unknown check defaults to PASS", H, 'result = {"status": "NOT_RUN",', 'result = {"status": "PASS",'),
+    ("changed license accepted", C, "if digest == BASELINE_LICENSE_SHA256 and diff == 0 else", "if True else"),
+    ("deleted file accepted", C, 'if c.startswith(("D", "R", "T"))]', 'if False]'),
+    ("type change accepted", C, '("D", "R", "T")', '("D", "R")'),
+    ("whitespace errors accepted", C, "problems = [line for report in reports", "problems = [line for report in []"),
+    ("group README drift accepted", C, "if listed != expected:", "if False:"),
+    ("local commit accepted", C, "    if extra:\n", "    if False:\n"),
+    ("remote change accepted", C, 'if refs != {"HEAD": BASELINE_COMMIT, "refs/heads/main": BASELINE_COMMIT}:', "if False:"),
+    ("archived upstream accepted", C, 'if seen["archived"]:', "if False:"),
+    ("partial fault detection accepted", ("scripts/verify_phase0.py", "test_fault_inject"), "summary != [(total, total)]", "False"),
+    ("unlisted fault result accepted", ("scripts/verify_phase0.py", "test_fault_inject"), "or detected != expected:", "or False:"),
+    ("record omits artifact hashes", E, '        "artifacts": artifacts,\n', '        "artifacts": {},\n'),
+    ("changes during the run ignored", E, "if digest_after != digest_before:", "if False:"),
+    ("leaking log accepted", E, "        if leaks:  #", "        if False:  #"),
+    ("ids not bound to repositories", V, 'if label != REQUIRED_IDS[entry["url"]]:', "if False:"),
+    ("unmarked unknowns accepted", V, 'add("E_UNKNOWNS", f"{label}: \'not_yet', 'str(f"{label}: \'not_yet'),
+    ("partly unmarked unknowns accepted", V, 'add("E_UNKNOWNS", f"{label}: INVENTORIED', 'str(f"{label}: INVENTORIED'),
+    ("non-PASS evidence beside PASS", V, 'if claims_success and statuses - {"PASS"}:', "if False:"),
+    ("placeholder commit accepted", V, 'if not COMMIT_ID.fullmatch(record["commit"]):', "if False:"),
+    ("placeholder timestamp accepted", V, 'if not _is_timestamp(record["timestamp"]):', "if False:"),
+    ("swapped criteria accepted", C, 'if [(c["id"], c["check"]) for c in criteria] != list(REQUIRED_CRITERIA.items()):', "if False:"),
+    ("staged content not scanned", C, 'problems += [f"{name} (staged):', 'unused = [f"{name} (staged):'),
+    ("links accepted by scan", C, 'problems.append(f"{name}: links are not allowed")', "pass"),
+    ("unrelated commit accepted", E, "if not is_ancestor(root, recorded, head):", "if False:"),
+    ("other content at HEAD accepted", E, 'if commit_digest(root, head) != record.get("tree_digest"):', "if False:"),
+    ("uncommitted evidence accepted", E,
+     'if git(root, "status", "--porcelain", "--untracked-files=all", "--", EVIDENCE):', "if False:"),
+    ("unlisted evidence accepted", E, "sorted(present - set(artifacts) - {RECORD})", "sorted(set())"),
+    ("extra remote accepted", C, 'if remotes != ["origin"]:', "if False:"),
+    ("other push URL accepted", C, 'if {url.removesuffix(".git") for url in urls} != {REMOTE_URL}:', "if False:"),
+    ("earlier record kept", E, "(root / RECORD).unlink(missing_ok=True)", "None"),
+    ("unreviewed license accepted", C, 'if REVIEWED_LICENSES.get(label) != (', 'if False and ('),
+    ("lineage not required", C, 'if not (lineage.get("predecessor_archived") and', 'if False and ('),
+    ("unit test result ignored", C, 'return {"status": status, "command": "python3 -m unittest',
+     'return {"status": "PASS", "command": "python3 -m unittest'),
+    ("verdict exit code ignored", C, 'return 0 if record["verdict"] == "VERIFIED_PASS" else 1', "return 0"),
+    ("check exit code ignored", C, "return 1 if problems else 0", "return 0"),
+    ("snapshot hash not recorded", E, "artifacts[SNAPSHOT] = sha256_file(root / SNAPSHOT)", "pass"),
+    ("canary self-check removed", C, 'if name not in {hit for hit, _ in scan_text(value)}]', "if False]"),
+    ("unnoticed fault counts as detected", F, "== 0:\n        return False", "== 0:\n        return True"),
+    ("crash counts as detected", F, 'if "errors=" in failed[1]:\n', "if False:\n"),
+    ("absolute evidence path accepted", V, "if Path(ref).is_absolute():", "if False:"),
+    ("record fields not required", V, 'for field in ("command", "commit", "timestamp"):',
+     'for field in ("commit", "timestamp"):'),
+    ("schema version ignored", V, 'if data.get("schema_version") != 1:', "if False:"),
+    ("non-object record accepted", V, 'return None, f"{ref}: evidence record must be a JSON object"',
+     'return {"status": "PASS"}, None'),
+    ("secret written into record", E, "        if found:\n", "        if False:\n"),
+    ("missing results accepted", E, "if covered != sorted(REQUIRED_CRITERIA.items()):", "if False:"),
+    ("license mode change accepted", C, "BASELINE_LICENSE_SHA256 and diff == 0 else", "BASELINE_LICENSE_SHA256 else"),
+    ("unrelated history accepted", C, "if ancestor != 0:", "if False:"),
+    ("file dropped from coverage", C, 'return sorted(set(filter(None, listed.split("\\0"))))',
+     'return sorted(set(filter(None, listed.split("\\0"))) - {"governance/RULES.md"})'),
+    # Closure audit, finding 1: evidence that is missing or contradicts itself
+    ("missing artifact accepted", E, "sorted(REQUIRED_ARTIFACTS - set(artifacts))", "sorted(set())"),
+    ("contradictory exit code accepted", E,
+     "if name in MOMENTARY_CHECKS and (type(code) is not int or code != 0):", "if False:"),
+    ("unsupported test counts accepted", E,
+     'if status != "PASS" or counts != result["details"].get("counts"):', "if False:"),
+    ("unsupported fault result accepted", E, 'if found or details != result["details"]:', "if False:"),
+    ("recorded pass not repeated", E, "elif name not in MOMENTARY_CHECKS:", "elif False:"),
+    ("unlisted tests accepted", C, 'if listed != counts["ran"]:', "if False:"),
+    ("undiscovered tests accepted", C, 'if counts["defined"] != counts["ran"]:', "if False:"),
+    ("edited summary accepted", E, 'if record.get("summary") != dict(Counter(r["status"] for r in results)):',
+     "if False:"),
+    # Finding 2: statuses that claim more than the evidence
+    ("status step without evidence", V, "        if unsupported:\n", "        if False:\n"),
+    ("finding not required", V, "if (field in unknown) == _is_text(findings.get(field)):", "if False:"),
+    ("unassessed above INVENTORIED", V, "if integration in STAGES[1:] and unknown:", "if False:"),
+    ("inventoried but verified", V,
+     'if verification == "PASS" and integration not in ("INTEGRATED", "VERIFIED"):', "if False:"),
+    ("blocked without a reason", V, 'elif not _is_text(entry.get("status_reason")):', "elif False:"),
+    ("all-zero commit accepted", V, 'r"(?!0+$)', 'r"'),
+    ("evidence for no status accepted", V, 'if record.get("supports") not in STAGES[1:]:', "if False:"),
+    ("integration claimed in Phase 0", C, 'if claim != ["INVENTORIED", "NOT_RUN", [], None]:', "if False:"),
+    ("overstated README status accepted", C, "        if overstated:\n", "        if False:\n"),
+    # Finding 3: the state after a commit
+    ("HEAD content ignored after commit", C,
+     'if not extra or commit_digest(root, "HEAD") != tree_digest(root):', "if False:"),
+    ("stray branch accepted after commit", C,
+     'problems.append(f"{ref} holds commits outside the expected branches")', "pass"),
+    ("unknown remote commit accepted", C, "elif not is_ancestor(root, BASELINE_COMMIT, commit):", "elif False:"),
+    # Finding 5: secrets
+    ("committed content not scanned", C, 'problems += [f"{name} (commit', 'unused = [f"{name} (commit'),
+    ("unpinned gitleaks executed", C, "if sha256_file(binary) != GITLEAKS_SHA256:", "if False:"),
+    # Finding 6: documents
+    ("unregistered repository accepted", C,
+     'problems.append(f"{name}: links to {link}, which is not in the registry")', "pass"),
+    ("extra notice accepted", C, "for row in listed - expected]", "for row in []]"),
+    ("reworded text accepted", C, "return [] if found == digest else", "return [] if True else"),
+    ("empty section accepted", C, "in doc_sections(text) if body]", "in doc_sections(text)]"),
+]
+
+
+def make_copy(destination):
+    ignore = shutil.ignore_patterns("__pycache__", "evidence")
+    shutil.copytree(ROOT, destination, ignore=ignore)
+
+
+def run_tests(copy, module):
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    return subprocess.run(
+        [sys.executable, "-B", "-m", "unittest", *module.split()],
+        cwd=copy / "tests", capture_output=True, text=True, timeout=300, env=env,
+    )
+
+
+def judge(result):
+    """True if an assertion failed, False if no test noticed, else why there is no conclusion."""
+    if result.returncode == 0:
+        return False  # nothing failed
+    failed = re.search(r"^FAILED \((.*)\)$", result.stderr, re.M)
+    if not failed or not re.search(r"^Ran [1-9]\d* tests?", result.stderr, re.M):
+        return "tests did not run"
+    if "errors=" in failed[1]:
+        return "crashes the code instead of disabling a check"
+    return "failures=" in failed[1]
+
+
+def inject(number, fault, tmp):
+    """Return (outcome, label). Outcome is True, False or a reason it is inconclusive."""
+    label, (target, module), original, replacement = fault
+    copy = Path(tmp) / f"fault-{number}"
+    make_copy(copy)
+    path = copy / target
+    source = path.read_text(encoding="utf-8")
+    if source.count(original) != 1:
+        return f"matches {source.count(original)} places", label
+    mutated = source.replace(original, replacement)
+    try:
+        compile(mutated, target, "exec")
+    except SyntaxError as exc:
+        return f"does not compile: {exc.msg}", label
+    path.write_text(mutated, encoding="utf-8")
+    return judge(run_tests(copy, module)), label
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        clean = Path(tmp) / "clean"
+        make_copy(clean)
+        for module in (V[1], H[1], C[1], E[1], F[1]):
+            baseline = run_tests(clean, module)
+            if baseline.returncode != 0:
+                print(f"INCONCLUSIVE: {module} fails without any fault\n{baseline.stderr}")
+                return 2
+
+        with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+            outcomes = list(pool.map(lambda item: inject(*item, tmp), enumerate(FAULTS)))
+
+        detected = inconclusive = 0
+        for outcome, label in outcomes:
+            if not isinstance(outcome, bool):
+                print(f"INCONCLUSIVE: fault '{label}' {outcome}")
+                inconclusive += 1
+                continue
+            detected += outcome
+            print(f"{'detected' if outcome else 'MISSED  '}  {label}")
+        if inconclusive:
+            return 2
+        print(f"DETECTED {detected}/{len(FAULTS)} injected faults")
+        return 0 if detected == len(FAULTS) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
