@@ -4,12 +4,36 @@
 
 | Path | Contents |
 |---|---|
-| `acceptance/phase-0.json` | Phase 0 criteria, each naming the check that decides it |
+| `acceptance/phase-0.json`, `acceptance/phase-1a.json` | Criteria of each phase, each naming the check that decides it |
 | `evidence/phase-0/record.json` | Machine-generated results of the last run |
 | `evidence/phase-0/logs/` | Sanitized command output |
 | `evidence/phase-0/upstream-snapshot.json` | What GitHub reported about the 21 upstreams, with a timestamp |
+| `evidence/phase-1a/record.json`, `logs/` | The same for Phase 1A |
+| `evidence/phase-1a/registry/` | One evidence file for each status the registry claims for GOV-01, GOV-03 and GOV-05 |
+| `phase-1a-closure.md` | Written by hand: the owner's manual check, the separate Gitleaks run and the review of the criteria |
 
-## Phase record
+## Phase 1A
+
+`python3 scripts/verify_phase1a.py --cache DIR` runs every Phase 1A criterion against the real pinned upstreams and writes the record. It needs the cache from `scripts/upstreams.py fetch`, the network, Node.js and Claude Code. `--only NAME` runs single checks and records nothing. `--check` judges the stored record without the network or the cache.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every criterion is `PASS` |
+| 1 | A criterion is `FAIL`, or with `--check` the record is stale, altered or unsupported |
+| 2 | The run could not start |
+| 3 | Nothing failed, but something is `NOT_RUN`, `BLOCKED` or `PARTIAL` |
+
+The best result today is 3, with the verdict `PARTIAL`, because P1A-AC19 is a manual check by the owner that the verifier always reports as `NOT_RUN`. The owner's report of that check is in [`phase-1a-closure.md`](phase-1a-closure.md) and does not change the verdict.
+
+- **Phase 0 stays as it was.** Its verifier, criteria and evidence are unchanged. They describe the Phase 0 merge, so `verify_phase0.py --check` reports them stale here. The Phase 1A verifier runs that command in a clean clone of the merge, where it must pass, and repeats the Phase 0 checks that still apply on the current files.
+- **What `--check` repeats:** the checks that depend only on files and history. It does not rerun the unit tests, fault injection, Claude Code or Context7; for those it checks that the record and logs are unaltered and consistent.
+- **Before and after a commit** the rules are those described below for Phase 0, with the evidence directory of this phase left out of the digest.
+
+## Completion claims
+
+`scripts/check_completion.py` is the machine-checked part of the Superpowers verification workflow. `run` records a command, its exit code, its test results and a digest of the project's files. `check` accepts or rejects a claim against such records. `examples/verification-demo/` shows it. The skills themselves are instructions that nothing enforces; `01-ai-governance/integrations/superpowers/README.md` lists which is which.
+
+## Phase 0 record
 
 Each result holds the requirement and task id, status, command, exit code, start time, details (including test counts and problems) and the log path. The record also holds the commit, a digest of the working tree excluding `verification/evidence/phase-0/`, tool versions, hashes of the artifacts, the state (`pre-commit` or `committed`), scope, limitations and `human_approval`, which the verifier always leaves empty.
 

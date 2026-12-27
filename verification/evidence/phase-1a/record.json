@@ -1,0 +1,757 @@
+{
+  "schema_version": 1,
+  "phase": "1A",
+  "generator": "scripts/verify_phase1a.py",
+  "started_at": "2026-12-27T11:22:19+00:00",
+  "finished_at": "2026-12-27T11:30:37+00:00",
+  "state": "pre-commit",
+  "commit": "3bffb7ea339af3cc38265ac56d28afd7c89603e1",
+  "tree_digest": "0876143ae782905ac2681dbd950c59cc0a8df4012d36eba3b55131805870242f",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "tools": {
+    "python": "3.14.10",
+    "git": "2.53.0",
+    "node": "v24.22.3",
+    "npm": "11.19.1"
+  },
+  "results": [
+    {
+      "requirement_id": "P1A-AC01",
+      "task_id": "1A.2",
+      "check": "repository_state",
+      "description": "Before an approved commit: the branch is the Phase 1A branch at the approved Phase 0 merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved.",
+      "started_at": "2026-12-27T11:22:19+00:00",
+      "status": "PASS",
+      "command": "git ls-remote origin; git rev-list --all HEAD --not <Phase 0 merge>",
+      "exit_code": 0,
+      "details": {
+        "state": "pre-commit",
+        "branch": "phase-1a/core-ai-governance",
+        "head": "3bffb7ea339af3cc38265ac56d28afd7c89603e1",
+        "remote_refs": {
+          "HEAD": "3bffb7ea339af3cc38265ac56d28afd7c89603e1",
+          "refs/heads/main": "3bffb7ea339af3cc38265ac56d28afd7c89603e1",
+          "refs/heads/phase-0/repository-foundation": "656ac02ea5312a8e7969a16daafbdb06963b3eb3"
+        },
+        "commits_beyond_phase0": 0
+      }
+    },
+    {
+      "requirement_id": "P1A-AC02",
+      "task_id": "1A.2",
+      "check": "phase0_baseline",
+      "description": "In a clean clone of the Phase 0 merge the stored Phase 0 evidence is accepted by the Phase 0 verifier and every Phase 0 unit test passes. The Phase 0 verifier, criteria, inventory validator and evidence are unchanged here.",
+      "started_at": "2026-12-27T11:22:20+00:00",
+      "status": "PASS",
+      "command": "verify the Phase 0 merge in a clean clone; compare its verifier and evidence",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/verify_phase0.py --check (clean clone of the Phase 0 merge)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 -m unittest discover -s tests -v (same clone)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "git diff --quiet <Phase 0 merge> -- Phase 0 verifier, validator, criteria and evidence",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "counts": {
+          "ran": 143,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 143,
+          "defined": 143
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC03",
+      "task_id": "1A.6",
+      "check": "research_recorded",
+      "description": "For GOV-01, GOV-03 and GOV-05 every assessment field has a dated finding, and each integration README names the official source, exact version, license holder and service exposure. Not checked: whether a finding is right.",
+      "started_at": "2026-12-27T11:22:49+00:00",
+      "status": "PASS",
+      "command": "compare the registry findings and integration READMEs with upstreams.lock.json",
+      "exit_code": 0,
+      "details": {
+        "fields": 9,
+        "entries": [
+          "GOV-01",
+          "GOV-03",
+          "GOV-05"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1A-AC04",
+      "task_id": "1A.6",
+      "check": "upstream_pins",
+      "description": "The three real upstreams are present at their exact pins and unaltered, no locked package has an install script, and removing or altering each upstream is reported.",
+      "started_at": "2026-12-27T11:22:49+00:00",
+      "status": "PASS",
+      "command": "upstreams.py verify on the real cache, then on removed and altered copies",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py verify --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "pins": {
+          "GOV-01": [
+            "522986dabe61efd8bee711a6ffe30df679cf6195"
+          ],
+          "GOV-05": [
+            "d001185d792eb6402a58e4cbef1c228b309ec25d"
+          ],
+          "GOV-03": [
+            "4.9.20",
+            "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8"
+          ]
+        },
+        "locked_packages": 117,
+        "negatives": {
+          "GOV-01": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: the checkout has modified or extra files",
+              "ALTERED: skills/verification-before-completion/SKILL.md"
+            ]
+          },
+          "GOV-03": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: @upstash/context7-mcp/dist/index.js"
+            ]
+          },
+          "GOV-05": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: the checkout has modified or extra files",
+              "ALTERED: README.md"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC05",
+      "task_id": "1A.3",
+      "check": "superpowers_plugin",
+      "description": "Claude Code validates the pinned Superpowers checkout, installs it into a throwaway configuration with every named skill enabled at the pinned version and content, and uninstalls it. A broken plugin fails validation.",
+      "started_at": "2026-12-27T11:22:50+00:00",
+      "status": "PASS",
+      "command": "claude plugin validate, install, list and uninstall in a throwaway configuration",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "claude plugin validate <cache>/GOV-01",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin marketplace add <cache>/GOV-01",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin install superpowers@superpowers-dev",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin list --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin uninstall superpowers@superpowers-dev",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin list --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin validate <tmp>/broken-plugin",
+            "exit_code": 1,
+            "expected": "non-zero"
+          }
+        ],
+        "claude_code": "2.1.358",
+        "plugin_version": "7.1.0",
+        "skills": [
+          "brainstorming",
+          "diagnosing-superpowers",
+          "dispatching-parallel-agents",
+          "executing-plans",
+          "finishing-a-development-branch",
+          "receiving-code-review",
+          "requesting-code-review",
+          "subagent-driven-development",
+          "systematic-debugging",
+          "test-driven-development",
+          "using-git-worktrees",
+          "using-superpowers",
+          "verification-before-completion",
+          "writing-plans",
+          "writing-skills"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1A-AC06",
+      "task_id": "1A.3",
+      "check": "completion_gate",
+      "description": "On copies of the demo the gate accepts a genuine claim and rejects, each with its own reason: missing evidence, a failed command, contradictory results, unexecuted required tests, stale evidence and unsupported claims.",
+      "started_at": "2026-12-27T11:22:52+00:00",
+      "status": "PASS",
+      "command": "check_completion.py run and check on throwaway copies of the demo",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/verification-demo <repo>/examples/verification-demo/claims/DEMO-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py run --project <tmp>/gate/genuine --requirement DEMO-1 --out fresh -- python3 -m unittest -v test_slug",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/genuine <tmp>/gate/genuine/claims/under-test.json --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/missing <tmp>/gate/missing/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py run --project <tmp>/gate/failed --requirement DEMO-1 --out failing -- python3 -m unittest -v test_slug",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/failed <tmp>/gate/failed/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/contradiction <tmp>/gate/contradiction/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py run --project <tmp>/gate/unexecuted --requirement DEMO-1 --out partial -- python3 -m unittest -v test_slug.SlugifyTests.test_lowercases_words",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/unexecuted <tmp>/gate/unexecuted/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/stale <tmp>/gate/stale/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/unsupported <tmp>/gate/unsupported/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/red <tmp>/gate/red/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "rejected": {
+          "missing evidence": [
+            "E_NO_EVIDENCE"
+          ],
+          "failed command": [
+            "E_COMMAND_FAILED",
+            "E_TESTS_NOT_RUN",
+            "E_CONTRADICTION"
+          ],
+          "contradictory results": [
+            "E_CONTRADICTION"
+          ],
+          "unexecuted required tests": [
+            "E_TESTS_NOT_RUN",
+            "E_CONTRADICTION"
+          ],
+          "stale evidence": [
+            "E_STALE"
+          ],
+          "unsupported claim": [
+            "E_UNSUPPORTED_CLAIM"
+          ],
+          "no failing run first": [
+            "E_NO_FAILING_FIRST"
+          ]
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC07",
+      "task_id": "1A.4",
+      "check": "agent_instructions",
+      "description": "Every generated agent file matches its one canonical source. A hand edit and a changed source are reported, a conflict in an existing project writes nothing, and a merge keeps the existing text.",
+      "started_at": "2026-12-27T11:22:53+00:00",
+      "status": "PASS",
+      "command": "agent_instructions.py check and install, here and on throwaway copies",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/agent_instructions.py check",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py check --root <tmp>/instructions-hand-edit",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py check --root <tmp>/instructions-changed-source",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py install <tmp>/existing-project --write",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py install <tmp>/existing-project --merge --write",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py check --root <tmp>/existing-project",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "generated": [
+          ".agents/rules/uag-governance.md",
+          "AGENTS.md",
+          "CLAUDE.md",
+          "GEMINI.md",
+          "opencode.json"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1A-AC08",
+      "task_id": "1A.4",
+      "check": "agent_compatibility",
+      "description": "Each of the six target agents is labelled tested or documented only, with its official documentation, only Claude Code is labelled tested, and each generated file has the documented format.",
+      "started_at": "2026-12-27T11:22:53+00:00",
+      "status": "PASS",
+      "command": "compare the compatibility table and generated files with the documented formats",
+      "exit_code": 0,
+      "details": {
+        "agents": {
+          "Claude Code": "Tested",
+          "OpenAI Codex": "Documented",
+          "Cursor": "Documented",
+          "Gemini CLI": "Documented",
+          "OpenCode": "Documented",
+          "Antigravity": "Documented"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC09",
+      "task_id": "1A.4",
+      "check": "claude_code_loading",
+      "description": "A new Claude Code session puts CLAUDE.md, AGENTS.md and the rules into its request, shown by random markers captured at a local endpoint. A control project shows none. No model is called, so this does not show that rules are followed.",
+      "started_at": "2026-12-27T11:22:53+00:00",
+      "status": "PASS",
+      "command": "start Claude Code against a local capture endpoint and look for random markers",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "claude -p 'Reply OK' (all files; the local endpoint answers with an error)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          },
+          {
+            "command": "claude -p 'Reply OK' (AGENTS.md only; the local endpoint answers with an error)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          },
+          {
+            "command": "claude -p 'Reply OK' (control without files; the local endpoint answers with an error)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          }
+        ],
+        "claude_code": "2.1.358",
+        "files_in_request": {
+          "all files": [
+            "CLAUDE.md",
+            "AGENTS.md",
+            "governance/RULES.md"
+          ],
+          "AGENTS.md only": [
+            "AGENTS.md"
+          ],
+          "control without files": []
+        },
+        "model_called": false
+      }
+    },
+    {
+      "requirement_id": "P1A-AC10",
+      "task_id": "1A.5",
+      "check": "context7_lookup",
+      "description": "The pinned Context7 server returns documentation for one exact version of a public library. An invented API name is flagged, and a version the service does not have is NOT_GROUNDED.",
+      "started_at": "2026-12-27T11:22:56+00:00",
+      "status": "PASS",
+      "command": "context7_lookup.py against the real service, for a public library",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --query How to mount an HTTPAdapter with retries on a Session --json --version 2.32.0 --symbol requests.Session.mount",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --query How to mount an HTTPAdapter with retries on a Session --json --version 2.32.0 --symbol requests.Session.mount_with_retries",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --query How to mount an HTTPAdapter with retries on a Session --json --version 99.0.0",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "server": {
+          "name": "Context7",
+          "version": "4.9.20"
+        },
+        "lookup": {
+          "status": "GROUNDED",
+          "library": {
+            "name": "requests",
+            "id": "/psf/requests",
+            "candidates": [
+              "/psf/requests",
+              "/websites/requests_readthedocs_io",
+              "/websites/requests_readthedocs_io_en",
+              "/websites/deepwiki_psf_requests",
+              "/requests/toolbelt"
+            ]
+          },
+          "version": {
+            "requested": "2.32.0",
+            "served": "v2.32.0",
+            "note": null
+          },
+          "query": "How to mount an HTTPAdapter with retries on a Session",
+          "sources": [
+            "https://github.com/psf/requests/blob/v2.32.0/docs/user/advanced.rst"
+          ],
+          "retrieved_at": "2026-12-27T11:22:56+00:00",
+          "content_length": 2286,
+          "content_sha256": "aad33b0c22b48614e22bdadfd116a02600d243e7b8e7a0761aca29e77621a161",
+          "symbols": {
+            "requests.Session.mount": "FOUND_IN_SOURCED_DOCS"
+          }
+        },
+        "invented_symbol": {
+          "requests.Session.mount_with_retries": "NOT_FOUND"
+        },
+        "missing_version": {
+          "status": "NOT_GROUNDED",
+          "reason": "the answer does not show which version it documents"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC11",
+      "task_id": "1A.5",
+      "check": "context7_failure",
+      "description": "With the service unreachable a lookup is NOT_GROUNDED with a reason. With the runtime missing, or with a risky question, it is refused before anything is sent.",
+      "started_at": "2026-12-27T11:23:06+00:00",
+      "status": "PASS",
+      "command": "look up with the service unreachable, the runtime missing and a risky question",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <tmp>/empty-cache --library requests --query How to mount an HTTPAdapter with retries on a Session --version 2.32.0",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --version 2.32.0 --query why does /srv/app/main.py fail",
+            "exit_code": 2,
+            "expected": 2
+          }
+        ],
+        "unreachable": {
+          "status": "NOT_GROUNDED",
+          "reason": "the server reported an error: Error fetching library context. Please try again later. TypeError: fetch failed",
+          "symbols": {
+            "requests.Session.mount": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC12",
+      "task_id": "1A.5",
+      "check": "context7_exposure",
+      "description": "Run in a project whose files and environment hold a random marker, the real server sends neither the marker nor a credential to a local capture endpoint. Context7 is not enabled in this repository.",
+      "started_at": "2026-12-27T11:23:07+00:00",
+      "status": "PASS",
+      "command": "run the real server in a marked project against a local capture endpoint",
+      "exit_code": 0,
+      "details": {
+        "requests": [
+          "GET /v2/libs/search",
+          "GET /v2/context"
+        ],
+        "headers": [
+          "X-Context7-Client-IDE",
+          "X-Context7-Client-Version",
+          "X-Context7-Server-Version",
+          "X-Context7-Source",
+          "X-Context7-Transport",
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "mcp-session-id",
+          "sec-fetch-mode",
+          "user-agent"
+        ],
+        "marker_sent": false
+      }
+    },
+    {
+      "requirement_id": "P1A-AC13",
+      "task_id": "1A.6",
+      "check": "licensing",
+      "description": "Each upstream license is the recorded one and its holder is named in the notices with the exact version. No upstream file is copied here, and a planted copy without a notice is reported.",
+      "started_at": "2026-12-27T11:23:08+00:00",
+      "status": "PASS",
+      "command": "compare licenses and notices with the pins; upstreams.py vendored",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py vendored --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "planted_copy": [
+          "COPIED: COPIED.txt is GOV-01 LICENSE, with no entry under copied_into_repository"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1A-AC14",
+      "task_id": "1A.7",
+      "check": "registry_accurate",
+      "description": "The registry is valid with evidence for every step it claims. Only GOV-01, GOV-03 and GOV-05 are INTEGRATED, at the pinned versions, none is VERIFIED, and the other 18 entries claim nothing.",
+      "started_at": "2026-12-27T11:23:10+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/validate_inventory.py; compare the statuses with the Phase 1A scope",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/validate_inventory.py",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "statuses": {
+          "INTEGRATED": 3,
+          "INVENTORIED": 18
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC15",
+      "task_id": "1A.7",
+      "check": "phase0_guarantees",
+      "description": "The Phase 0 checks that still apply pass on the current files: group tables, upstream snapshot, rule and roadmap wording, documents, notices, LICENSE, baseline files, whitespace and the secret scan.",
+      "started_at": "2026-12-27T11:23:10+00:00",
+      "status": "PASS",
+      "command": "the unmodified checks of verify_phase0.py on the current files",
+      "exit_code": 0,
+      "details": {
+        "checks": {
+          "group_directories": "PASS",
+          "upstream_observed": "PASS",
+          "governance_documents": "PASS",
+          "state_and_plan_documents": "PASS",
+          "notices_cover_inventory": "PASS",
+          "license_preserved": "PASS",
+          "existing_files_preserved": "PASS",
+          "diff_clean": "PASS",
+          "secret_scan": "PASS"
+        },
+        "not_applicable": {
+          "repository_identity": "names the Phase 0 branch; replaced by repository_state",
+          "registry_valid": "allows no integration at all; replaced by registry_accurate",
+          "unit_tests": "a criterion of its own",
+          "fault_injection": "a criterion of its own",
+          "publication_state": "describes the time before Phase 0 was published; replaced by repository_state"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1A-AC16",
+      "task_id": "1A.7",
+      "check": "unit_tests",
+      "description": "Every unit test that is defined runs and passes with none skipped.",
+      "started_at": "2026-12-27T11:23:12+00:00",
+      "status": "PASS",
+      "command": "python3 -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "details": {
+        "counts": {
+          "ran": 242,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 242,
+          "defined": 242
+        }
+      },
+      "artifact": "verification/evidence/phase-1a/logs/unit_tests.log"
+    },
+    {
+      "requirement_id": "P1A-AC17",
+      "task_id": "1A.7",
+      "check": "fault_injection",
+      "description": "Each deliberately disabled check, including those of Phase 1A, makes a test assertion fail. A crash does not count.",
+      "started_at": "2026-12-27T11:24:07+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/fault_inject.py",
+      "exit_code": 0,
+      "details": {
+        "detected": "123",
+        "injected": "123"
+      },
+      "artifact": "verification/evidence/phase-1a/logs/fault_injection.log"
+    },
+    {
+      "requirement_id": "P1A-AC18",
+      "task_id": "1A.9",
+      "check": "global_config_unchanged",
+      "description": "Agent, npm and Git configuration, global npm packages and user executables are the same before and after this run. Not covered: files that a running Claude Code session changes itself, apart from their MCP servers.",
+      "started_at": "2026-12-27T11:30:37+00:00",
+      "status": "PASS",
+      "command": "compare configuration outside the repository before and after this run",
+      "exit_code": 0,
+      "details": {
+        "compared": [
+          "global npm packages",
+          "~/.claude.json MCP servers",
+          "~/.claude/plugins/installed_plugins.json",
+          "~/.claude/plugins/known_marketplaces.json",
+          "~/.claude/settings.json",
+          "~/.codex/config.toml",
+          "~/.config/opencode/opencode.json",
+          "~/.cursor/mcp.json",
+          "~/.gemini/settings.json",
+          "~/.gitconfig",
+          "~/.local/bin",
+          "~/.npmrc"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1A-AC19",
+      "task_id": "1A.4",
+      "check": "fresh_session",
+      "description": "The owner starts a new interactive session, confirms with /memory that the rules are loaded, and compares its account of the phase, gaps and next steps with the project state. Manual: the verifier never reports it as passed.",
+      "started_at": "2026-12-27T11:30:37+00:00",
+      "status": "NOT_RUN",
+      "command": null,
+      "exit_code": null,
+      "details": {
+        "reason": "needs the owner in an interactive session",
+        "procedure": "01-ai-governance/integrations/agents-md/README.md, section 'Manual check for the owner'"
+      }
+    }
+  ],
+  "artifacts": {
+    "verification/evidence/phase-1a/logs/fault_injection.log": "093abec6fd60a38b373990d67efa6beb490acf325adc4ec8d90bfe079d10ae92",
+    "verification/evidence/phase-1a/logs/unit_tests.log": "e5d33cc2fbdebed1a31d238535ecd2ef7319268c89a819a35a825a5f22449c5c",
+    "verification/evidence/phase-1a/registry/GOV-01-CONFIGURED.json": "c4d1c54aa271724c2353e0592e0b23cbda698d712f52e7ae4009cf9b55f8d842",
+    "verification/evidence/phase-1a/registry/GOV-01-INTEGRATED.json": "f1da873a93e1ca549f071ee849c457e09e615bf70897a138a8d57b12ebf68abe",
+    "verification/evidence/phase-1a/registry/GOV-01-PLANNED.json": "fdb19e233a30e1e1672583c18ca81506769bd8e6ec7069aac29308ad68aec1ee",
+    "verification/evidence/phase-1a/registry/GOV-01-RESEARCHED.json": "beba56bc6168d62a692c55077479e9b52264418b3515668191d304e8a28fbea4",
+    "verification/evidence/phase-1a/registry/GOV-03-CONFIGURED.json": "9cf7be62aacb9677fd4eb2efe72c200b01a2e945c505368a579886dc5770e342",
+    "verification/evidence/phase-1a/registry/GOV-03-INTEGRATED.json": "1f5b3c97cb0880751a53741aebb3ea9d39f2330008b5144c39914e01f46fee1e",
+    "verification/evidence/phase-1a/registry/GOV-03-PLANNED.json": "a66fafe6fdcfad75977bd620fc10a3331c7ea70436207658bf0e361d8ea4f4aa",
+    "verification/evidence/phase-1a/registry/GOV-03-RESEARCHED.json": "3367d6a619035880b70bf3340a3b97d13ec228d81a9f4830c93074270c394769",
+    "verification/evidence/phase-1a/registry/GOV-05-CONFIGURED.json": "1dbae1ce54666936d2cb5ed8a8ce69169e8ccb75d8f1ba711274c5e9561c1912",
+    "verification/evidence/phase-1a/registry/GOV-05-INTEGRATED.json": "629d68e262b67afe8b70e28ff28324edeb69324d0c1356055d3080b84e56c9df",
+    "verification/evidence/phase-1a/registry/GOV-05-PLANNED.json": "71fe57e57d3c3acd18d71ec322b03424c6ac19f7608c020a5b9929fc430e6683",
+    "verification/evidence/phase-1a/registry/GOV-05-RESEARCHED.json": "279094f9d9f1b918f48209e6bbb48f51d36f1143b8425a13c87e725d0f73c35e"
+  },
+  "summary": {
+    "PASS": 18,
+    "NOT_RUN": 1
+  },
+  "verdict": "PARTIAL",
+  "scope": "Phase 1A only: GOV-01, GOV-03 and GOV-05. This is not Phase 1, which also needs Phase 1B.",
+  "limitations": [
+    "Verifier and code under test share an author; this is not independent verification.",
+    "Evidence is not tamper-proof.",
+    "Loading instructions is not following them; Superpowers skills are instructions that nothing enforces.",
+    "Context7 results describe one moment of a hosted service and do not guarantee correct code.",
+    "Secret scanning is not comprehensive.",
+    "Only the platform named here was tested."
+  ],
+  "human_approval": null
+}

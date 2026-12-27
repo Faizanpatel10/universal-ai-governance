@@ -20,13 +20,19 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import validate_inventory as vi  # noqa: E402
 
 SCRIPT = ROOT / "scripts" / "validate_inventory.py"
-REAL = vi.load(vi.DEFAULT_REGISTRY)
+REAL = vi.load(vi.DEFAULT_REGISTRY)  # the registry in this tree, judged with its evidence
+# Mutation tests start from the registry of the Phase 0 merge (every entry INVENTORIED, no
+# evidence), so each one isolates the error it introduces. Later claims cite evidence files that
+# the temporary directories used here do not contain.
+PHASE0_MERGE = "3bffb7ea339af3cc38265ac56d28afd7c89603e1"
+BASE = json.loads(subprocess.run(["git", "show", f"{PHASE0_MERGE}:governance/upstream-registry.json"], cwd=ROOT,
+                                 check=True, capture_output=True, text=True).stdout)
 CATEGORIES = tuple(vi.EXPECTED_COUNTS)
 
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.data = copy.deepcopy(REAL)
+        self.data = copy.deepcopy(BASE)
         self.repos = self.data["repositories"]
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -56,9 +62,9 @@ class ValidInventoryTests(Base):
 
 class InventoryRejectionTests(Base):
     def test_removing_any_one_repository_is_rejected(self):
-        for index, entry in enumerate(REAL["repositories"]):
+        for index, entry in enumerate(BASE["repositories"]):
             with self.subTest(removed=entry["id"]):
-                self.data = copy.deepcopy(REAL)
+                self.data = copy.deepcopy(BASE)
                 del self.data["repositories"][index]
                 self.assert_rejected("E_MISSING", "E_TOTAL", "E_CATEGORY_COUNT")
 
@@ -76,14 +82,14 @@ class InventoryRejectionTests(Base):
         self.assertEqual(self.codes(), {"E_ID"})
         for variant in ("gov-01", "GOV-01 ", "GOV-99"):
             with self.subTest(variant=variant):
-                self.data = copy.deepcopy(REAL)
+                self.data = copy.deepcopy(BASE)
                 self.data["repositories"][0]["id"] = variant
                 self.assert_rejected("E_ID")
 
     def test_unknowns_must_be_marked_on_every_inventoried_entry(self):
         for value in (None, [], ["overlap"], "overlap"):
             with self.subTest(value=value):
-                self.data = copy.deepcopy(REAL)
+                self.data = copy.deepcopy(BASE)
                 entry = self.data["repositories"][0]
                 if value is None:
                     entry.pop("not_yet_assessed", None)
@@ -101,17 +107,17 @@ class InventoryRejectionTests(Base):
         url = self.repos[0]["url"]
         for variant in (url, url + "/", url + ".git", url.upper(), url.replace("https", "http")):
             with self.subTest(variant=variant):
-                self.data = copy.deepcopy(REAL)
+                self.data = copy.deepcopy(BASE)
                 self.data["repositories"][1]["url"] = variant
                 self.assert_rejected("E_DUP_URL")
 
     def test_every_wrong_category_is_rejected(self):
-        for index, entry in enumerate(REAL["repositories"]):
+        for index, entry in enumerate(BASE["repositories"]):
             for category in CATEGORIES:
                 if category == entry["category"]:
                     continue
                 with self.subTest(entry=entry["id"], category=category):
-                    self.data = copy.deepcopy(REAL)
+                    self.data = copy.deepcopy(BASE)
                     self.data["repositories"][index]["category"] = category
                     self.assert_rejected("E_CATEGORY", "E_CATEGORY_COUNT")
 
@@ -137,7 +143,7 @@ class InventoryRejectionTests(Base):
     def test_each_missing_text_field_is_rejected(self):
         for field in vi.TEXT_FIELDS:
             with self.subTest(field=field):
-                self.data = copy.deepcopy(REAL)
+                self.data = copy.deepcopy(BASE)
                 del self.data["repositories"][0][field]
                 self.assert_rejected("E_SCHEMA")
 
@@ -153,7 +159,7 @@ class InventoryRejectionTests(Base):
         for field in ("integration_status", "verification_status", "license_status"):
             for value in ("DONE", "pass"):
                 with self.subTest(field=field, value=value):
-                    self.data = copy.deepcopy(REAL)
+                    self.data = copy.deepcopy(BASE)
                     self.data["repositories"][0][field] = value
                     self.assert_rejected("E_STATUS")
 
@@ -276,7 +282,7 @@ class EvidenceTests(Base):
         """Closure audit: 19 entries marked CONFIGURED with nothing recorded used to pass."""
         for status in ("CONFIGURED", "RESEARCHED"):
             with self.subTest(status=status):
-                self.data = copy.deepcopy(REAL)
+                self.data = copy.deepcopy(BASE)
                 for entry in self.data["repositories"][2:]:
                     entry.update(integration_status=status, not_yet_assessed=[])
                 self.assertEqual(self.codes(), {"E_EVIDENCE_REQUIRED", "E_UNKNOWNS"})
@@ -368,7 +374,7 @@ class CommandLineTests(Base):
         )
 
     def test_valid_registry_exits_0(self):
-        result = self.run_cli(json.dumps(REAL))
+        result = self.run_cli(json.dumps(BASE))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("VALID: 21 repositories", result.stdout)
 
@@ -384,7 +390,7 @@ class CommandLineTests(Base):
                 self.assertEqual(self.run_cli(text).returncode, 2)
 
     def test_duplicate_json_keys_exit_2(self):
-        text = json.dumps(REAL).replace('"schema_version": 1', '"schema_version": 1, "schema_version": 1')
+        text = json.dumps(BASE).replace('"schema_version": 1', '"schema_version": 1, "schema_version": 1')
         result = self.run_cli(text)
         self.assertEqual(result.returncode, 2)
         self.assertIn("duplicate JSON key", result.stderr)

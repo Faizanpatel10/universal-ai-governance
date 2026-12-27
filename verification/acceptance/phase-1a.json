@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "phase": "1A",
+  "source": "Derived by the implementing agent from the owner's Phase 1A directive of 2026-12-26 and the 15 Phase 1 criteria in docs/ROADMAP.md that it approves. This derivation is not yet reviewed by the owner.",
+  "roadmap_criteria_not_covered": {
+    "4": "Phase 1B: GitHub Spec Kit, OpenSpec and GSD Core.",
+    "5": "Phase 1B: needs the specification workflows.",
+    "10": "Manual: P1A-AC19 stays NOT_RUN until the owner does it.",
+    "15": "Partly: only the platform named in the evidence record has a run. All others are unverified."
+  },
+  "roadmap_criteria_partly_covered": "Criteria 1, 2, 3, 11, 12 and 13 are covered here for GOV-01, GOV-03 and GOV-05 only. The other three integrations are Phase 1B.",
+  "criteria": [
+    {
+      "id": "P1A-AC01",
+      "task": "1A.2",
+      "roadmap": [14],
+      "check": "repository_state",
+      "description": "Before an approved commit: the branch is the Phase 1A branch at the approved Phase 0 merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved."
+    },
+    {
+      "id": "P1A-AC02",
+      "task": "1A.2",
+      "roadmap": [14],
+      "check": "phase0_baseline",
+      "description": "In a clean clone of the Phase 0 merge the stored Phase 0 evidence is accepted by the Phase 0 verifier and every Phase 0 unit test passes. The Phase 0 verifier, criteria, inventory validator and evidence are unchanged here."
+    },
+    {
+      "id": "P1A-AC03",
+      "task": "1A.6",
+      "roadmap": [1, 12],
+      "check": "research_recorded",
+      "description": "For GOV-01, GOV-03 and GOV-05 every assessment field has a dated finding, and each integration README names the official source, exact version, license holder and service exposure. Not checked: whether a finding is right."
+    },
+    {
+      "id": "P1A-AC04",
+      "task": "1A.6",
+      "roadmap": [2, 3, 11],
+      "check": "upstream_pins",
+      "description": "The three real upstreams are present at their exact pins and unaltered, no locked package has an install script, and removing or altering each upstream is reported."
+    },
+    {
+      "id": "P1A-AC05",
+      "task": "1A.3",
+      "roadmap": [2, 3, 11],
+      "check": "superpowers_plugin",
+      "description": "Claude Code validates the pinned Superpowers checkout, installs it into a throwaway configuration with every named skill enabled at the pinned version and content, and uninstalls it. A broken plugin fails validation."
+    },
+    {
+      "id": "P1A-AC06",
+      "task": "1A.3",
+      "roadmap": [6],
+      "check": "completion_gate",
+      "description": "On copies of the demo the gate accepts a genuine claim and rejects, each with its own reason: missing evidence, a failed command, contradictory results, unexecuted required tests, stale evidence and unsupported claims."
+    },
+    {
+      "id": "P1A-AC07",
+      "task": "1A.4",
+      "roadmap": [7],
+      "check": "agent_instructions",
+      "description": "Every generated agent file matches its one canonical source. A hand edit and a changed source are reported, a conflict in an existing project writes nothing, and a merge keeps the existing text."
+    },
+    {
+      "id": "P1A-AC08",
+      "task": "1A.4",
+      "roadmap": [8],
+      "check": "agent_compatibility",
+      "description": "Each of the six target agents is labelled tested or documented only, with its official documentation, only Claude Code is labelled tested, and each generated file has the documented format."
+    },
+    {
+      "id": "P1A-AC09",
+      "task": "1A.4",
+      "roadmap": [8],
+      "check": "claude_code_loading",
+      "description": "A new Claude Code session puts CLAUDE.md, AGENTS.md and the rules into its request, shown by random markers captured at a local endpoint. A control project shows none. No model is called, so this does not show that rules are followed."
+    },
+    {
+      "id": "P1A-AC10",
+      "task": "1A.5",
+      "roadmap": [2, 9],
+      "check": "context7_lookup",
+      "description": "The pinned Context7 server returns documentation for one exact version of a public library. An invented API name is flagged, and a version the service does not have is NOT_GROUNDED."
+    },
+    {
+      "id": "P1A-AC11",
+      "task": "1A.5",
+      "roadmap": [3, 9],
+      "check": "context7_failure",
+      "description": "With the service unreachable a lookup is NOT_GROUNDED with a reason. With the runtime missing, or with a risky question, it is refused before anything is sent."
+    },
+    {
+      "id": "P1A-AC12",
+      "task": "1A.5",
+      "roadmap": [12],
+      "check": "context7_exposure",
+      "description": "Run in a project whose files and environment hold a random marker, the real server sends neither the marker nor a credential to a local capture endpoint. Context7 is not enabled in this repository."
+    },
+    {
+      "id": "P1A-AC13",
+      "task": "1A.6",
+      "roadmap": [13],
+      "check": "licensing",
+      "description": "Each upstream license is the recorded one and its holder is named in the notices with the exact version. No upstream file is copied here, and a planted copy without a notice is reported."
+    },
+    {
+      "id": "P1A-AC14",
+      "task": "1A.7",
+      "roadmap": [1, 2],
+      "check": "registry_accurate",
+      "description": "The registry is valid with evidence for every step it claims. Only GOV-01, GOV-03 and GOV-05 are INTEGRATED, at the pinned versions, none is VERIFIED, and the other 18 entries claim nothing."
+    },
+    {
+      "id": "P1A-AC15",
+      "task": "1A.7",
+      "roadmap": [14],
+      "check": "phase0_guarantees",
+      "description": "The Phase 0 checks that still apply pass on the current files: group tables, upstream snapshot, rule and roadmap wording, documents, notices, LICENSE, baseline files, whitespace and the secret scan."
+    },
+    {
+      "id": "P1A-AC16",
+      "task": "1A.7",
+      "roadmap": [3, 6, 7, 9, 14],
+      "check": "unit_tests",
+      "description": "Every unit test that is defined runs and passes with none skipped."
+    },
+    {
+      "id": "P1A-AC17",
+      "task": "1A.7",
+      "roadmap": [3],
+      "check": "fault_injection",
+      "description": "Each deliberately disabled check, including those of Phase 1A, makes a test assertion fail. A crash does not count."
+    },
+    {
+      "id": "P1A-AC18",
+      "task": "1A.9",
+      "roadmap": [11],
+      "check": "global_config_unchanged",
+      "description": "Agent, npm and Git configuration, global npm packages and user executables are the same before and after this run. Not covered: files that a running Claude Code session changes itself, apart from their MCP servers."
+    },
+    {
+      "id": "P1A-AC19",
+      "task": "1A.4",
+      "roadmap": [10],
+      "check": "fresh_session",
+      "description": "The owner starts a new interactive session, confirms with /memory that the rules are loaded, and compares its account of the phase, gaps and next steps with the project state. Manual: the verifier never reports it as passed."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "requirements": {
+    "DEMO-1": {
+      "description": "slugify(text) returns a lowercase slug: the letters a-z and digits are kept, every run of other characters becomes one hyphen, and there is no leading or trailing hyphen.",
+      "required_tests": [
+        "test_slug.SlugifyTests.test_lowercases_words",
+        "test_slug.SlugifyTests.test_collapses_separators",
+        "test_slug.SlugifyTests.test_strips_edge_hyphens",
+        "test_slug.SlugifyTests.test_only_separators"
+      ],
+      "red_green": true
+    }
+  }
+}

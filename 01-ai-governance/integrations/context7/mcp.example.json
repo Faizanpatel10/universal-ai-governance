@@ -1,0 +1,17 @@
+{
+  "_comment": "Example only, not enabled in this repository. Replace DIR with the cache used by scripts/upstreams.py. No API key: anonymous use. To use a key, set CONTEXT7_API_KEY in your own environment, never in this file.",
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "DIR/GOV-03/node_modules/@upstash/context7-mcp/dist/index.js",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "OTEL_SDK_DISABLED": "true"
+      }
+    }
+  }
+}

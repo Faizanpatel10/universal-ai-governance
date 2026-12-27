@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Fetch the pinned Phase 1A upstreams into a cache outside the repository, and verify them.
+
+    upstreams.py fetch    --cache DIR [ID ...]   network: clone at the pinned commit, install the pinned runtime
+    upstreams.py verify   --cache DIR [ID ...]   is each pinned upstream present and unaltered?
+    upstreams.py vendored --cache DIR            is any repository file a verbatim upstream file?
+
+The pins are in 01-ai-governance/integrations/upstreams.lock.json. Git upstreams are cloned
+and checked out at their pinned commit; the pinned files are compared by Git blob id. The
+Context7 server is installed from the committed package-lock.json with install scripts
+disabled, an empty npm user configuration and a cache inside DIR. Nothing is written inside
+this repository, to global configuration or to the global npm prefix.
+
+Exit codes: 0 all verified (vendored: nothing copied without a notice), 1 a problem,
+2 unusable lock, arguments or tools.
+
+Limits: verification shows that the files on disk are the pinned ones. It does not show that
+the upstream is free of defects, or that a hosted service behaves the same tomorrow.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOCK = "01-ai-governance/integrations/upstreams.lock.json"
+SMALL = 64  # files shorter than this are too generic to count as copied material
+
+
+class Unusable(Exception):
+    """The lock, the cache path or a required tool cannot be used."""
+
+
+def load_lock(root=ROOT):
+    try:
+        lock = json.loads((Path(root) / LOCK).read_text(encoding="utf-8"))
+        assert isinstance(lock["upstreams"], dict)
+        return lock
+    except (OSError, ValueError, KeyError, AssertionError) as exc:
+        raise Unusable(f"{LOCK}: {type(exc).__name__}") from exc
+
+
+def git_blob(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def run(*command, cwd=None):
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    return subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=900, env=env)
+
+
+def fetch(cache, ids, lock, root=ROOT):
+    """Return {id: problems}. Fetching an upstream that is already present re-checks out the pin."""
+    cache = Path(cache).resolve()
+    results = {}
+    for upstream in ids:
+        entry, dest = lock["upstreams"][upstream], cache / upstream
+        if entry["kind"] == "git":
+            steps = [] if (dest / ".git").is_dir() else [
+                ("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", entry["url"], str(dest))]
+            steps += [("git", "-C", str(dest), "fetch", "--quiet", "--tags", "origin"),
+                      ("git", "-C", str(dest), "checkout", "--quiet", "--force", "--detach", entry["commit"])]
+        else:
+            if shutil.which("npm") is None:
+                raise Unusable("npm is not installed")
+            dest.mkdir(parents=True, exist_ok=True)
+            for name in ("package.json", "package-lock.json"):
+                shutil.copyfile(Path(root) / entry["runtime"] / name, dest / name)
+            (cache / "npmrc-empty").write_text("")
+            steps = [("npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--cache", str(cache / "npm-cache"),
+                      "--userconfig", str(cache / "npmrc-empty"))]
+        problems = []
+        for step in steps:
+            done = run(*step, cwd=dest if entry["kind"] == "npm" else None)
+            if done.returncode != 0:
+                problems.append(f"{step[0]} {step[3] if step[0] == 'git' else step[1]} exited {done.returncode}")
+                break
+        results[upstream] = problems
+    return results
+
+
+def verify_git(entry, dest):
+    if not (dest / ".git").is_dir():
+        return ["MISSING: not fetched (run upstreams.py fetch)"]
+    problems = []
+    head = run("git", "-C", str(dest), "rev-parse", "HEAD").stdout.strip()
+    if head != entry["commit"]:
+        problems.append(f"WRONG_COMMIT: checkout is at {head[:12] or 'nothing'}, the pin is {entry['commit'][:12]}")
+    origin = run("git", "-C", str(dest), "remote", "get-url", "origin").stdout.strip()
+    if origin.removesuffix(".git") != entry["url"]:
+        problems.append(f"WRONG_SOURCE: cloned from {origin or 'nowhere'}")
+    if run("git", "-C", str(dest), "status", "--porcelain", "--untracked-files=all").stdout.strip():
+        problems.append("ALTERED: the checkout has modified or extra files")
+    for name, blob in entry["files"].items():
+        path = dest / name
+        if not path.is_file():
+            problems.append(f"MISSING_FILE: {name}")
+        elif git_blob(path.read_bytes()) != blob:
+            problems.append(f"ALTERED: {name}")
+    return problems
+
+
+def verify_npm(entry, dest, root):
+    if not (dest / "node_modules").is_dir():
+        return ["MISSING: not fetched (run upstreams.py fetch)"]
+    problems = []
+    for name in ("package.json", "package-lock.json"):
+        pinned = Path(root) / entry["runtime"] / name
+        if not (dest / name).is_file() or (dest / name).read_bytes() != pinned.read_bytes():
+            problems.append(f"ALTERED: {name} differs from {entry['runtime']}/{name}")
+    try:
+        packages = json.loads((Path(root) / entry["runtime"] / "package-lock.json").read_text())["packages"]
+    except (OSError, ValueError, KeyError) as exc:
+        return problems + [f"UNUSABLE: committed package-lock.json ({type(exc).__name__})"]
+    main = packages.get(f"node_modules/{entry['package']}", {})
+    if (main.get("version"), main.get("integrity")) != (entry["version"], entry["integrity"]):
+        problems.append("WRONG_PIN: the committed lock does not name the pinned version and integrity")
+    for location, meta in packages.items():
+        if not location:
+            continue
+        try:
+            installed = json.loads((dest / location / "package.json").read_text()).get("version")
+        except (OSError, ValueError):
+            installed = None
+        if installed != meta.get("version"):
+            problems.append(f"WRONG_VERSION: {location} is {installed}, the lock says {meta.get('version')}")
+    package = dest / "node_modules" / entry["package"]
+    for name, digest in entry["files"].items():
+        path = package / name
+        if not path.is_file():
+            problems.append(f"MISSING_FILE: {entry['package']}/{name}")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            problems.append(f"ALTERED: {entry['package']}/{name}")
+    return problems
+
+
+def verify(cache, ids, lock, root=ROOT):
+    """Return {id: problems}. An empty list means present at the pin and unaltered."""
+    cache = Path(cache).resolve()
+    return {upstream: (verify_git if lock["upstreams"][upstream]["kind"] == "git" else
+                       lambda e, d: verify_npm(e, d, root))(lock["upstreams"][upstream], cache / upstream)
+            for upstream in ids}
+
+
+def upstream_blobs(cache, lock):
+    """{blob id: 'ID path'} for every file of every pinned upstream that is long enough to matter."""
+    blobs = {}
+    for upstream, entry in lock["upstreams"].items():
+        dest = Path(cache).resolve() / upstream
+        if entry["kind"] == "git":
+            listing = run("git", "-C", str(dest), "ls-tree", "-r", "-l", entry["commit"])
+            if listing.returncode != 0:
+                raise Unusable(f"{upstream}: not fetched")
+            for line in listing.stdout.splitlines():
+                meta, name = line.split("\t", 1)
+                _mode, kind, blob, size = meta.split()
+                if kind == "blob" and size != "-" and int(size) >= SMALL:
+                    blobs[blob] = f"{upstream} {name}"
+        else:
+            modules = dest / "node_modules"
+            if not modules.is_dir():
+                raise Unusable(f"{upstream}: not fetched")
+            for path in modules.rglob("*"):
+                if path.is_file() and not path.is_symlink() and path.stat().st_size >= SMALL:
+                    blobs[git_blob(path.read_bytes())] = f"{upstream} {path.relative_to(dest).as_posix()}"
+    return blobs
+
+
+def vendored(cache, lock, root=ROOT):
+    """Problems: repository files identical to an upstream file and not declared with a notice."""
+    listed = run("git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if listed.returncode != 0:
+        raise Unusable("not a Git repository")
+    blobs = upstream_blobs(cache, lock)
+    declared = lock.get("copied_into_repository", {})
+    problems = []
+    for name in sorted(filter(None, listed.stdout.split("\0"))):
+        path = Path(root) / name
+        if path.is_file() and not path.is_symlink() and path.stat().st_size >= SMALL:
+            source = blobs.get(git_blob(path.read_bytes()))
+            if source and name not in declared:
+                problems.append(f"COPIED: {name} is {source}, with no entry under copied_into_repository")
+    return problems
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("action", choices=("fetch", "verify", "vendored"))
+    parser.add_argument("ids", nargs="*")
+    parser.add_argument("--cache", required=True, type=Path, help="directory outside the repository")
+    args = parser.parse_args(argv)
+    try:
+        lock = load_lock()
+        ids = args.ids or sorted(lock["upstreams"])
+        unknown = sorted(set(ids) - set(lock["upstreams"]))
+        if unknown:
+            raise Unusable(f"not in the lock: {', '.join(unknown)}")
+        if args.cache.resolve().is_relative_to(ROOT):
+            raise Unusable("the cache must be outside the repository")
+        if args.action == "vendored":
+            problems = vendored(args.cache, lock)
+            for line in problems:
+                print(line)
+            print("COPIED MATERIAL FOUND" if problems else "NO UPSTREAM FILE IS COPIED INTO THIS REPOSITORY")
+            return 1 if problems else 0
+        if args.action == "fetch":
+            fetched = fetch(args.cache, ids, lock)
+            for upstream, problems in fetched.items():
+                for line in problems:
+                    print(f"FETCH FAILED {upstream}: {line}")
+        results = verify(args.cache, ids, lock)
+    except Unusable as exc:
+        print(f"UNUSABLE: {exc}", file=sys.stderr)
+        return 2
+    for upstream, problems in results.items():
+        entry = lock["upstreams"][upstream]
+        pin = entry.get("commit", entry.get("source_commit", ""))[:12]
+        if problems:
+            for line in problems:
+                print(f"FAILED   {upstream} {entry['name']}: {line}")
+        else:
+            print(f"VERIFIED {upstream} {entry['name']} {entry.get('ref', entry.get('version'))} at {pin} "
+                  f"({len(entry['files'])} pinned files)")
+    return 1 if any(results.values()) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

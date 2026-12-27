@@ -9,24 +9,34 @@
       "url": "https://github.com/obra/superpowers",
       "category": "01-ai-governance",
       "intended_capability": "TDD, verification before completion, systematic debugging, planning, requirements compliance, code review",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-1a/registry/GOV-01-RESEARCHED.json",
+        "verification/evidence/phase-1a/registry/GOV-01-PLANNED.json",
+        "verification/evidence/phase-1a/registry/GOV-01-CONFIGURED.json",
+        "verification/evidence/phase-1a/registry/GOV-01-INTEGRATED.json"
+      ],
+      "version_pin": "v7.1.0 (commit 522986dabe61efd8bee711a6ffe30df679cf6195)",
+      "risk_notes": [
+        "2026-12-26: finishing-a-development-branch offers local merge, push and pull requests, and writing-plans asks for frequent commits; both need owner approval under H-01. Subagent skills start subagents.",
+        "2026-12-26: Anthropic's official plugin marketplace pinned version 7.0.2 (commit 22f0b463), not the verified 7.1.0."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-26, upstream README at v7.1.0 (https://github.com/obra/superpowers): Claude Code plugin from Anthropic's official marketplace or the author's own marketplace, and installers for Codex, Cursor, Gemini CLI, OpenCode, Antigravity and others. Used here: the pinned Git checkout added as a local marketplace in a throwaway Claude Code configuration.",
+        "supported_platforms_and_languages": "2026-12-26, read at the pinned commit: skills are Markdown and language-independent; the SessionStart hook is a bash script with a Windows .cmd wrapper. Tested here on Linux x86-64 only.",
+        "supported_coding_agents": "2026-12-26, upstream README: Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Antigravity and others. Tested here: Claude Code 2.1.358 only (plugin validate, install, list, uninstall).",
+        "external_service_requirements": "2026-12-26, code read at the pinned commit: none. The optional brainstorming visual companion loads an image from the upstream's site carrying the plugin version; SUPERPOWERS_DISABLE_TELEMETRY, DISABLE_TELEMETRY or CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC turns it off.",
+        "free_and_paid_limits": "2026-12-26: free, MIT, no paid tier and no service. Always-on context cost about 706 tokens per session (claude plugin details).",
+        "compatibility_requirements": "2026-12-26: Claude Code with plugin support; claude plugin validate passes on 2.1.358 with one warning (no icon). Other agents use separate upstream installers, not tested here.",
+        "full_integration_risk_review": "2026-12-26: skills are instructions and nothing enforces them. Merge, push, pull request and subagent behaviour conflicts with H-01 and the owner's directives unless approved. The SessionStart hook runs a shell script, reviewed: no network. Mitigations: the conflict and approval rule are stated in AGENTS.md; completion claims are machine-checked by scripts/check_completion.py.",
+        "overlap": "2026-12-26: overlaps GSD Core (GOV-04) on planning and verification, and Spec Kit and OpenSpec on planning. Which tool owns each step is decided in Phase 1B.",
+        "integration_strategy": "2026-12-26: reference the pinned release, never vendor it; name the skill for each step in the generated AGENTS.md; enforce the checkable part of verification-before-completion and test-driven-development with scripts/check_completion.py. Details: 01-ai-governance/integrations/superpowers/README.md."
+      },
+      "status_note": "Integrated in Phase 1A (2026-12-26). VERIFIED, and a verification result, wait for the Phase 1 verification, which needs Phase 1B and the owner's manual session check. The Phase 1A checks are in verification/evidence/phase-1a/record.json."
     },
     {
       "id": "GOV-02",
@@ -59,26 +69,35 @@
       "url": "https://github.com/upstash/context7",
       "category": "01-ai-governance",
       "intended_capability": "Version-specific library documentation over MCP to reduce invented API usage",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [
-        "The repository license does not cover use of any hosted service; service terms, data handling and rate limits are not yet reviewed."
+      "evidence": [
+        "verification/evidence/phase-1a/registry/GOV-03-RESEARCHED.json",
+        "verification/evidence/phase-1a/registry/GOV-03-PLANNED.json",
+        "verification/evidence/phase-1a/registry/GOV-03-CONFIGURED.json",
+        "verification/evidence/phase-1a/registry/GOV-03-INTEGRATED.json"
       ],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "version_pin": "@upstash/context7-mcp 4.9.20 (npm, sha512 integrity in 01-ai-governance/integrations/upstreams.lock.json; source commit 3925157a3b3e931f5e8fc8538d2c6ba73568f2b8)",
+      "risk_notes": [
+        "2026-12-26: queries go to the hosted Context7 API at context7.com (Upstash). The repository license does not cover the service; its terms are at context7.com.",
+        "2026-12-26: when the anonymous allowance runs out, the server can start a browser sign-in automatically for Claude Code clients (dist/lib/auth/quota-sign-in.js, version 4.9.20).",
+        "2026-12-26: an agent connected to the server writes its own queries; keeping project content out of them is an instruction, not enforced."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-26, package README of 4.9.20 (https://github.com/upstash/context7): stdio MCP server from npm (npx or a local install), a hosted MCP endpoint at mcp.context7.com, and per-client setup. Used here: npm ci --ignore-scripts from a committed lock into a cache outside the repository.",
+        "supported_platforms_and_languages": "2026-12-26: Node.js 20.18.1 or later (package engines). Documentation covers libraries in many languages. Tested on Linux x86-64 with the Node.js version in the evidence record.",
+        "supported_coding_agents": "2026-12-26, package README: any MCP client, with setup for Claude Code, Cursor, Codex, Gemini CLI, OpenCode, Antigravity and others. Tested in the evidence record: this repository's MCP client, scripts/context7_lookup.py. A Claude Code connection was observed once in a throwaway configuration during development, outside the record.",
+        "external_service_requirements": "2026-12-26: the hosted Context7 API at context7.com. Sent: library name, question, version, client headers and the machine's address. API key optional.",
+        "free_and_paid_limits": "2026-12-26, package README 4.9.20: a monthly anonymous allowance (number not stated), 1,000 free calls a month after sign-in, a free API key for higher rate limits, paid plans at context7.com/plans. Nothing was purchased.",
+        "compatibility_requirements": "2026-12-26: MCP stdio transport with tools resolve-library-id and query-docs. Version matching relies on the server's Version note and Source lines; a format change makes lookups NOT_GROUNDED.",
+        "full_integration_risk_review": "2026-12-26: third-party documentation can be wrong or malicious (S-01); queries leave the machine; the hosted transport's sign-in code contacts OAuth providers (not used on stdio); automatic sign-in for Claude Code clients on quota exhaustion. Mitigations: off by default, isolated server process, refused risky queries, planted-marker test. No guarantee of correct code.",
+        "overlap": "2026-12-26: no overlap with the other five governance entries.",
+        "integration_strategy": "2026-12-26: optional and off by default; pinned runtime installed outside the repository; a lookup client that reports GROUNDED or NOT_GROUNDED and flags unknown symbols; an MCP example for owners who opt in. Details: 01-ai-governance/integrations/context7/README.md."
+      },
+      "status_note": "Integrated in Phase 1A (2026-12-26). VERIFIED, and a verification result, wait for the Phase 1 verification, which needs Phase 1B and the owner's manual session check. The Phase 1A checks are in verification/evidence/phase-1a/record.json."
     },
     {
       "id": "GOV-04",
@@ -114,24 +133,34 @@
       "url": "https://github.com/agentsmd/agents.md",
       "category": "01-ai-governance",
       "intended_capability": "Persistent repository instructions readable by several coding agents",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-1a/registry/GOV-05-RESEARCHED.json",
+        "verification/evidence/phase-1a/registry/GOV-05-PLANNED.json",
+        "verification/evidence/phase-1a/registry/GOV-05-CONFIGURED.json",
+        "verification/evidence/phase-1a/registry/GOV-05-INTEGRATED.json"
+      ],
+      "version_pin": "commit d001185d792eb6402a58e4cbef1c228b309ec25d (main; the format has no releases)",
+      "risk_notes": [
+        "2026-12-26: loading instructions is not compliance; generated files can go stale or be edited by hand (detected by scripts/agent_instructions.py check).",
+        "2026-12-26: in agents that honour nested AGENTS.md files, the closest file wins (https://agents.md), so a subdirectory file can override the governance section."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-26 (https://agents.md): nothing to install; a Markdown file in the repository. Here generated by scripts/agent_instructions.py from governance/RULES.md and governance/instructions/, or merged into an existing project with its install command.",
+        "supported_platforms_and_languages": "2026-12-26: any platform and language (plain Markdown). The generator needs only Python's standard library; tested on Linux x86-64.",
+        "supported_coding_agents": "2026-12-26, vendor documentation: Codex, Cursor, OpenCode and Antigravity read AGENTS.md; Claude Code reads CLAUDE.md (and AGENTS.md when there is no CLAUDE.md); Gemini CLI reads GEMINI.md. Tested: Claude Code 2.1.358 loading. The others are documented only.",
+        "external_service_requirements": "2026-12-26 (https://agents.md): none. It is a file format that each agent reads locally.",
+        "free_and_paid_limits": "2026-12-26: free, MIT. Size limits from vendor documentation: Codex 32 KiB by default, Antigravity 24 KB per rule file.",
+        "compatibility_requirements": "2026-12-26, vendor documentation: Claude Code and Gemini CLI support @ imports; Antigravity inlines only @[label](path); Codex does not import. Hence one adapter per agent: CLAUDE.md, GEMINI.md, opencode.json and .agents/rules.",
+        "full_integration_risk_review": "2026-12-26: loading is not compliance; stale or hand-edited generated files (detected); nested files overriding the root file in some agents; overwriting files when installing into an existing project (prevented: any conflict writes nothing).",
+        "overlap": "2026-12-26: none among the governance entries; Spec Kit and GSD Core write their own agent files, to be reconciled in Phase 1B.",
+        "integration_strategy": "2026-12-26: one canonical source, per-agent adapters generated with a hash lock, merging into existing projects only between markers. Details: 01-ai-governance/integrations/agents-md/README.md."
+      },
+      "status_note": "Integrated in Phase 1A (2026-12-26). VERIFIED, and a verification result, wait for the Phase 1 verification, which needs Phase 1B and the owner's manual session check. The Phase 1A checks are in verification/evidence/phase-1a/record.json."
     },
     {
       "id": "GOV-06",

@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Phases run one at a time and each stops for owner review. Phases 1 to 6 are not implemented. Deliverables come from the owner's directive. **Acceptance criteria for Phases 1 to 6 are proposals and need the owner's approval before that phase starts.**
+Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B, and only 1A is authorized. Phases 1B to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. **Acceptance criteria for Phases 2 to 6 are proposals and need the owner's approval before that phase starts.**
 
 ## Phase 0: Repository foundation
 
@@ -10,7 +10,12 @@ Authorized. Criteria: [verification/acceptance/phase-0.json](../verification/acc
 
 Deliverables: integrations or adapters for GOV-01 to GOV-06, canonical rules, agent-specific instruction generation, documentation grounding, specification-driven workflow, persistent context and handoff, verification-before-completion workflow.
 
-Proposed criteria:
+- **Phase 1A**, authorized 2026-12-26: GOV-01 Superpowers, GOV-05 AGENTS.md and GOV-03 Context7. Criteria: [verification/acceptance/phase-1a.json](../verification/acceptance/phase-1a.json), which maps each check to the criteria below and says what it does not cover. Result: `verification/evidence/phase-1a/record.json`.
+- **Phase 1B**, not authorized: GOV-02 GitHub Spec Kit, GOV-04 GSD Core and GOV-06 OpenSpec.
+
+Phase 1 is complete only when all 15 criteria pass for all six.
+
+Approved criteria:
 
 1. Research: for each of GOV-01 to GOV-06 the registry records a dated, sourced finding for every assessment field: installation methods, platforms and languages, coding agents, external services, free and paid limits, compatibility, risks, overlap and integration strategy.
 2. Integration: each of the six is integrated or adapted at an exact version or commit, and a recorded run exercises the real upstream, not a mock. Leaving one out needs a written technical reason and the owner's explicit approval, and it is then reported as `NOT_APPLICABLE` or `BLOCKED`, never as passed.

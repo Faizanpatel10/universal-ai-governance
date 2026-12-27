@@ -1,0 +1,58 @@
+test_collapses_separators (test_slug.SlugifyTests.test_collapses_separators) ... FAIL
+test_lowercases_words (test_slug.SlugifyTests.test_lowercases_words) ... FAIL
+test_only_separators (test_slug.SlugifyTests.test_only_separators) ... FAIL
+test_strips_edge_hyphens (test_slug.SlugifyTests.test_strips_edge_hyphens) ... FAIL
+
+======================================================================
+FAIL: test_collapses_separators (test_slug.SlugifyTests.test_collapses_separators)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_slug.py", line 11, in test_collapses_separators
+    self.assertEqual(slugify("a  --  b__c"), "a-b-c")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'a  --  b__c' != 'a-b-c'
+- a  --  b__c
++ a-b-c
+
+
+======================================================================
+FAIL: test_lowercases_words (test_slug.SlugifyTests.test_lowercases_words)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_slug.py", line 8, in test_lowercases_words
+    self.assertEqual(slugify("Hello World"), "hello-world")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Hello World' != 'hello-world'
+- Hello World
+? ^    ^^
++ hello-world
+? ^    ^^
+
+
+======================================================================
+FAIL: test_only_separators (test_slug.SlugifyTests.test_only_separators)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_slug.py", line 17, in test_only_separators
+    self.assertEqual(slugify("!!! ..."), "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '!!! ...' != ''
+- !!! ...
+
+
+======================================================================
+FAIL: test_strips_edge_hyphens (test_slug.SlugifyTests.test_strips_edge_hyphens)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_slug.py", line 14, in test_strips_edge_hyphens
+    self.assertEqual(slugify("  -Release 2.0!- "), "release-2-0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '  -Release 2.0!- ' != 'release-2-0'
+-   -Release 2.0!-
++ release-2-0
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (failures=4)

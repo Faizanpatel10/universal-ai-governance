@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "observed": "2026-12-26",
+  "note": "Exact upstream versions used by Phase 1A. Nothing listed here is copied into this repository; scripts/upstreams.py fetches it into a cache outside the repository and verifies these hashes.",
+  "copied_into_repository": {},
+  "upstreams": {
+    "GOV-01": {
+      "kind": "git",
+      "name": "Superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "ref": "v7.1.0",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2025 Jesse Vincent",
+      "files": {
+        "LICENSE": "abf0390320aa14406af7a520b9b0739fdda9bf08",
+        ".claude-plugin/plugin.json": "060776de4f6564c2a9a341a0b61b6c8385da7465",
+        ".claude-plugin/marketplace.json": "f08c7cd6a8b46242823e825712ee0d7f3ce1a05e",
+        "hooks/hooks.json": "8b33bbe5d85ae3545a22e9e9e3ab227cb0e2295e",
+        "hooks/session-start": "b2731ef3583d78b34ed3a82496257ddfa8a92dad",
+        "hooks/run-hook.cmd": "9a71119d075d9fd39c1040b8650dcddf6fb8667d",
+        "skills/using-superpowers/SKILL.md": "069d578445805a28b8dacbf70cdf045e1673def0",
+        "skills/verification-before-completion/SKILL.md": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc",
+        "skills/test-driven-development/SKILL.md": "46838cc9e893c06259e3bdad0fc2425b36242f15",
+        "skills/systematic-debugging/SKILL.md": "49ac00f03e8d6cd4e5bcc231baab562530e0841d",
+        "skills/writing-plans/SKILL.md": "28c09bbf30026af83b23a6f51749f6cbbe65b7df",
+        "skills/executing-plans/SKILL.md": "b6c166c6fa75ae20ee19e37708ea0119089d21db",
+        "skills/finishing-a-development-branch/SKILL.md": "88794d2723179b2eb546c9145b981df462dfab9e"
+      }
+    },
+    "GOV-05": {
+      "kind": "git",
+      "name": "AGENTS.md",
+      "url": "https://github.com/agentsmd/agents.md",
+      "ref": "main",
+      "commit": "d001185d792eb6402a58e4cbef1c228b309ec25d",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2025 OpenAI",
+      "files": {
+        "LICENSE": "e5ad2c5aa30343f143a5c418004ca1a8d2cfaff4",
+        "README.md": "8ce701e74909d5f08e2810380e0ff15f547aa0c8",
+        "components/HowToUseSection.tsx": "b200c551b5fc6af1fb746df95a831c3295f5b953",
+        "components/FAQSection.tsx": "90463f155176764a97f25fb50c3cfa931795db2a"
+      }
+    },
+    "GOV-03": {
+      "kind": "npm",
+      "name": "Context7",
+      "url": "https://github.com/upstash/context7",
+      "package": "@upstash/context7-mcp",
+      "version": "4.9.20",
+      "source_tag": "@upstash/context7-mcp@4.9.20",
+      "source_commit": "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8",
+      "source_license_blob": "17900de42d69131467aaa7a53fa88b92d238dc63",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2021 Upstash, Inc.",
+      "integrity": "sha512-8+3Nciy1kE/MP+YFNWea2ZFRmAICtg92EpwA5gfO30gjfsRfE+zd2kCP9qZ1qFnS7VZQ+//E3zLFd5YsIrW0bQ==",
+      "runtime": "01-ai-governance/integrations/context7/runtime",
+      "files": {
+        "package.json": "37e86f3d03d0c3f2f8f2261b69554085e0f8d1c776ffff939e406eb55ddd2b3d",
+        "LICENSE": "85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c",
+        "dist/index.js": "02b2f427e7d67ecd3f715c9d7af82e28ac3f9fe74441c5252606c99313bac347",
+        "dist/lib/api.js": "2df1a11ab72ed6761e081ceb3245fbcc7fb1270cfd23fb28720f5d70d023c568",
+        "dist/lib/constants.js": "a523e68c6cce05f6578ee87484a84bb6a1f37e0475209ff0a0b6d0e511a9deeb"
+      }
+    }
+  }
+}

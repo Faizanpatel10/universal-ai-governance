@@ -26,6 +26,19 @@ def run_git(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
 
 
+# These tests judge the Phase 0 checks against the files they were written for: the approved
+# Phase 0 merge. Later phases change the registry and documents on purpose; they have their own
+# verifier, which reruns the Phase 0 checks that still apply on the current files.
+PHASE0_MERGE = "3bffb7ea339af3cc38265ac56d28afd7c89603e1"
+
+
+def restore_phase0_content(root):
+    """Make a copy's working tree exactly the Phase 0 merge, whatever the real checkout holds."""
+    run_git(root, "checkout", "-q", "--force", "--detach", PHASE0_MERGE)
+    run_git(root, "clean", "-q", "-d", "--force")
+    shutil.rmtree(root / "verification" / "evidence", ignore_errors=True)
+
+
 def normalize_git_state(root):
     """Give a copy the pre-review state, whatever the real checkout looks like."""
     run_git(root, "reset", "-q", "--mixed", vp.BASELINE_COMMIT)
@@ -47,6 +60,7 @@ class CopyCase(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.template = Path(tmp.name) / "repo"
         shutil.copytree(ROOT, cls.template, ignore=shutil.ignore_patterns("__pycache__", "evidence", "hooks"))
+        restore_phase0_content(cls.template)
         normalize_git_state(cls.template)
 
     def setUp(self):
@@ -152,7 +166,7 @@ class FileCheckTests(CopyCase):
         row = next(line for line in (self.root / name).read_text().splitlines() if line.startswith("| GOV-06 | ["))
         for changed in ("", row.replace("| MIT |", "| Apache-2.0 |"), row.replace("[OpenSpec]", "[Other]")):
             with self.subTest(row=changed):
-                shutil.copy(ROOT / name, self.root / name)
+                shutil.copy(self.template / name, self.root / name)
                 self.assert_breaks(vp.check_group_directories, lambda: self.edit(name, row, changed))
 
     def test_missing_group_readme_fails(self):
@@ -653,7 +667,7 @@ class ConsistencyTests(CopyCase):
         link = "\n- [Extra](https://github.com/example/extra)\n"
         self.assert_breaks(vp.check_group_directories, lambda: self.append(self.README, link))
         self.git("checkout", "-q", "--", "README.md")
-        shutil.copy(ROOT / self.README, self.root / self.README)
+        shutil.copy(self.template / self.README, self.root / self.README)
         self.assertEqual(self.status(vp.check_group_directories), "PASS")
         self.append("docs/ARCHITECTURE.md", link)
         self.assertEqual(self.status(vp.check_group_directories), "FAIL")
@@ -665,7 +679,7 @@ class ConsistencyTests(CopyCase):
     def test_removed_or_reworded_rule_fails(self):
         self.assert_breaks(vp.check_governance_documents,
                            lambda: self.edit("governance/RULES.md", "Never fabricate facts.", "Anything is allowed."))
-        shutil.copy(ROOT / "governance/RULES.md", self.root / "governance/RULES.md")
+        shutil.copy(self.template / "governance/RULES.md", self.root / "governance/RULES.md")
         self.assert_breaks(vp.check_governance_documents,
                            lambda: self.edit("governance/RULES.md", "| X-01 |", "| gone |"))
 
@@ -676,7 +690,7 @@ class ConsistencyTests(CopyCase):
     def test_removed_or_reworded_roadmap_criterion_fails(self):
         self.assert_breaks(vp.check_state_and_plan_documents,
                            lambda: self.edit("docs/ROADMAP.md", "4. Every tool is pinned to an exact version.\n", ""))
-        shutil.copy(ROOT / "docs/ROADMAP.md", self.root / "docs/ROADMAP.md")
+        shutil.copy(self.template / "docs/ROADMAP.md", self.root / "docs/ROADMAP.md")
         self.assert_breaks(vp.check_state_and_plan_documents,
                            lambda: self.edit("docs/ROADMAP.md", "pinned to an exact version", "recent enough"))
 
