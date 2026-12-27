@@ -1,0 +1,18 @@
+{
+  "subject": "GOV-05",
+  "supports": "RESEARCHED",
+  "command": "python3 scripts/verify_phase1a.py --cache DIR --only research_recorded",
+  "commit": "3bffb7ea339af3cc38265ac56d28afd7c89603e1",
+  "tree_digest": "0876143ae782905ac2681dbd950c59cc0a8df4012d36eba3b55131805870242f",
+  "timestamp": "2026-12-27T11:23:10+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "version": [
+    "d001185d792eb6402a58e4cbef1c228b309ec25d"
+  ],
+  "checks": {
+    "P1A-AC03": "PASS"
+  },
+  "scope": "The files with this tree digest, built on this commit. Details are in verification/evidence/phase-1a/record.json.",
+  "limitations": "Written by the verifier in this repository, which shares an author with the code."
+}

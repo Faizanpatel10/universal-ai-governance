@@ -1,0 +1,15 @@
+{
+  "requirement": "DEMO-1",
+  "status": "complete",
+  "statement": "slugify meets DEMO-1",
+  "evidence": [
+    "records/green-DEMO-1.json"
+  ],
+  "red_evidence": "records/red-DEMO-1.json",
+  "tests": {
+    "ran": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  }
+}

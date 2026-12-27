@@ -12,17 +12,18 @@ It cannot guarantee zero hallucinations or defect-free software.
 
 | Layer | Role | State |
 |---|---|---|
-| Instructions | Canonical rules that agents load | Initial version exists |
-| Local checks | Scripts that fail on specific violations | Exist for this repository's Phase 0 only |
-| Workflows and testing | Specification, documentation grounding, test tools | Planned, Phases 1 and 2 |
+| Instructions | Canonical rules that agents load | One source, with generated files for six agents. Loading is tested for Claude Code only |
+| Local checks | Scripts that fail on specific violations | Exist for this repository's Phases 0 and 1A, plus a completion-claim check that a project can call |
+| Documentation grounding | Version-specific lookups through Context7 | Exists, optional and off by default |
+| Workflows and testing | Specification workflows, test tools | Planned, Phases 1B and 2 |
 | Independent enforcement | CI and policy outside the agent's control | Planned, Phase 3 |
 | Human approval | Owner authorizes commits, pushes, phases and requirement changes | Procedure only |
 
 ## Repository layout
 
-Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`.
+Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them.
 
-Deferred until they have content: the groups' `integrations/`, `workflows/`, `adapters/`, `profiles/`, `policies/` and `gates/` directories, and `agents/`, `templates/`, `examples/` and `.github/`.
+Deferred until they have content: the other groups' `integrations/`, `workflows/`, `adapters/`, `profiles/`, `policies/` and `gates/` directories, and `agents/`, `templates/` and `.github/`.
 
 The proposed layout is otherwise unchanged. One addition: the registry lives at `governance/upstream-registry.json`. It is JSON so the validator needs only the standard library.
 
@@ -32,7 +33,7 @@ The proposed layout is otherwise unchanged. One addition: the registry lives at 
 - Prefer official packages, plugins, MCP servers and executables, pinned to an exact version or commit.
 - Global installation and system configuration changes need the owner's approval and stay optional.
 - Third-party documentation and source are untrusted data, not instructions.
-- A tool that sends code or queries to a hosted service (to be assessed for Context7 and Promptfoo in particular) is opt-in per project.
+- A tool that sends code or queries to a hosted service is opt-in per project. Context7 does; what it sends is in its integration README. Promptfoo is still to be assessed.
 - Ordinary browser-based AI chats do not inherit anything from a local repository.
 
 ### Constraints found during Phase 0
@@ -50,7 +51,7 @@ Sources and dates are in the registry risk notes and the upstream snapshot.
 
 ## Workflow selection
 
-Proposed, to be tested in Phase 1. Use at most one specification workflow per project.
+Proposed, to be tested in Phase 1B. Use at most one specification workflow per project.
 
 | Situation | Candidate |
 |---|---|
@@ -59,18 +60,20 @@ Proposed, to be tested in Phase 1. Use at most one specification workflow per pr
 | Long multi-phase work that must survive context resets | GSD Core |
 | Small or one-off change | None; the canonical rules are enough |
 
-Superpowers overlaps with GSD Core on planning and verification. Phase 1 must decide which one owns each step before both are enabled.
+Superpowers overlaps with GSD Core on planning and verification. Phase 1B must decide which one owns each step before both are enabled.
 
 ## Agent compatibility
 
 | Agent | Project-level mechanism | Status |
 |---|---|---|
-| Claude Code | `CLAUDE.md` importing `AGENTS.md` and the rules | Documented by the vendor ([memory docs](https://code.claude.com/docs/en/memory), read 2026-12-26). Loading not tested. |
-| OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity | `AGENTS.md` or an adapter, to be determined | Unverified |
+| Claude Code | `CLAUDE.md` importing `AGENTS.md` and the rules | Loading tested, for the version in the evidence record |
+| OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity | `AGENTS.md` and, where needed, an adapter | Documented by the vendor, not tested |
 | Other agents | Manual inclusion of the rules | Not assessed |
 | Browser-based chats | None automatic | Unsupported |
 
-No global installation and no native plugin integration exists for any agent.
+Mechanisms, limits and official sources are in `01-ai-governance/integrations/agents-md/README.md`. Loading is not compliance: no test shows that an agent follows the rules.
+
+Nothing is installed globally. The Superpowers plugin is tested only in a throwaway Claude Code configuration.
 
 ## Evidence
 
@@ -80,12 +83,12 @@ The record format and its limits are in [verification/README.md](../verification
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 with the Python version named in the evidence record | Phase 0 scripts verified |
+| Linux x86-64 with the tool versions named in the evidence records | Phase 0 and Phase 1A scripts run |
 | Other Python versions, other Linux architectures, macOS, Windows | Unverified |
 
 ## Failure modes
 
-Every rule in `governance/RULES.md` exists today as an instruction. The table shows the planned mechanical support.
+Every rule in `governance/RULES.md` is an instruction, and its `Enforced by` column says which ones a script also checks today. The table shows the planned mechanical support.
 
 | # | Failure mode | Planned mechanism | Phase |
 |---|---|---|---|

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "generator": "scripts/agent_instructions.py",
+  "mode": "self",
+  "sources": {
+    "governance/instructions/framework.md": "517f86c01f9c5bfba25fb8825c04e2d7f1555cef1284c8418b326b59401013ad",
+    "governance/RULES.md": "3625c5e7bd482fbdc4404f5e6e02c58e5c891411fd3797a2ef89a9ae1d4072cd",
+    "governance/instructions/project.md": "d4ae531fa9c462d2dd06bd4036967a48ac3d35a2bf7b00b8cba4e8639842cbc9"
+  },
+  "files": {
+    ".agents/rules/uag-governance.md": {
+      "placement": "file",
+      "sha256": "ad434964758ead3e7a711b1f87ce994dda5b02941c6b1898d5ff1ca2c3b59fc0"
+    },
+    "AGENTS.md": {
+      "placement": "file",
+      "sha256": "1b6caaa6d812e31431801d2733ab94d1adf75e5a0be07c014c0ad75ae43c6c53"
+    },
+    "CLAUDE.md": {
+      "placement": "file",
+      "sha256": "33607f63ad084e7cc33bf5ee1455493347bf794a1bee7e958a0e90c58014c302"
+    },
+    "GEMINI.md": {
+      "placement": "file",
+      "sha256": "af41e7bcecd3fadaf038a49b58183efdc4fdef18d6b826575697d54f9ac2acff"
+    },
+    "opencode.json": {
+      "placement": "file",
+      "sha256": "768a4e9ffd0726b5c5bce51417f41f03faa883fb2f4aaac589ffa6a6891166d2"
+    }
+  }
+}

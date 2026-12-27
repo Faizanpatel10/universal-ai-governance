@@ -1,0 +1,36 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "DEMO-1",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_slug"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-26T13:51:26.486877+00:00",
+  "finished_at": "2026-12-26T13:51:26.658408+00:00",
+  "project_digest": "bb12480b863991cbbebb7ee5db5fbe7527e90ab0120125454900b7539e9291ce",
+  "project_digest_after": "bb12480b863991cbbebb7ee5db5fbe7527e90ab0120125454900b7539e9291ce",
+  "log": "records/green-DEMO-1.log",
+  "log_sha256": "cb12fb6b1ea1f25b514c511e3f8019d9fbeff8e350d2a7a04455a9dfeb0abb9c",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "OK",
+    "counts": {
+      "ran": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_slug.SlugifyTests.test_collapses_separators": "ok",
+      "test_slug.SlugifyTests.test_lowercases_words": "ok",
+      "test_slug.SlugifyTests.test_only_separators": "ok",
+      "test_slug.SlugifyTests.test_strips_edge_hyphens": "ok"
+    }
+  }
+}

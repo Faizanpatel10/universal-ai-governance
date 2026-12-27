@@ -1,0 +1,8 @@
+{
+  "name": "uag-context7-runtime",
+  "private": true,
+  "description": "Isolated runtime for the pinned Context7 MCP server",
+  "dependencies": {
+    "@upstash/context7-mcp": "4.9.20"
+  }
+}

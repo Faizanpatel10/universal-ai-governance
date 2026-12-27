@@ -1,0 +1,174 @@
+"""Pinned upstreams: a missing, moved or altered upstream must fail verification. No network."""
+import hashlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import upstreams  # noqa: E402
+
+GIT = ["git", "-c", "user.name=fixture", "-c", "user.email=fixture@localhost", "-c", "commit.gpgsign=false"]
+
+
+def git(cwd, *args):
+    return subprocess.run([*GIT, *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.cache = self.tmp / "cache"
+
+    def make_upstream(self):
+        """A local stand-in for an upstream repository: two commits, the first one pinned."""
+        source = self.tmp / "upstream"
+        source.mkdir()
+        git(source, "init", "-q")
+        (source / "LICENSE").write_text("MIT License\n\nCopyright (c) fixture\n" + "x" * 80 + "\n")
+        (source / "skill.md").write_text("# A skill\n\nEvidence before claims.\n" + "y" * 80 + "\n")
+        git(source, "add", ".")
+        git(source, "commit", "-q", "-m", "one")
+        pinned = git(source, "rev-parse", "HEAD")
+        (source / "skill.md").write_text("# A skill, changed later\n")
+        git(source, "commit", "-q", "-am", "two")
+        files = {name: upstreams.git_blob(subprocess.run(["git", "show", f"{pinned}:{name}"], cwd=source,
+                                                          check=True, capture_output=True).stdout)
+                 for name in ("LICENSE", "skill.md")}
+        entry = {"kind": "git", "name": "Fixture", "url": str(source), "commit": pinned, "files": files}
+        return {"upstreams": {"GOV-01": entry}}
+
+    def verify(self, lock, root=ROOT):
+        return upstreams.verify(self.cache, ["GOV-01"], lock, root)["GOV-01"]
+
+
+class GitUpstreamTests(Case):
+    def test_a_fetched_pin_verifies(self):
+        lock = self.make_upstream()
+        self.assertEqual(upstreams.fetch(self.cache, ["GOV-01"], lock), {"GOV-01": []})
+        self.assertEqual(self.verify(lock), [])
+
+    def test_an_upstream_that_was_never_fetched_fails(self):
+        self.assertTrue(self.verify(self.make_upstream())[0].startswith("MISSING"))
+
+    def test_an_altered_file_fails(self):
+        lock = self.make_upstream()
+        upstreams.fetch(self.cache, ["GOV-01"], lock)
+        (self.cache / "GOV-01" / "skill.md").write_text("# Tampered\n")
+        self.assertIn("ALTERED: skill.md", self.verify(lock))
+
+    def test_a_checkout_of_another_commit_fails(self):
+        lock = self.make_upstream()
+        upstreams.fetch(self.cache, ["GOV-01"], lock)
+        git(self.cache / "GOV-01", "checkout", "-q", "--detach", git(self.tmp / "upstream", "rev-parse", "HEAD"))
+        found = self.verify(lock)
+        self.assertTrue(any(p.startswith("WRONG_COMMIT") for p in found), found)
+
+    def test_a_removed_upstream_file_fails(self):
+        lock = self.make_upstream()
+        upstreams.fetch(self.cache, ["GOV-01"], lock)
+        (self.cache / "GOV-01" / "LICENSE").unlink()
+        self.assertIn("MISSING_FILE: LICENSE", self.verify(lock))
+
+    def test_a_clone_from_another_source_fails(self):
+        lock = self.make_upstream()
+        upstreams.fetch(self.cache, ["GOV-01"], lock)
+        git(self.cache / "GOV-01", "remote", "set-url", "origin", "https://example.invalid/other")
+        self.assertTrue(any(p.startswith("WRONG_SOURCE") for p in self.verify(lock)))
+
+
+class VendoringTests(Case):
+    def test_a_verbatim_upstream_file_in_the_repository_is_reported(self):
+        lock = self.make_upstream()
+        upstreams.fetch(self.cache, ["GOV-01"], lock)
+        repo = self.tmp / "repo"
+        repo.mkdir()
+        git(repo, "init", "-q")
+        (repo / "notes.md").write_text("our own text, long enough to be considered at all " * 3)
+        self.assertEqual(upstreams.vendored(self.cache, lock, repo), [])
+        shutil.copy(self.cache / "GOV-01" / "LICENSE", repo / "THEIR_LICENSE")
+        self.assertEqual(upstreams.vendored(self.cache, lock, repo),
+                         ["COPIED: THEIR_LICENSE is GOV-01 LICENSE, with no entry under copied_into_repository"])
+        lock["copied_into_repository"] = {"THEIR_LICENSE": "GOV-01"}
+        self.assertEqual(upstreams.vendored(self.cache, lock, repo), [])
+
+
+class NpmRuntimeTests(Case):
+    def make_runtime(self):
+        """A fake repository and cache shaped like the pinned Context7 runtime."""
+        root = self.tmp / "repo"
+        runtime = root / "runtime"
+        runtime.mkdir(parents=True)
+        lock_json = {"lockfileVersion": 3, "packages": {
+            "": {"name": "fixture"},
+            "node_modules/@example/server": {"version": "1.2.3", "integrity": "sha512-fixture"},
+            "node_modules/dep": {"version": "0.1.0"}}}
+        (runtime / "package.json").write_text("{}\n")
+        (runtime / "package-lock.json").write_text(json.dumps(lock_json))
+        dest = self.cache / "GOV-03"
+        for name, version in (("@example/server", "1.2.3"), ("dep", "0.1.0")):
+            (dest / "node_modules" / name).mkdir(parents=True)
+            (dest / "node_modules" / name / "package.json").write_text(json.dumps({"version": version}))
+        (dest / "node_modules/@example/server/index.js").write_text("console.log('fixture')\n")
+        shutil.copy(runtime / "package.json", dest / "package.json")
+        shutil.copy(runtime / "package-lock.json", dest / "package-lock.json")
+        digest = hashlib.sha256(b"console.log('fixture')\n").hexdigest()
+        entry = {"kind": "npm", "name": "Fixture", "package": "@example/server", "version": "1.2.3",
+                 "integrity": "sha512-fixture", "runtime": "runtime", "files": {"index.js": digest}}
+        return root, {"upstreams": {"GOV-03": entry}}
+
+    def check(self, root, lock):
+        return upstreams.verify(self.cache, ["GOV-03"], lock, root)["GOV-03"]
+
+    def test_the_pinned_runtime_verifies(self):
+        self.assertEqual(self.check(*self.make_runtime()), [])
+
+    def test_an_altered_server_file_fails(self):
+        root, lock = self.make_runtime()
+        (self.cache / "GOV-03/node_modules/@example/server/index.js").write_text("tampered\n")
+        self.assertIn("ALTERED: @example/server/index.js", self.check(root, lock))
+
+    def test_a_dependency_at_another_version_fails(self):
+        root, lock = self.make_runtime()
+        (self.cache / "GOV-03/node_modules/dep/package.json").write_text(json.dumps({"version": "9.9.9"}))
+        self.assertIn("WRONG_VERSION: node_modules/dep is 9.9.9, the lock says 0.1.0", self.check(root, lock))
+
+    def test_a_lock_that_no_longer_names_the_pin_fails(self):
+        root, lock = self.make_runtime()
+        lock["upstreams"]["GOV-03"]["version"] = "1.2.4"
+        self.assertTrue(any(p.startswith("WRONG_PIN") for p in self.check(root, lock)))
+
+    def test_a_runtime_that_was_never_installed_fails(self):
+        root, lock = self.make_runtime()
+        shutil.rmtree(self.cache / "GOV-03" / "node_modules")
+        self.assertTrue(self.check(root, lock)[0].startswith("MISSING"))
+
+
+class RealLockTests(unittest.TestCase):
+    def test_the_lock_pins_exact_commits_and_versions(self):
+        lock = upstreams.load_lock()
+        self.assertEqual(sorted(lock["upstreams"]), ["GOV-01", "GOV-03", "GOV-05"])
+        for upstream, entry in lock["upstreams"].items():
+            with self.subTest(upstream=upstream):
+                commit = entry.get("commit") or entry.get("source_commit")
+                self.assertRegex(commit, r"^[0-9a-f]{40}$")
+                self.assertTrue(entry["files"])
+                self.assertEqual(entry["license"], "MIT")
+        self.assertEqual(lock["copied_into_repository"], {})
+
+    def test_the_cache_may_not_be_inside_the_repository(self):
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(upstreams.main(["verify", "--cache", str(ROOT / "cache")]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

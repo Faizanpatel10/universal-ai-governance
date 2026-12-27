@@ -2,18 +2,20 @@
 
 How an agent plans, records decisions, grounds itself in real documentation and resumes work. Integration is Phase 1.
 
-**Status:** every entry below is `INVENTORIED`: listed and identified only. Nothing in this group is installed, configured, integrated or verified. The `../governance/upstream-registry.json` file is the source of truth for status and risk notes, and Phase 0 verification fails if this table differs from it.
+**Status:** GOV-01, GOV-03 and GOV-05 are `INTEGRATED` (Phase 1A); see `integrations/`. None has passed the full Phase 1 verification, which needs Phase 1B. GOV-02, GOV-04 and GOV-06 are `INVENTORIED`: listed and identified only, for Phase 1B. The `../governance/upstream-registry.json` file is the source of truth for status and risk notes, and Phase 0 verification fails if this table differs from it.
 
 | ID | Upstream | Intended capability | License | Status |
 |---|---|---|---|---|
-| GOV-01 | [Superpowers](https://github.com/obra/superpowers) | TDD, verification before completion, systematic debugging, planning, requirements compliance, code review | MIT | INVENTORIED |
+| GOV-01 | [Superpowers](https://github.com/obra/superpowers) | TDD, verification before completion, systematic debugging, planning, requirements compliance, code review | MIT | INTEGRATED |
 | GOV-02 | [GitHub Spec Kit](https://github.com/github/spec-kit) | Specification-driven development, project constitutions, requirements and acceptance criteria, traceability | MIT | INVENTORIED |
-| GOV-03 | [Context7](https://github.com/upstash/context7) | Version-specific library documentation over MCP to reduce invented API usage | MIT | INVENTORIED |
+| GOV-03 | [Context7](https://github.com/upstash/context7) | Version-specific library documentation over MCP to reduce invented API usage | MIT | INTEGRATED |
 | GOV-04 | [GSD Core](https://github.com/open-gsd/gsd-core) | Persistent project context, phase-based implementation, fresh-session recovery, gap detection | MIT | INVENTORIED |
-| GOV-05 | [AGENTS.md](https://github.com/agentsmd/agents.md) | Persistent repository instructions readable by several coding agents | MIT | INVENTORIED |
+| GOV-05 | [AGENTS.md](https://github.com/agentsmd/agents.md) | Persistent repository instructions readable by several coding agents | MIT | INTEGRATED |
 | GOV-06 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | Structured change proposals for existing projects, specification management, change tracking | MIT | INVENTORIED |
 
 ## To investigate in Phase 1
+
+Answered for GOV-01, GOV-03 and GOV-05 in each one's `integrations/` README and registry assessment. The rest is Phase 1B.
 
 | ID | Questions |
 |---|---|

@@ -1,0 +1,36 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "DEMO-1",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_slug"
+  ],
+  "exit_code": 1,
+  "started_at": "2026-12-26T13:51:25.864060+00:00",
+  "finished_at": "2026-12-26T13:51:26.051349+00:00",
+  "project_digest": "c777f17742a70c47a4fcbf906b79a075db2b7ffaba9a8ac4a1ef27001a4842e2",
+  "project_digest_after": "c777f17742a70c47a4fcbf906b79a075db2b7ffaba9a8ac4a1ef27001a4842e2",
+  "log": "records/red-DEMO-1.log",
+  "log_sha256": "c7d09a4682f82474fa51cf59c7268cfd23dc0fa101e603f37b589b2594c9bebe",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "FAILED",
+    "counts": {
+      "ran": 4,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_slug.SlugifyTests.test_collapses_separators": "FAIL",
+      "test_slug.SlugifyTests.test_lowercases_words": "FAIL",
+      "test_slug.SlugifyTests.test_only_separators": "FAIL",
+      "test_slug.SlugifyTests.test_strips_edge_hyphens": "FAIL"
+    }
+  }
+}

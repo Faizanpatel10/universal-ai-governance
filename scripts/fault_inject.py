@@ -31,6 +31,11 @@ C = ("scripts/verify_phase0.py", " ".join(f"test_phase0_checks.{name}" for name 
 E = ("scripts/verify_phase0.py", " ".join(f"test_phase0_checks.{name}" for name in (
     "RecordRoundTripTests", "EvidenceIntegrityTests", "CommitLifecycleTests", *_BOTH)))
 F = ("scripts/fault_inject.py", "test_fault_inject")
+G = ("scripts/check_completion.py", "test_completion_gate")
+A = ("scripts/agent_instructions.py", "test_agent_instructions")
+U = ("scripts/upstreams.py", "test_upstreams")
+K = ("scripts/context7_lookup.py", "test_context7_lookup")
+W = ("scripts/verify_phase1a.py", "test_verify_phase1a")
 
 # (description, target, exact original text, replacement)
 FAULTS = [
@@ -147,11 +152,54 @@ FAULTS = [
     ("extra notice accepted", C, "for row in listed - expected]", "for row in []]"),
     ("reworded text accepted", C, "return [] if found == digest else", "return [] if True else"),
     ("empty section accepted", C, "in doc_sections(text) if body]", "in doc_sections(text)]"),
+    # Phase 1A: completion-claim gate
+    ("stale evidence accepted by the gate", G, 'if record.get("project_digest") != current:', "if False:"),
+    ("failed command accepted by the gate", G, 'if record.get("exit_code") != 0:', "if False:"),
+    ("altered log accepted by the gate", G, 'if sha256(log_text.encode("utf-8")) != record.get("log_sha256"):', "if False:"),
+    ("required test left unrun", G, "    if missing:\n", "    if False:\n"),
+    ("skipped test accepted by the gate", G, 'if counts["skipped"] or counts["expected_failures"]:', "if False:"),
+    ("red run not required", G, '    if spec.get("red_green"):\n', "    if False:\n"),
+    ("evidence for another requirement accepted", G, 'if record.get("requirement") != requirement:', "if False:"),
+    ("recorded counts not compared with the log", G, "if recorded != counts:", "if False:"),
+    # Phase 1A: generated agent instructions
+    ("hand edit reported as current", A, '    return "MODIFIED"\n', '    return "OK"\n'),
+    ("stale file reported as current", A, '        return "STALE"\n', '        return "OK"\n'),
+    ("install overwrites a foreign file", A, '            plan.append(f"CONFLICT {path}: exists and was not generated here")',
+     "            writes[path] = content"),
+    ("restated rule accepted", A, "if (root / path).is_file() and RULE_ROW.search(read(root / path)):", "if False:"),
+    # Phase 1A: pinned upstreams
+    ("altered upstream file accepted", U, "        elif git_blob(path.read_bytes()) != blob:", "        elif False:"),
+    ("other upstream commit accepted", U, '    if head != entry["commit"]:', "    if False:"),
+    ("dependency drift accepted", U, '        if installed != meta.get("version"):', "        if False:"),
+    ("copied upstream file accepted", U, "            if source and name not in declared:", "            if False:"),
+    # Phase 1A: documentation grounding
+    ("other version counted as grounded", K, "    elif bare(served) != bare(version):", "    elif False:"),
+    ("code-like query sent", K, "        if CODE_LIKE.search(value):", "        if False:"),
+    ("server error counted as an answer", K, "    if failed:\n        result[\"reason\"] = \"the server reported", "    if False:\n        result[\"reason\"] = \"the server reported"),
+    ("environment passed to the server", K, 'env = {"PATH": os.environ.get("PATH", ""), "HOME": home,', 'env = {**os.environ, "HOME": home,'),
+    # Phase 1A: the verifier and its record
+    ("manual check recorded as passed", W, 'return [] if result["status"] == "NOT_RUN" else', "return [] if True else"),
+    ("open criterion counted as success", W, '0 if statuses == {"PASS"} else 3', "0"),
+    ("stale Phase 1A record accepted", W, 'if record.get("tree_digest") != tree_digest(root):', "if False:"),
+    ("altered Phase 1A evidence accepted", W, "if not (root / n).is_file() or vp.sha256_file(root / n) != digest]", "if False]"),
+    ("changed files at HEAD accepted", W, 'if commit_digest(root, head) != record.get("tree_digest"):', "if False:"),
+    ("failed check still supports a status", W, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
+    ("Phase 1A repeat skipped", W, "    elif name in REPEATED_CHECKS:", "    elif False:"),
+    ("Phase 1B claim accepted", W, "        if label in INTEGRATED:\n            steps.need(claim", "        if label not in INTEGRATED:\n            continue\n        if True:\n            steps.need(claim"),
+    ("unapproved Phase 1A commit accepted", W, "steps.need(not beyond,", "steps.need(True,"),
+    ("problems in a check ignored", W, "        if not ok:\n", "        if False:\n"),
 ]
 
 
 def make_copy(destination):
-    ignore = shutil.ignore_patterns("__pycache__", "evidence")
+    """Copy the repository. Phase 0 evidence is left out; later evidence is kept, because the
+    registry's claims cite it and the registry tests judge those claims."""
+    phase0_evidence = ROOT / "verification" / "evidence" / "phase-0"
+
+    def ignore(directory, names):
+        skipped = {name for name in names if name == "__pycache__"}
+        return skipped | ({"phase-0"} if Path(directory) / "phase-0" == phase0_evidence else set())
+
     shutil.copytree(ROOT, destination, ignore=ignore)
 
 
@@ -197,7 +245,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         clean = Path(tmp) / "clean"
         make_copy(clean)
-        for module in (V[1], H[1], C[1], E[1], F[1]):
+        for module in dict.fromkeys([V[1], H[1], C[1], E[1], F[1], *(fault[1][1] for fault in FAULTS)]):
             baseline = run_tests(clean, module)
             if baseline.returncode != 0:
                 print(f"INCONCLUSIVE: {module} fails without any fault\n{baseline.stderr}")
