@@ -1,0 +1,20 @@
+{
+  "subject": "GOV-06",
+  "supports": "PLANNED",
+  "command": "python3 scripts/verify_phase1b.py --cache DIR --only research_recorded workflow_profile",
+  "commit": "5790ccb33755e5d466ee7d8c14d6a76de53e69ab",
+  "tree_digest": "e2a06fc3f39878fbe43e725426cbeb9de6621c2fa583331513bd5cec732162c2",
+  "timestamp": "2026-12-28T09:37:10+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "version": [
+    "2.4.2",
+    "4f28a56a994ddbcdd647c1639036ab8c8b6d62a6"
+  ],
+  "checks": {
+    "P1B-AC04": "PASS",
+    "P1B-AC10": "PASS"
+  },
+  "scope": "The files with this tree digest, built on this commit. Details are in verification/evidence/phase-1b/record.json.",
+  "limitations": "Written by the verifier in this repository, which shares an author with the code."
+}

@@ -24,6 +24,8 @@ import validate_inventory as vi  # noqa: E402
 import verify_phase0 as vp  # noqa: E402
 import verify_phase1a as v1  # noqa: E402
 
+PHASE1A_MERGE = "5790ccb33755e5d466ee7d8c14d6a76de53e69ab"
+
 
 def git(cwd, *args):
     return subprocess.run(["git", "-c", "user.name=fixture", "-c", "user.email=fixture@localhost", *args],
@@ -266,6 +268,10 @@ class RealCheckTests(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.template = Path(tmp.name) / "repo"
         shutil.copytree(ROOT, cls.template, ignore=shutil.ignore_patterns("__pycache__", "hooks"))
+        # These checks describe Phase 1A, so the copy holds exactly the Phase 1A merge, whatever the real
+        # checkout holds; later phases are checked by their own verifier.
+        git(cls.template, "checkout", "-q", "--force", "--detach", PHASE1A_MERGE)
+        git(cls.template, "clean", "-q", "-f", "-d")
         shutil.rmtree(cls.template / v1.EVIDENCE, ignore_errors=True)
         git(cls.template, "checkout", "-q", v1.PHASE0_MERGE, "--", vp.EVIDENCE)  # fault_inject.py leaves it out
         passed = [{"requirement_id": "stub", "check": name, "status": "PASS"} for name in v1.CHECKS]

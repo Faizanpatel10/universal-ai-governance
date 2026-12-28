@@ -1,0 +1,22 @@
+{
+  "source": ".planning/REQUIREMENTS.md, produced with GSD Core 1.26.0",
+  "requirements": {
+    "TODO-01": {
+      "description": "Add an item and list all items in the order they were added.",
+      "required_tests": ["test_todo.TodoListTests.test_items_keep_their_order"],
+      "red_green": true
+    },
+    "TODO-02": {
+      "description": "Mark an item done by position; an unknown position raises IndexError.",
+      "required_tests": ["test_todo.TodoListTests.test_complete_marks_one_item",
+                         "test_todo.TodoListTests.test_unknown_position_is_rejected"],
+      "red_green": true
+    },
+    "TODO-03": {
+      "description": "Summarize the list as 'N open, M done'.",
+      "required_tests": ["test_report.SummaryTests.test_counts_open_and_done",
+                         "test_report.SummaryTests.test_empty_list"],
+      "red_green": true
+    }
+  }
+}

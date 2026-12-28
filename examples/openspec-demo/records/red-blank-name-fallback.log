@@ -1,0 +1,55 @@
+test_empty_name (test_greet.BlankNameFallbackTests.test_empty_name)
+Requirement: Blank name fallback. Scenario: Empty name. ... FAIL
+test_whitespace_only_name (test_greet.BlankNameFallbackTests.test_whitespace_only_name)
+Requirement: Blank name fallback. Scenario: Whitespace-only name. ... FAIL
+test_greets_by_name (test_greet.ExistingGreetingTests.test_greets_by_name) ... ok
+test_ordinary_name (test_greet.GreetingByNameTests.test_ordinary_name)
+Requirement: Greeting by name. Scenario: Ordinary name. ... ok
+test_padded_name (test_greet.GreetingByNameTests.test_padded_name)
+Requirement: Greeting by name. Scenario: Padded name. ... FAIL
+
+======================================================================
+FAIL: test_empty_name (test_greet.BlankNameFallbackTests.test_empty_name)
+Requirement: Blank name fallback. Scenario: Empty name.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_greet.py", line 25, in test_empty_name
+    self.assertEqual(greet(""), "Hello, friend!")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Hello, !' != 'Hello, friend!'
+- Hello, !
++ Hello, friend!
+?        ++++++
+
+
+======================================================================
+FAIL: test_whitespace_only_name (test_greet.BlankNameFallbackTests.test_whitespace_only_name)
+Requirement: Blank name fallback. Scenario: Whitespace-only name.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_greet.py", line 29, in test_whitespace_only_name
+    self.assertEqual(greet("   "), "Hello, friend!")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Hello,    !' != 'Hello, friend!'
+- Hello,    !
++ Hello, friend!
+
+
+======================================================================
+FAIL: test_padded_name (test_greet.GreetingByNameTests.test_padded_name)
+Requirement: Greeting by name. Scenario: Padded name.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_greet.py", line 19, in test_padded_name
+    self.assertEqual(greet("  Ada  "), "Hello, Ada!")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Hello,   Ada  !' != 'Hello, Ada!'
+- Hello,   Ada  !
+?        --   --
++ Hello, Ada!
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+FAILED (failures=3)

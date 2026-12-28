@@ -1,0 +1,8 @@
+{
+  "requirement": "Greeting by name",
+  "status": "complete",
+  "statement": "greet meets the OpenSpec requirement Greeting by name",
+  "evidence": ["records/green-greeting-by-name.json"],
+  "red_evidence": "records/red-greeting-by-name.json",
+  "tests": {"ran": 5, "passed": 5, "failed": 0, "skipped": 0}
+}

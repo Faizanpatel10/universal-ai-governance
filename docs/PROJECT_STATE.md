@@ -1,12 +1,12 @@
 # Project state
 
-Last updated 2026-12-27. This file is a summary. Source code, Git history and evidence override it.
+Last updated 2026-12-28. This file is a summary. Source code, Git history and evidence override it.
 
 ## Current phase
 
-Phase 1A, core AI governance: implemented and closed out on 2026-12-27. The owner authorized one local commit if every mandatory criterion passes; `git log` shows whether it exists. Nothing from Phase 1A was pushed or merged when this was written. It covers GOV-01 Superpowers, GOV-05 AGENTS.md and GOV-03 Context7 only.
+Phase 1B, specification governance: authorized by the owner on 2026-12-27, implemented on the branch `phase-1b/specification-governance`, created from the Phase 1A merge, and closed out on 2026-12-28. The owner approved one local commit of it; `git log` shows it. **Nothing from Phase 1B is pushed or merged**; that, and any start of Phase 2, needs the owner's approval. It covers GOV-02 GitHub Spec Kit, GOV-04 GSD Core and GOV-06 OpenSpec, and the open Phase 1 items: the uninstall comparison and the assessment of Phase 1 as a whole.
 
-Phase 0 is merged into `main`. **Phase 1 is not complete.** Phase 1B and Phases 2 to 6 are **not authorized**.
+Phase 0 and Phase 1A are merged into `main`: Phase 1A as `5790ccb33755e5d466ee7d8c14d6a76de53e69ab` (pull request 2), which is also on the official remote. Phase 1 is closed out by the owner's decision of 2026-12-28, with the machine verdict `PARTIAL` (P1B-AC28 is manual) and one accepted exception to roadmap criterion 12; it is not a full PASS. Phases 2 to 6 are **not authorized**.
 
 ## Approved decisions
 
@@ -15,61 +15,83 @@ Phase 0 is merged into `main`. **Phase 1 is not complete.** Phase 1B and Phases 
 - The repository is public.
 - Upstream tools are referenced, not copied.
 - No commit, push, merge, release, deployment or global installation without owner approval.
-- The 15 Phase 1 criteria in `docs/ROADMAP.md` were approved on 2026-12-26, and Phase 1A was authorized the same day.
+- The 15 Phase 1 criteria in `docs/ROADMAP.md` were approved on 2026-12-26. Phase 1A was authorized that day and Phase 1B on 2026-12-27.
+- 2026-12-28: P1B-AC28 passed the owner's manual check of 2026-12-27 (Claude Code v2.1.358, automatic memory disabled), recorded in `verification/phase-1-assessment.md`.
+- 2026-12-28: GSD Core 1.26.0's npm update check is accepted as a documented exception to roadmap criterion 12. Its hook is not removed. Reassess when upgrading GSD Core.
+- 2026-12-28: one local commit of Phase 1B approved. No push or merge.
+- From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
 ## Completed requirements
 
-Phase 0: P0.1 to P0.7. Phase 1A: the 19 criteria in `verification/acceptance/phase-1a.json`. The evidence record states the result of the automated ones. P1A-AC19 is manual: the owner reported doing it on 2026-12-27, recorded in `verification/phase-1a-closure.md`. The machine record still says `NOT_RUN` for it, and `PARTIAL` overall, by design.
+- Phase 0: P0.1 to P0.7.
+- Phase 1A: the 19 criteria in `verification/acceptance/phase-1a.json`; P1A-AC19 was done by the owner (`verification/phase-1a-closure.md`).
+- Phase 1B: the 28 criteria in `verification/acceptance/phase-1b.json`, derived by the implementing agent. The evidence record states the result of each automated one. P1B-AC28 is the owner's manual session check: the owner reported PASS (see above), and the record keeps `NOT_RUN` by design.
+- The agent's assessment of Phase 1 against the 15 roadmap criteria: `verification/phase-1-assessment.md`.
 
 ## Verified implementations
 
 See the evidence records. What exists:
 
-- **Superpowers:** pinned at 7.1.0, tested in a throwaway Claude Code configuration, with `scripts/check_completion.py` as the machine-checked part and `examples/verification-demo/` as the demonstration.
-- **AGENTS.md:** `scripts/agent_instructions.py` generates the files of six agents from one source, detects drift, and installs into existing projects without overwriting.
-- **Context7:** pinned at 4.9.20, optional and off by default. `scripts/context7_lookup.py` reports GROUNDED or NOT_GROUNDED.
-- **Shared:** `scripts/upstreams.py` fetches and verifies the pins, and `scripts/verify_phase1a.py` runs the Phase 1A criteria.
+- **Superpowers (GOV-01):** pinned at 7.1.0; `scripts/check_completion.py` is the machine-checked part. Uninstall leftovers are now compared before and after, against the list in its README.
+- **AGENTS.md (GOV-05):** `scripts/agent_instructions.py` generates the files of six agents from one source; the source now includes the specification workflow rules.
+- **Context7 (GOV-03):** pinned at 4.9.20, optional and off by default.
+- **GitHub Spec Kit (GOV-02):** `specify-cli` 1.5.1 from hash-locked wheels in the cache. `examples/spec-kit-demo/` was built from constitution to converge.
+- **GSD Core (GOV-04):** `@opengsd/gsd-core` 1.26.0 from a lock file, installed locally only in throwaway copies. `examples/gsd-core-demo/` has two phases, with a pause in the middle of phase 2 and a resume from the saved files; the paused state is kept in `recovery/paused/`.
+- **OpenSpec (GOV-06):** `@fission-ai/openspec` 2.4.2 from a lock file. `examples/openspec-demo/` holds a real change to an existing module, with the original kept in `baseline/`.
+- **Shared:** `scripts/workflow_profile.py` (one workflow per project, and who owns each step), `scripts/spec_trace.py` (every requirement to a done task, a test that names it and an accepted claim), `scripts/upstreams.py` (now also pip runtimes), `scripts/verify_phase1b.py` (the Phase 1B criteria).
 
-In the registry these three are `INTEGRATED` with verification `NOT_RUN`. None is `VERIFIED`: that waits for the full Phase 1 verification.
+In the registry all six are `INTEGRATED` with verification `NOT_RUN`. None is `VERIFIED`: that waits for the owner's review of Phase 1 and the manual session check.
+
+## Findings recorded in Phase 1B
+
+- OpenSpec sends telemetry by default (command name, version, an anonymous id, to `edge.openspec.dev`); UAG runs it with `OPENSPEC_TELEMETRY=0`, which nothing enforces when it is run directly. Its `init` installs skills globally unless `--scope project` is given, always writes `~/.local/share/openspec/projects.json`, and its documented removal leaves files.
+- OpenSpec's `archive --yes` archives a change with open tasks after a warning; only the non-interactive `archive --json` refuses.
+- GSD Core's `--uninstall` leaves a settings file and two empty directories, although its architecture document says it removes all settings. Its required dependency `@anthropic-ai/claude-agent-sdk` is not open source ("All rights reserved", Anthropic's legal agreements); only its optional MCP server loads it. Its `SessionStart` hook runs an update check (`npm view`, a GET to `registry.npmjs.org`) that no option in 1.26.0 turns off.
+- Spec Kit contacts `api.github.com` only for `specify self check`, which UAG never runs. Its integration uninstall keeps `.specify/`.
+- Superpowers' uninstall leaves the leftovers its README lists, now machine-checked.
 
 ## Review so far
 
-Two reviews on 2026-12-26 covered Phase 0. Both were done by AI agents, and the second agent also fixed what it found. Phase 1A has had no independent review. Its checks were written by the agent that wrote the code. On 2026-12-27 an AI agent compared the 19 criteria with the approved Phase 1 criteria; the result is in `verification/phase-1a-closure.md`. The owner's session check was not a review of the code. No human review of the content is recorded.
+Two AI reviews covered Phase 0. Phase 1A and Phase 1B have had no independent review: their checks, criteria and sample projects were written by the agent that wrote the code. The generative steps of the three workflows were carried out once by that agent. No human review of the content is recorded.
 
 ## Outstanding gaps
 
-- The Phase 1A criteria were derived by the implementing agent. An AI agent reviewed them; no review by the owner is recorded.
-- No criterion compares files before and after uninstalling Superpowers. The leftovers in its README were observed once, by hand.
-- Codex, Cursor, Gemini CLI, OpenCode and Antigravity are supported from vendor documentation only. None was run.
+- The Phase 1A and Phase 1B criteria were derived by the implementing agent. The owner approved closing Phase 1B on 2026-12-28; no line-by-line review of the criteria or the code is recorded.
+- Phase 1B's evidence was shown to survive a merge and a fresh clone only in throwaway copies; no merge has been made.
+- The workflows' prompt steps are instructions. The verifier re-checks their results; nothing shows that another agent would follow them. GSD Core's subagents were not used, because the directive forbids subagents.
+- Codex, Cursor, Gemini CLI, OpenCode and Antigravity are supported from vendor documentation only, for all six integrations.
 - No test shows that an agent follows the rules or skills it loads.
-- The completion check reads only `unittest` output, and accepts a hand-written record with a matching log.
-- An agent connected to Context7 writes its own questions. Keeping project content out of them is an instruction, not a control.
-- The licenses of Context7's npm dependencies have not been reviewed one by one.
-- The 18 other registry entries are not assessed.
-- Only the platform named in the evidence records has been tested.
+- The completion check reads only `unittest` output, and accepts a hand-written record with a matching log. `spec_trace.py` checks that links exist, not that a test really covers its requirement.
+- Roadmap criterion 12 stays Partial: under the UAG configuration GSD Core's update check still runs, accepted by the owner as an exception until GSD Core is upgraded. Running any tool directly is outside UAG's enforcement boundary; there OpenSpec's default sends telemetry.
+- Dependency licenses were reviewed from each package's declared license, not by reading every license text. The exceptions found are the Claude Agent SDK (proprietary) and `pathspec` (MPL-2.0); see `verification/phase-1-assessment.md`.
+- The 15 other registry entries are not assessed.
+- Only the platform named in the evidence records has been tested: Linux x86-64, CPython 3.14, Node 24. The Spec Kit lock holds wheels for that platform only.
 - No CI, hooks or branch protection; nothing is enforced independently.
 - Evidence can be forged by anyone with write access, and does not cover files that Git ignores.
 - Fault injection covers a hand-written list. No mutation tool has been run.
-- Secret scanning is not comprehensive. Gitleaks was run separately for Phase 1A and exits 1 on one false positive, a public file hash in `upstreams.lock.json`. It is not suppressed, so a Phase 3 gate must deal with it.
+- Secret scanning is not comprehensive. The pinned Gitleaks 8.30.1 was rerun for Phase 1B on 2026-12-27 and exits 1 on one known false positive, a public file hash in `upstreams.lock.json`, in the files and in the history; the Phase 1B hashes gave no findings. It is not suppressed.
 
 ## Open blockers
 
-- None for Phase 1A. Pushing it, merging it and starting Phase 1B each need the owner's approval.
+- None. Pushing Phase 1B, merging it and starting Phase 2 each need the owner's approval.
 
 ## Git
 
 - Remote: https://github.com/Faizanpatel10/universal-ai-governance
 - Baseline: `7b0e4b299f14cf7044d0a9611aa482034d025b66` (LICENSE and README.md only)
 - Phase 0 merge on `main`: `3bffb7ea339af3cc38265ac56d28afd7c89603e1`
-- Working branch: `phase-1a/core-ai-governance`, created from that merge. `git log` and `git ls-remote origin` show the current state.
+- Phase 1A merge on `main`: `5790ccb33755e5d466ee7d8c14d6a76de53e69ab`
+- Working branch: `phase-1b/specification-governance`, created from the Phase 1A merge. `git log` and `git ls-remote origin` show the current state.
 
 ## Verification evidence
 
-- Phase 1A: `verification/evidence/phase-1a/record.json`. Confirm it still applies with `python3 scripts/verify_phase1a.py --check`. Exit 3 means current, with the open criteria listed.
-- Phase 1A, by hand: `verification/phase-1a-closure.md` holds the owner's session check, the Gitleaks run and the criteria review.
-- Phase 0: `verification/evidence/phase-0/record.json`, which describes the Phase 0 merge. The Phase 1A verifier checks it in a clean clone of that merge.
+- Phase 1B: `verification/evidence/phase-1b/record.json`. Confirm it still applies with `python3 scripts/verify_phase1b.py --check`. Exit 3 means current, with the open criteria listed.
+- Phase 1A: `verification/evidence/phase-1a/record.json` and `verification/phase-1a-closure.md`, unchanged; they describe the Phase 1A merge and are checked in a clean clone of it.
+- Phase 0: `verification/evidence/phase-0/record.json`, checked in a clean clone of the Phase 0 merge.
 
 ## Next steps
 
-1. Owner reviews the Phase 1A changes, `verification/acceptance/phase-1a.json` and `verification/phase-1a-closure.md`, and decides whether to push and merge. `python3 scripts/verify_phase1a.py --check` shows whether the evidence still applies.
-2. Owner separately authorizes Phase 1B: GOV-02, GOV-04 and GOV-06, criteria 4 and 5, and which tool owns planning and verification where Superpowers and GSD Core overlap.
+1. `python3 scripts/verify_phase1b.py --check` should print EVIDENCE CURRENT with exit 3 on the Phase 1B commit, and after a merge that keeps its content.
+2. Owner decides whether to push the Phase 1B commit and merge it.
+3. When GSD Core is upgraded, reassess its update-check exception and rerun `verify_phase1b.py`.
+4. Phase 2 needs separate authorization and approval of its criteria.

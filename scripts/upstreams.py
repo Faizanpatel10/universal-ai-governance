@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Fetch the pinned Phase 1A upstreams into a cache outside the repository, and verify them.
+"""Fetch the pinned upstreams into a cache outside the repository, and verify them.
 
     upstreams.py fetch    --cache DIR [ID ...]   network: clone at the pinned commit, install the pinned runtime
     upstreams.py verify   --cache DIR [ID ...]   is each pinned upstream present and unaltered?
     upstreams.py vendored --cache DIR            is any repository file a verbatim upstream file?
 
 The pins are in 01-ai-governance/integrations/upstreams.lock.json. Git upstreams are cloned
-and checked out at their pinned commit; the pinned files are compared by Git blob id. The
-Context7 server is installed from the committed package-lock.json with install scripts
-disabled, an empty npm user configuration and a cache inside DIR. Nothing is written inside
-this repository, to global configuration or to the global npm prefix.
+and checked out at their pinned commit; the pinned files are compared by Git blob id. npm
+packages (Context7, GSD Core, OpenSpec) are installed from a committed package-lock.json with
+install scripts disabled, an empty npm user configuration and a cache inside DIR; an entry with
+omit_optional leaves out optional packages such as platform binaries. pip packages (Spec Kit)
+are installed into a virtual environment inside DIR from a committed requirements.lock, wheels
+only, every file checked against its SHA-256, with pip's own configuration ignored. Nothing is
+written inside this repository, to global configuration, to the global npm prefix or to the
+user's Python site.
 
 Exit codes: 0 all verified (vendored: nothing copied without a notice), 1 a problem,
 2 unusable lock, arguments or tools.
@@ -21,6 +25,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -49,7 +54,8 @@ def git_blob(data):
 
 
 def run(*command, cwd=None):
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", PIP_CONFIG_FILE=os.devnull, PIP_DISABLE_PIP_VERSION_CHECK="1",
+               PIP_NO_INPUT="1", PYTHONNOUSERSITE="1")
     return subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=900, env=env)
 
 
@@ -64,6 +70,12 @@ def fetch(cache, ids, lock, root=ROOT):
                 ("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", entry["url"], str(dest))]
             steps += [("git", "-C", str(dest), "fetch", "--quiet", "--tags", "origin"),
                       ("git", "-C", str(dest), "checkout", "--quiet", "--force", "--detach", entry["commit"])]
+        elif entry["kind"] == "pip":
+            dest.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(root) / entry["runtime"] / PIP_LOCK, dest / PIP_LOCK)
+            steps = [] if (dest / "venv").is_dir() else [(sys.executable, "-m", "venv", str(dest / "venv"))]
+            steps += [(str(dest / "venv/bin/python"), "-m", "pip", "install", "--quiet", "--require-hashes",
+                       "--only-binary", ":all:", "--no-deps", "--no-cache-dir", "-r", str(dest / PIP_LOCK))]
         else:
             if shutil.which("npm") is None:
                 raise Unusable("npm is not installed")
@@ -72,12 +84,12 @@ def fetch(cache, ids, lock, root=ROOT):
                 shutil.copyfile(Path(root) / entry["runtime"] / name, dest / name)
             (cache / "npmrc-empty").write_text("")
             steps = [("npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--cache", str(cache / "npm-cache"),
-                      "--userconfig", str(cache / "npmrc-empty"))]
+                      "--userconfig", str(cache / "npmrc-empty"), *(["--omit=optional"] if entry.get("omit_optional") else []))]
         problems = []
         for step in steps:
             done = run(*step, cwd=dest if entry["kind"] == "npm" else None)
             if done.returncode != 0:
-                problems.append(f"{step[0]} {step[3] if step[0] == 'git' else step[1]} exited {done.returncode}")
+                problems.append(f"{Path(step[0]).name} {step[3] if step[0] == 'git' else step[1:3]} exited {done.returncode}")
                 break
         results[upstream] = problems
     return results
@@ -126,6 +138,8 @@ def verify_npm(entry, dest, root):
             installed = json.loads((dest / location / "package.json").read_text()).get("version")
         except (OSError, ValueError):
             installed = None
+        if installed is None and meta.get("optional") and entry.get("omit_optional"):
+            continue  # left out on purpose: optional packages are not installed for this entry
         if installed != meta.get("version"):
             problems.append(f"WRONG_VERSION: {location} is {installed}, the lock says {meta.get('version')}")
     package = dest / "node_modules" / entry["package"]
@@ -138,11 +152,63 @@ def verify_npm(entry, dest, root):
     return problems
 
 
+PIP_LOCK = "requirements.lock"
+PIP_LINE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s]+) --hash=sha256:([0-9a-f]{64})$")
+
+
+def site_packages(dest):
+    found = sorted((dest / "venv" / "lib").glob("python3*/site-packages"))
+    return found[0] if len(found) == 1 else None
+
+
+def pinned_wheels(root, entry):
+    """{normalized name: version} from the committed requirements.lock, or raise Unusable."""
+    wheels = {}
+    for line in (Path(root) / entry["runtime"] / PIP_LOCK).read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            match = PIP_LINE.match(line)
+            if not match:
+                raise Unusable(f"{entry['runtime']}/{PIP_LOCK}: a line is not 'name==version --hash=sha256:...'")
+            wheels[re.sub(r"[-_.]+", "-", match[1]).lower()] = match[2]
+    return wheels
+
+
+def verify_pip(entry, dest, root):
+    site = site_packages(dest)
+    if site is None:
+        return ["MISSING: not fetched (run upstreams.py fetch)"]
+    problems = []
+    pinned = Path(root) / entry["runtime"] / PIP_LOCK
+    if not (dest / PIP_LOCK).is_file() or (dest / PIP_LOCK).read_bytes() != pinned.read_bytes():
+        problems.append(f"ALTERED: {PIP_LOCK} differs from {entry['runtime']}/{PIP_LOCK}")
+    try:
+        wheels = pinned_wheels(root, entry)
+    except (OSError, Unusable) as exc:
+        return problems + [f"UNUSABLE: committed {PIP_LOCK} ({exc})"]
+    if wheels.get(entry["package"]) != entry["version"]:
+        problems.append("WRONG_PIN: the committed lock does not name the pinned version")
+    installed = {}
+    for info in site.glob("*.dist-info"):
+        name, version = info.name.removesuffix(".dist-info").rsplit("-", 1)
+        installed[re.sub(r"[-_.]+", "-", name).lower()] = version
+    installed.pop("pip", None)  # the virtual environment's own installer
+    for name in sorted(set(wheels) | set(installed)):
+        if wheels.get(name) != installed.get(name):
+            problems.append(f"WRONG_VERSION: {name} is {installed.get(name)}, the lock says {wheels.get(name)}")
+    for name, blob in entry["files"].items():
+        path = site / name
+        if not path.is_file():
+            problems.append(f"MISSING_FILE: {name}")
+        elif blob != git_blob(path.read_bytes()):
+            problems.append(f"ALTERED: {name}")
+    return problems
+
+
 def verify(cache, ids, lock, root=ROOT):
     """Return {id: problems}. An empty list means present at the pin and unaltered."""
     cache = Path(cache).resolve()
-    return {upstream: (verify_git if lock["upstreams"][upstream]["kind"] == "git" else
-                       lambda e, d: verify_npm(e, d, root))(lock["upstreams"][upstream], cache / upstream)
+    checks = {"git": verify_git, "npm": lambda e, d: verify_npm(e, d, root), "pip": lambda e, d: verify_pip(e, d, root)}
+    return {upstream: checks[lock["upstreams"][upstream]["kind"]](lock["upstreams"][upstream], cache / upstream)
             for upstream in ids}
 
 
@@ -161,11 +227,11 @@ def upstream_blobs(cache, lock):
                 if kind == "blob" and size != "-" and int(size) >= SMALL:
                     blobs[blob] = f"{upstream} {name}"
         else:
-            modules = dest / "node_modules"
-            if not modules.is_dir():
+            modules = site_packages(dest) if entry["kind"] == "pip" else dest / "node_modules"
+            if modules is None or not modules.is_dir():
                 raise Unusable(f"{upstream}: not fetched")
             for path in modules.rglob("*"):
-                if path.is_file() and not path.is_symlink() and path.stat().st_size >= SMALL:
+                if path.is_file() and not path.is_symlink() and path.stat().st_size >= SMALL and "__pycache__" not in path.parts:
                     blobs[git_blob(path.read_bytes())] = f"{upstream} {path.relative_to(dest).as_posix()}"
     return blobs
 

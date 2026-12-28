@@ -1,0 +1,39 @@
+test_complete_marks_one_item (test_todo.TodoListTests.test_complete_marks_one_item)
+TODO-02: complete(position) marks only that item done. ... ok
+test_items_keep_their_order (test_todo.TodoListTests.test_items_keep_their_order)
+TODO-01: items come back in the order they were added, all open. ... ok
+test_unknown_position_is_rejected (test_todo.TodoListTests.test_unknown_position_is_rejected)
+TODO-02: a position outside the list raises IndexError. ... ok
+test_counts_open_and_done (test_report.SummaryTests.test_counts_open_and_done)
+TODO-03: a list with two open items and one done reads "2 open, 1 done". ... FAIL
+test_empty_list (test_report.SummaryTests.test_empty_list)
+TODO-03: an empty list reads "0 open, 0 done". ... FAIL
+
+======================================================================
+FAIL: test_counts_open_and_done (test_report.SummaryTests.test_counts_open_and_done)
+TODO-03: a list with two open items and one done reads "2 open, 1 done".
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_report.py", line 15, in test_counts_open_and_done
+    self.assertEqual(summary(todos), "2 open, 1 done")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '' != '2 open, 1 done'
++ 2 open, 1 done
+
+
+======================================================================
+FAIL: test_empty_list (test_report.SummaryTests.test_empty_list)
+TODO-03: an empty list reads "0 open, 0 done".
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_report.py", line 19, in test_empty_list
+    self.assertEqual(summary(TodoList()), "0 open, 0 done")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '' != '0 open, 0 done'
++ 0 open, 0 done
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.006s
+
+FAILED (failures=2)

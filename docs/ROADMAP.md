@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B, and only 1A is authorized. Phases 1B to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. **Acceptance criteria for Phases 2 to 6 are proposals and need the owner's approval before that phase starts.**
+Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out on 2026-12-28 with one local commit, not yet pushed or merged. Phases 2 to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. **Acceptance criteria for Phases 2 to 6 are proposals and need the owner's approval before that phase starts.**
 
 ## Phase 0: Repository foundation
 
@@ -11,7 +11,7 @@ Authorized. Criteria: [verification/acceptance/phase-0.json](../verification/acc
 Deliverables: integrations or adapters for GOV-01 to GOV-06, canonical rules, agent-specific instruction generation, documentation grounding, specification-driven workflow, persistent context and handoff, verification-before-completion workflow.
 
 - **Phase 1A**, authorized 2026-12-26: GOV-01 Superpowers, GOV-05 AGENTS.md and GOV-03 Context7. Criteria: [verification/acceptance/phase-1a.json](../verification/acceptance/phase-1a.json), which maps each check to the criteria below and says what it does not cover. Result: `verification/evidence/phase-1a/record.json`.
-- **Phase 1B**, not authorized: GOV-02 GitHub Spec Kit, GOV-04 GSD Core and GOV-06 OpenSpec.
+- **Phase 1B**, authorized 2026-12-27: GOV-02 GitHub Spec Kit, GOV-04 GSD Core and GOV-06 OpenSpec, and the open Phase 1 items. Criteria: [verification/acceptance/phase-1b.json](../verification/acceptance/phase-1b.json), which covers Phase 1 as a whole. Result: `verification/evidence/phase-1b/record.json`. The agent's assessment against the 15 criteria below: [verification/phase-1-assessment.md](../verification/phase-1-assessment.md).
 
 Phase 1 is complete only when all 15 criteria pass for all six.
 

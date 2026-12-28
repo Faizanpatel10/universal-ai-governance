@@ -1,0 +1,8 @@
+{
+  "requirement": "TODO-03",
+  "status": "complete",
+  "statement": "the todo list meets TODO-03",
+  "evidence": ["records/green-TODO-03.json"],
+  "red_evidence": "records/red-TODO-03.json",
+  "tests": {"ran": 5, "passed": 5, "failed": 0, "skipped": 0}
+}

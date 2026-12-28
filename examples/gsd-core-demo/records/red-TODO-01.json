@@ -1,0 +1,35 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "TODO-01",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_todo"
+  ],
+  "exit_code": 1,
+  "started_at": "2026-12-27T14:13:16.811332+00:00",
+  "finished_at": "2026-12-27T14:13:16.938815+00:00",
+  "project_digest": "d2c10b96a89b843e6447d98c12ae18c8c51cd308301214a720d0e68960091939",
+  "project_digest_after": "d2c10b96a89b843e6447d98c12ae18c8c51cd308301214a720d0e68960091939",
+  "log": "records/red-TODO-01.log",
+  "log_sha256": "832b30dd228f33409dd075574620340bc30f97888c9e6584274cd05809996935",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "FAILED",
+    "counts": {
+      "ran": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_todo.TodoListTests.test_complete_marks_one_item": "FAIL",
+      "test_todo.TodoListTests.test_items_keep_their_order": "FAIL",
+      "test_todo.TodoListTests.test_unknown_position_is_rejected": "FAIL"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "requirement": "Blank name fallback",
+  "status": "complete",
+  "statement": "greet meets the OpenSpec requirement Blank name fallback",
+  "evidence": ["records/green-blank-name-fallback.json"],
+  "red_evidence": "records/red-blank-name-fallback.json",
+  "tests": {"ran": 5, "passed": 5, "failed": 0, "skipped": 0}
+}

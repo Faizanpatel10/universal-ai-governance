@@ -1,0 +1,1615 @@
+{
+  "schema_version": 1,
+  "phase": "1B",
+  "generator": "scripts/verify_phase1b.py",
+  "started_at": "2026-12-28T09:35:06+00:00",
+  "finished_at": "2026-12-28T09:41:25+00:00",
+  "state": "pre-commit",
+  "commit": "5790ccb33755e5d466ee7d8c14d6a76de53e69ab",
+  "tree_digest": "e2a06fc3f39878fbe43e725426cbeb9de6621c2fa583331513bd5cec732162c2",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "tools": {
+    "python": "3.14.10",
+    "git": "2.53.0",
+    "node": "v24.22.3",
+    "npm": "11.19.1"
+  },
+  "results": [
+    {
+      "requirement_id": "P1B-AC01",
+      "task_id": "1B.1",
+      "check": "repository_state",
+      "description": "Before an approved commit: the branch is the Phase 1B branch at the approved Phase 1A merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved.",
+      "started_at": "2026-12-28T09:35:07+00:00",
+      "status": "PASS",
+      "command": "git ls-remote origin; git rev-list --all HEAD --not <Phase 1A merge>",
+      "exit_code": 0,
+      "details": {
+        "state": "pre-commit",
+        "branch": "phase-1b/specification-governance",
+        "head": "5790ccb33755e5d466ee7d8c14d6a76de53e69ab",
+        "remote_refs": {
+          "HEAD": "5790ccb33755e5d466ee7d8c14d6a76de53e69ab",
+          "refs/heads/main": "5790ccb33755e5d466ee7d8c14d6a76de53e69ab",
+          "refs/heads/phase-0/repository-foundation": "656ac02ea5312a8e7969a16daafbdb06963b3eb3",
+          "refs/heads/phase-1a/core-ai-governance": "8ead1db77e2e71755caa22d5939fc8424d14c9e6"
+        },
+        "commits_beyond_phase1a": 0
+      }
+    },
+    {
+      "requirement_id": "P1B-AC02",
+      "task_id": "1B.1",
+      "check": "phase1a_baseline",
+      "description": "In a clean clone of the Phase 1A merge the stored Phase 1A evidence is accepted by the Phase 1A verifier with its owner check open, and every Phase 1A unit test passes. The Phase 0 and Phase 1A verifiers, criteria and evidence are unchanged here.",
+      "started_at": "2026-12-28T09:35:08+00:00",
+      "status": "PASS",
+      "command": "verify the Phase 1A merge in a clean clone; compare its verifiers and evidence",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/verify_phase1a.py --check (clean clone of the Phase 1A merge)",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "python3 -m unittest discover -s tests -v (same clone)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "git diff --quiet <Phase 1A merge> -- Phase 0 and Phase 1A verifiers, criteria and evidence",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "counts": {
+          "ran": 242,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 242,
+          "defined": 242
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC03",
+      "task_id": "1B.1",
+      "check": "phase0_baseline",
+      "description": "In a clean clone of the Phase 0 merge the stored Phase 0 evidence is accepted by the Phase 0 verifier and every Phase 0 unit test passes. The Phase 0 verifier, criteria, inventory validator and evidence are unchanged here.",
+      "started_at": "2026-12-28T09:35:44+00:00",
+      "status": "PASS",
+      "command": "verify the Phase 0 merge in a clean clone; compare its verifier and evidence",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/verify_phase0.py --check (clean clone of the Phase 0 merge)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 -m unittest discover -s tests -v (same clone)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "git diff --quiet <Phase 0 merge> -- Phase 0 verifier, validator, criteria and evidence",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "counts": {
+          "ran": 143,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 143,
+          "defined": 143
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC04",
+      "task_id": "1B.2",
+      "check": "research_recorded",
+      "description": "For all six of GOV-01 to GOV-06 every assessment field has a dated finding, the registry pin matches the lock, and each integration README names the official source, exact version and commit, license holder and service exposure. Not checked: whether a finding is right.",
+      "started_at": "2026-12-28T09:36:05+00:00",
+      "status": "PASS",
+      "command": "compare the registry findings and integration READMEs with upstreams.lock.json",
+      "exit_code": 0,
+      "details": {
+        "fields": 9,
+        "entries": [
+          "GOV-01",
+          "GOV-02",
+          "GOV-03",
+          "GOV-04",
+          "GOV-05",
+          "GOV-06"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1B-AC05",
+      "task_id": "1B.2",
+      "check": "upstream_pins",
+      "description": "All six pinned upstreams in the cache match the lock, no locked npm package declares an install script, every Spec Kit wheel is pinned with a sha256 hash, and for each upstream a removed copy is reported missing and an altered file is reported altered.",
+      "started_at": "2026-12-28T09:36:05+00:00",
+      "status": "PASS",
+      "command": "upstreams.py verify on the real cache, then on removed and altered copies of each",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py verify --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "pins": {
+          "GOV-01": [
+            "522986dabe61efd8bee711a6ffe30df679cf6195"
+          ],
+          "GOV-05": [
+            "d001185d792eb6402a58e4cbef1c228b309ec25d"
+          ],
+          "GOV-03": [
+            "4.9.20",
+            "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8"
+          ],
+          "GOV-02": [
+            "1.5.1",
+            "76b80b5f439b7413978c2b28c752a09f92918b3e"
+          ],
+          "GOV-04": [
+            "1.26.0",
+            "c155d2a20a4fab25fece28eb36655259b918cd8d"
+          ],
+          "GOV-06": [
+            "2.4.2",
+            "4f28a56a994ddbcdd647c1639036ab8c8b6d62a6"
+          ]
+        },
+        "spec_kit_wheels": 42,
+        "negatives": {
+          "GOV-01": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: the checkout has modified or extra files",
+              "ALTERED: skills/verification-before-completion/SKILL.md"
+            ]
+          },
+          "GOV-02": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: specify_cli/core_pack/scripts/bash/check-prerequisites.sh"
+            ]
+          },
+          "GOV-03": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: @upstash/context7-mcp/dist/index.js"
+            ]
+          },
+          "GOV-04": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: @opengsd/gsd-core/gsd-core/bin/gsd-tools.cjs"
+            ]
+          },
+          "GOV-05": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: the checkout has modified or extra files",
+              "ALTERED: README.md"
+            ]
+          },
+          "GOV-06": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: @fission-ai/openspec/dist/cli/index.js"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC06",
+      "task_id": "1B.3",
+      "check": "spec_kit_workflow",
+      "description": "On copies of the Spec Kit sample, the pinned specify init keeps its constitution and feature, installs the workflow skills, and its prerequisites gate passes and fails once tasks.md is removed; the sample's tests pass, every requirement traces to a done task, a named test and accepted evidence, and an untraced requirement, open task, missing claim or unlinked test is rejected. Not checked: that an agent follows the prompts.",
+      "started_at": "2026-12-28T09:36:08+00:00",
+      "status": "PASS",
+      "command": "specify init and check-prerequisites.sh on copies of examples/spec-kit-demo; spec_trace.py and check_completion.py",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "specify init --here --force --non-interactive --integration claude --script sh --ignore-agent-tools",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "bash .specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 -m unittest -v test_tempconv (spec-kit)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <repo>/examples/spec-kit-demo",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/spec-kit-demo <repo>/examples/spec-kit-demo/claims/FR-001.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/spec-kit-demo <repo>/examples/spec-kit-demo/claims/FR-002.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/spec-kit-demo <repo>/examples/spec-kit-demo/claims/FR-003.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <repo>/examples/spec-kit-demo",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "specify init --here --force --non-interactive --integration claude --script sh --ignore-agent-tools",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "bash .specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks (tasks.md removed)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-requirement-with-no-entry-bc17b7 --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-task-not-done-a9aa61 --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-claim-removed-a50f13 --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-test-that-does-not-name-it-86e171 --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "skills": [
+          "speckit-analyze",
+          "speckit-checklist",
+          "speckit-clarify",
+          "speckit-constitution",
+          "speckit-converge",
+          "speckit-implement",
+          "speckit-plan",
+          "speckit-specify",
+          "speckit-tasks"
+        ],
+        "rejected": {
+          "requirement with no entry": [
+            "E_NO_EVIDENCE",
+            "E_NO_TASK",
+            "E_UNTRACED"
+          ],
+          "task not done": [
+            "E_NO_EVIDENCE",
+            "E_TASK_OPEN"
+          ],
+          "claim removed": [
+            "E_NO_EVIDENCE"
+          ],
+          "test that does not name it": [
+            "E_NO_EVIDENCE",
+            "E_TEST_UNLINKED"
+          ]
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC07",
+      "task_id": "1B.4",
+      "check": "gsd_core_workflow",
+      "description": "On copies of the GSD Core sample, the pinned local install reports a healthy project, both phases are complete with passed verification, plans, summaries, artifacts and key links pass the gsd-tools gates, and the milestone archives; a plan without summary and code changed after verification are reported as gaps, and the traceability rejections hold as for Spec Kit.",
+      "started_at": "2026-12-28T09:36:11+00:00",
+      "status": "PASS",
+      "command": "GSD Core local install and gsd-tools gates on copies of examples/gsd-core-demo; spec_trace.py and check_completion.py",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "node bin/install.js --claude --local --no-legacy-cleanup",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools validate health",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools roadmap analyze",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify phase-completeness 1",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verification status .planning/phases/01-core-list",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify plan-structure .planning/phases/01-core-list/01-01-PLAN.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify-summary .planning/phases/01-core-list/01-01-SUMMARY.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify artifacts .planning/phases/01-core-list/01-01-PLAN.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify key-links .planning/phases/01-core-list/01-01-PLAN.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify phase-completeness 2",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verification status .planning/phases/02-reporting",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify plan-structure .planning/phases/02-reporting/02-01-PLAN.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify-summary .planning/phases/02-reporting/02-01-SUMMARY.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify artifacts .planning/phases/02-reporting/02-01-PLAN.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify key-links .planning/phases/02-reporting/02-01-PLAN.md --raw",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 -m unittest -v test_todo test_report (gsd-core)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <repo>/examples/gsd-core-demo",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/gsd-core-demo <repo>/examples/gsd-core-demo/claims/TODO-01.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/gsd-core-demo <repo>/examples/gsd-core-demo/claims/TODO-02.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/gsd-core-demo <repo>/examples/gsd-core-demo/claims/TODO-03.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <repo>/examples/gsd-core-demo",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify phase-completeness 2",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "gsd-tools verification status .planning/phases/02-reporting",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools milestone complete v1.0 --name Todo list --confirm",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-requirement-with-no-entry-5a6c6e --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-no-plan-names-it-3ab3e3 --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-plan-not-summarized-6066e4 --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "health": "healthy",
+        "gaps": {
+          "plan without summary": [
+            "02-01-PLAN.md"
+          ],
+          "code changed after verification": "stale"
+        },
+        "milestone": "v1.0",
+        "rejected": {
+          "requirement with no entry": [
+            "E_NO_EVIDENCE",
+            "E_NO_TASK",
+            "E_UNTRACED"
+          ],
+          "no plan names it": [
+            "E_NO_EVIDENCE",
+            "E_NO_TASK"
+          ],
+          "plan not summarized": [
+            "E_NO_EVIDENCE",
+            "E_TASK_OPEN"
+          ]
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC08",
+      "task_id": "1B.4",
+      "check": "gsd_core_recovery",
+      "description": "From a copy of the saved paused state alone, gsd-tools reports phase 2, where the session stopped, the resume file, the handoff's remaining task and the missing summary and verification; phase 1 files are unchanged by the continuation; replaying the continuation onto the paused state completes phase 2 and the milestone's progress.",
+      "started_at": "2026-12-28T09:36:17+00:00",
+      "status": "PASS",
+      "command": "gsd-tools on a copy of the saved paused state, then the continuation replayed onto it",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "gsd-tools state-snapshot",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools state sessions",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify phase-completeness 2",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "gsd-tools verification status .planning/phases/01-core-list",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verification status .planning/phases/02-reporting",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools state session-resume --action execute plan 02-01 task 2 --handoff HANDOFF.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 -m unittest -v test_todo test_report (gsd-paused)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools state advance-plan",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools verify phase-completeness 2",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools phase complete 2",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "gsd-tools roadmap analyze",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "stopped_at": "Phase 2 plan 02-01: task 1 done (failing TODO-03 tests); next task 2, implement summary()",
+        "next_action": "Implement summary() in report.py (plan 02-01 task 2), then run python3 -m unittest -v test_todo test_report",
+        "gap": [
+          "02-01-PLAN.md"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1B-AC09",
+      "task_id": "1B.5",
+      "check": "openspec_workflow",
+      "description": "On copies of the OpenSpec sample, init leaves the existing openspec directory unchanged, the change validates strictly with every task done, the change's tests fail on the baseline code while its existing test passes, archive merges the requirements into the main spec, and an open task blocks archive, a requirement without scenario fails validation and the traceability rejections hold.",
+      "started_at": "2026-12-28T09:36:20+00:00",
+      "status": "PASS",
+      "command": "openspec init, validate, status, instructions and archive on copies of examples/openspec-demo; the baseline project; spec_trace.py and check_completion.py",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "openspec init --tools claude --scope project",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "openspec validate handle-blank-names --strict",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "openspec status --change handle-blank-names --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "openspec instructions apply --change handle-blank-names --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 -m unittest -v test_greet (openspec-baseline)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 -m unittest -v test_greet (openspec-baseline)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          },
+          {
+            "command": "python3 -m unittest -v test_greet (openspec)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <repo>/examples/openspec-demo",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/openspec-demo <repo>/examples/openspec-demo/claims/blank-name-fallback.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/openspec-demo <repo>/examples/openspec-demo/claims/greeting-by-name.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <repo>/examples/openspec-demo",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "openspec archive handle-blank-names --yes",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "openspec validate --all --strict",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "openspec archive handle-blank-names --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "openspec validate handle-blank-names --strict",
+            "exit_code": 1,
+            "expected": "non-zero"
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-requirement-with-no-entry-1a257c --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-claim-removed-b5cd3a --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-task-not-done-42f732 --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "refused": {
+          "incomplete task": [
+            "archive_tasks_incomplete"
+          ],
+          "requirement without scenario": ""
+        },
+        "rejected": {
+          "requirement with no entry": [
+            "E_NO_EVIDENCE",
+            "E_NO_TASK",
+            "E_UNTRACED"
+          ],
+          "claim removed": [
+            "E_NO_EVIDENCE"
+          ],
+          "task not done": [
+            "E_NO_EVIDENCE",
+            "E_TASK_OPEN"
+          ]
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC10",
+      "task_id": "1B.6",
+      "check": "workflow_profile",
+      "description": "Each sample's profile selects exactly its workflow; the recorded ownership gives specification, planning and workflow verification to that workflow and never to Superpowers, test-first development and debugging to Superpowers, and completion and traceability to UAG; two or three selections, an unknown name, another workflow's files and a missing profile are rejected.",
+      "started_at": "2026-12-28T09:36:24+00:00",
+      "status": "PASS",
+      "command": "workflow_profile.py on the three samples and on rejected profiles",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/workflow_profile.py ownership --project <repo>/examples/spec-kit-demo --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py ownership --project <repo>/examples/gsd-core-demo --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py ownership --project <repo>/examples/openspec-demo --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmp80a25qn9/two-selected --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmp80a25qn9/three-selected --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmp80a25qn9/unknown-name --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmp80a25qn9/other-workflow-s-files --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmp80a25qn9/no-profile",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmp80a25qn9/none-selected",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "rejected": {
+          "two selected": [
+            "E_CONFLICT"
+          ],
+          "three selected": [
+            "E_CONFLICT"
+          ],
+          "unknown name": [
+            "E_UNKNOWN_WORKFLOW"
+          ],
+          "other workflow's files": [
+            "E_UNSELECTED_PRESENT"
+          ]
+        },
+        "gsd_core_owners": {
+          "specification": "GSD Core /gsd-new-project (REQUIREMENTS.md)",
+          "planning": "GSD Core /gsd-plan-phase",
+          "task tracking": "GSD Core PLAN.md and SUMMARY.md",
+          "implementation": "GSD Core /gsd-execute-phase",
+          "workflow verification": "GSD Core /gsd-verify-work (VERIFICATION.md), not Superpowers",
+          "session state and recovery": "GSD Core STATE.md, /gsd-pause-work and /gsd-resume-work",
+          "test-first development": "Superpowers test-driven-development",
+          "debugging": "Superpowers systematic-debugging",
+          "completion claims": "UAG check_completion.py (Superpowers verification-before-completion is the instruction)",
+          "traceability": "UAG spec_trace.py"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC11",
+      "task_id": "1B.7",
+      "check": "missing_upstream",
+      "description": "With an empty cache, upstream verification reports all six missing and every workflow and exposure check is BLOCKED or FAIL, never PASS; a project that selects a workflow without its files is rejected as having no requirements.",
+      "started_at": "2026-12-28T09:36:25+00:00",
+      "status": "PASS",
+      "command": "upstreams.py verify and every workflow check against an empty cache",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py verify --cache <tmp>/missing-upstreams",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/missing-workflow/openspec-selected",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "statuses": {
+          "spec_kit_workflow": "BLOCKED",
+          "gsd_core_workflow": "BLOCKED",
+          "gsd_core_recovery": "BLOCKED",
+          "openspec_workflow": "BLOCKED",
+          "offline_exposure": "BLOCKED"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC12",
+      "task_id": "1B.8",
+      "check": "offline_exposure",
+      "description": "Spec Kit, GSD Core and OpenSpec run with a planted marker in the project, in their upstream default configuration and in the UAG configuration, inside a namespace with no network, with every outbound call recorded and blocked: the marker is never sent, every destination is the one the README records, and OpenSpec sends nothing with the UAG opt-outs. Not checked: what a hosted service does with what it receives.",
+      "started_at": "2026-12-28T09:36:25+00:00",
+      "status": "PASS",
+      "command": "the three tools with a planted marker, in their default and UAG configurations, with every outbound call recorded and blocked, inside a namespace with no network",
+      "exit_code": 0,
+      "details": {
+        "destinations": {
+          "GOV-02 upstream default": [
+            "dns api.github.com"
+          ],
+          "GOV-02 UAG configuration": [],
+          "GOV-04 upstream default": [
+            "https https://registry.npmjs.org/npm",
+            "spawn npm view @opengsd/gsd-core version"
+          ],
+          "GOV-04 UAG configuration": [
+            "https https://registry.npmjs.org/@opengsd%2fgsd-core",
+            "spawn npm view @opengsd/gsd-core version"
+          ],
+          "GOV-06 upstream default": [
+            "fetch POST https://edge.openspec.dev/batch/"
+          ],
+          "GOV-06 UAG configuration": []
+        },
+        "telemetry_bodies": [
+          "{\"api_key\":\"phc_[public project key, withheld]\",\"batch\":[{\"type\":\"capture\",\"event\":\"command_executed\",\"distinct_id\":\"f15b5ddf-6a1a-4452-a60b-68f9ea1ae1b2\",\"properties\":{\"command\":\"init\",\"version\":\"2.4.2\",\"surface\":\"cli\",\"$ip\":null},\"timestamp\":\"2026-12-28T09:36:37.529Z\"}]}",
+          "{\"api_key\":\"phc_[public project key, withheld]\",\"batch\":[{\"type\":\"capture\",\"event\":\"command_executed\",\"distinct_id\":\"f15b5ddf-6a1a-4452-a60b-68f9ea1ae1b2\",\"properties\":{\"command\":\"list\",\"version\":\"2.4.2\",\"surface\":\"cli\",\"$ip\":null},\"timestamp\":\"2026-12-28T09:36:38.268Z\"}]}"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1B-AC13",
+      "task_id": "1B.9",
+      "check": "install_uninstall",
+      "description": "Superpowers, Spec Kit, GSD Core and OpenSpec are installed and removed in throwaway projects and homes by their official mechanisms; the files left behind match exactly the leftovers each integration README documents, nothing that existed is deleted, and the README's complete removal returns the project to its earlier state.",
+      "started_at": "2026-12-28T09:36:42+00:00",
+      "status": "PASS",
+      "command": "install and remove each tool in throwaway projects and homes; compare before and after with the leftovers each integration README documents",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "claude plugin list --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin marketplace add <cache>/GOV-01",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin install superpowers@superpowers-dev",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin uninstall superpowers@superpowers-dev",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin marketplace remove superpowers-dev",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "specify init --here --force --non-interactive --integration claude --script sh --ignore-agent-tools",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "specify integration uninstall claude",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "node bin/install.js --claude --local --no-legacy-cleanup",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "node bin/install.js --claude --local --uninstall",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "openspec init --tools claude --scope project",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "results": {
+          "GOV-01": {
+            "installed_entries": 320,
+            "left": {
+              "entries": 321,
+              "documented": [
+                ".claude/plugins/cache/superpowers-dev/**",
+                ".claude/settings.json",
+                ".claude/plugins/installed_plugins.json",
+                ".claude/plugins/known_marketplaces.json",
+                ".claude/plugins/marketplaces"
+              ]
+            }
+          },
+          "GOV-02": {
+            "installed_entries": 49,
+            "left": {
+              "entries": 27,
+              "documented": [
+                ".specify/**"
+              ]
+            },
+            "home_left": {
+              "entries": 0,
+              "documented": []
+            }
+          },
+          "GOV-04": {
+            "installed_entries": 1004,
+            "left": {
+              "entries": 4,
+              "documented": [
+                ".claude/settings.local.json",
+                ".claude/agents",
+                ".claude/commands"
+              ]
+            },
+            "home_left": {
+              "entries": 0,
+              "documented": []
+            }
+          },
+          "GOV-06": {
+            "installed_entries": 40,
+            "left": {
+              "entries": 27,
+              "documented": [
+                ".claude/skills/openspec",
+                ".agents/**"
+              ]
+            },
+            "home_left": {
+              "entries": 4,
+              "documented": [
+                ".local/share/openspec/projects.json"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC14",
+      "task_id": "1B.10",
+      "check": "licensing",
+      "description": "Each of the six licenses is the recorded MIT license with the recorded holder, the notices name each holder and pin, the Claude Agent SDK terms are recorded, each sample's README states the template license, no upstream file is copied verbatim, and a copied Spec Kit template is reported.",
+      "started_at": "2026-12-28T09:36:46+00:00",
+      "status": "PASS",
+      "command": "compare licenses and notices with the pins; upstreams.py vendored",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py vendored --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "planted_copy": [
+          "COPIED: spec-template.md is GOV-02 venv/lib/python3.14/site-packages/specify_cli/core_pack/templates/spec-template.md, with no entry under copied_into_repository"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1B-AC15",
+      "task_id": "1B.11",
+      "check": "registry_accurate",
+      "description": "The registry validates; all six of GOV-01 to GOV-06 claim INTEGRATED with verification NOT_RUN, cite only this phase's stage evidence and match the lock; the 15 other repositories claim nothing. VERIFIED is never claimed.",
+      "started_at": "2026-12-28T09:37:10+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/validate_inventory.py; compare the statuses with the Phase 1 scope",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/validate_inventory.py",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "statuses": {
+          "INTEGRATED": 6,
+          "INVENTORIED": 15
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC16",
+      "task_id": "1B.12",
+      "check": "superpowers_plugin",
+      "description": "As P1A-AC05: the pinned Superpowers plugin validates, installs, lists its skills as the pinned files and uninstalls in a throwaway Claude Code configuration, and a broken copy fails validation.",
+      "started_at": "2026-12-28T09:36:50+00:00",
+      "status": "PASS",
+      "command": "claude plugin validate, install, list and uninstall in a throwaway configuration",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "claude plugin validate <cache>/GOV-01",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin marketplace add <cache>/GOV-01",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin install superpowers@superpowers-dev",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin list --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin uninstall superpowers@superpowers-dev",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin list --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "claude plugin validate <tmp>/broken-plugin",
+            "exit_code": 1,
+            "expected": "non-zero"
+          }
+        ],
+        "claude_code": "2.1.358",
+        "plugin_version": "7.1.0",
+        "skills": [
+          "brainstorming",
+          "diagnosing-superpowers",
+          "dispatching-parallel-agents",
+          "executing-plans",
+          "finishing-a-development-branch",
+          "receiving-code-review",
+          "requesting-code-review",
+          "subagent-driven-development",
+          "systematic-debugging",
+          "test-driven-development",
+          "using-git-worktrees",
+          "using-superpowers",
+          "verification-before-completion",
+          "writing-plans",
+          "writing-skills"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1B-AC17",
+      "task_id": "1B.12",
+      "check": "completion_gate",
+      "description": "As P1A-AC06: the completion gate accepts a genuine claim and rejects missing evidence, a failed command, contradictory results, unexecuted tests, stale evidence, an unsupported requirement and a missing failing run.",
+      "started_at": "2026-12-28T09:36:51+00:00",
+      "status": "PASS",
+      "command": "check_completion.py run and check on throwaway copies of the demo",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/verification-demo <repo>/examples/verification-demo/claims/DEMO-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py run --project <tmp>/gate/genuine --requirement DEMO-1 --out fresh -- python3 -m unittest -v test_slug",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/genuine <tmp>/gate/genuine/claims/under-test.json --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/missing <tmp>/gate/missing/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py run --project <tmp>/gate/failed --requirement DEMO-1 --out failing -- python3 -m unittest -v test_slug",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/failed <tmp>/gate/failed/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/contradiction <tmp>/gate/contradiction/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py run --project <tmp>/gate/unexecuted --requirement DEMO-1 --out partial -- python3 -m unittest -v test_slug.SlugifyTests.test_lowercases_words",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/unexecuted <tmp>/gate/unexecuted/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/stale <tmp>/gate/stale/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/unsupported <tmp>/gate/unsupported/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/gate/red <tmp>/gate/red/claims/under-test.json --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "rejected": {
+          "missing evidence": [
+            "E_NO_EVIDENCE"
+          ],
+          "failed command": [
+            "E_COMMAND_FAILED",
+            "E_TESTS_NOT_RUN",
+            "E_CONTRADICTION"
+          ],
+          "contradictory results": [
+            "E_CONTRADICTION"
+          ],
+          "unexecuted required tests": [
+            "E_TESTS_NOT_RUN",
+            "E_CONTRADICTION"
+          ],
+          "stale evidence": [
+            "E_STALE"
+          ],
+          "unsupported claim": [
+            "E_UNSUPPORTED_CLAIM"
+          ],
+          "no failing run first": [
+            "E_NO_FAILING_FIRST"
+          ]
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC18",
+      "task_id": "1B.12",
+      "check": "agent_instructions",
+      "description": "As P1A-AC07: the generated agent files are current, a hand edit and a changed source are reported, and installing into an existing project refuses to overwrite and merges without changing existing text.",
+      "started_at": "2026-12-28T09:36:52+00:00",
+      "status": "PASS",
+      "command": "agent_instructions.py check and install, here and on throwaway copies",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/agent_instructions.py check",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py check --root <tmp>/instructions-hand-edit",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py check --root <tmp>/instructions-changed-source",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py install <tmp>/existing-project --write",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py install <tmp>/existing-project --merge --write",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/agent_instructions.py check --root <tmp>/existing-project",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "generated": [
+          ".agents/rules/uag-governance.md",
+          "AGENTS.md",
+          "CLAUDE.md",
+          "GEMINI.md",
+          "opencode.json"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1B-AC19",
+      "task_id": "1B.12",
+      "check": "agent_compatibility",
+      "description": "As P1A-AC08: Claude Code is labelled tested and every other target agent documented with an official link, the imports are present and the size limits are kept.",
+      "started_at": "2026-12-28T09:36:53+00:00",
+      "status": "PASS",
+      "command": "compare the compatibility table and generated files with the documented formats",
+      "exit_code": 0,
+      "details": {
+        "agents": {
+          "Claude Code": "Tested",
+          "OpenAI Codex": "Documented",
+          "Cursor": "Documented",
+          "Gemini CLI": "Documented",
+          "OpenCode": "Documented",
+          "Antigravity": "Documented"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC20",
+      "task_id": "1B.12",
+      "check": "claude_code_loading",
+      "description": "As P1A-AC09: the installed Claude Code sends the rules and the imported files to a local endpoint in its first request, and calls no model.",
+      "started_at": "2026-12-28T09:36:53+00:00",
+      "status": "PASS",
+      "command": "start Claude Code against a local capture endpoint and look for random markers",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "claude -p 'Reply OK' (all files; the local endpoint answers with an error)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          },
+          {
+            "command": "claude -p 'Reply OK' (AGENTS.md only; the local endpoint answers with an error)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          },
+          {
+            "command": "claude -p 'Reply OK' (control without files; the local endpoint answers with an error)",
+            "exit_code": 1,
+            "expected": "non-zero"
+          }
+        ],
+        "claude_code": "2.1.358",
+        "files_in_request": {
+          "all files": [
+            "CLAUDE.md",
+            "AGENTS.md",
+            "governance/RULES.md"
+          ],
+          "AGENTS.md only": [
+            "AGENTS.md"
+          ],
+          "control without files": []
+        },
+        "model_called": false
+      }
+    },
+    {
+      "requirement_id": "P1B-AC21",
+      "task_id": "1B.12",
+      "check": "context7_lookup",
+      "description": "As P1A-AC10: one lookup pinned to a library version returns an answer that names the version, or is reported BLOCKED when the service is unavailable.",
+      "started_at": "2026-12-28T09:36:56+00:00",
+      "status": "PASS",
+      "command": "context7_lookup.py against the real service, for a public library",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --query How to mount an HTTPAdapter with retries on a Session --json --version 2.32.0 --symbol requests.Session.mount",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --query How to mount an HTTPAdapter with retries on a Session --json --version 2.32.0 --symbol requests.Session.mount_with_retries",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --query How to mount an HTTPAdapter with retries on a Session --json --version 99.0.0",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "server": {
+          "name": "Context7",
+          "version": "4.9.20"
+        },
+        "lookup": {
+          "status": "GROUNDED",
+          "library": {
+            "name": "requests",
+            "id": "/psf/requests",
+            "candidates": [
+              "/psf/requests",
+              "/websites/requests_readthedocs_io",
+              "/websites/requests_readthedocs_io_en",
+              "/websites/python-requests",
+              "/websites/deepwiki_psf_requests"
+            ]
+          },
+          "version": {
+            "requested": "2.32.0",
+            "served": "v2.32.0",
+            "note": null
+          },
+          "query": "How to mount an HTTPAdapter with retries on a Session",
+          "sources": [
+            "https://github.com/psf/requests/blob/v2.32.0/docs/user/advanced.rst"
+          ],
+          "retrieved_at": "2026-12-28T09:36:56+00:00",
+          "content_length": 2382,
+          "content_sha256": "532b4379bd618d06359e510755918cf1ea6b8eaa1db985b8a84bfb49f2cbcf5e",
+          "symbols": {
+            "requests.Session.mount": "FOUND_IN_SOURCED_DOCS"
+          }
+        },
+        "invented_symbol": {
+          "requests.Session.mount_with_retries": "NOT_FOUND"
+        },
+        "missing_version": {
+          "status": "NOT_GROUNDED",
+          "reason": "the answer does not show which version it documents"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC22",
+      "task_id": "1B.12",
+      "check": "context7_failure",
+      "description": "As P1A-AC11: an unreachable service, a wrong version and an invented API are reported as not grounded.",
+      "started_at": "2026-12-28T09:37:08+00:00",
+      "status": "PASS",
+      "command": "look up with the service unreachable, the runtime missing and a risky question",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <tmp>/empty-cache --library requests --query How to mount an HTTPAdapter with retries on a Session --version 2.32.0",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/context7_lookup.py --cache <cache> --library requests --version 2.32.0 --query why does /srv/app/main.py fail",
+            "exit_code": 2,
+            "expected": 2
+          }
+        ],
+        "unreachable": {
+          "status": "NOT_GROUNDED",
+          "reason": "the server reported an error: Error fetching library context. Please try again later. TypeError: fetch failed",
+          "symbols": {
+            "requests.Session.mount": "NOT_FOUND"
+          }
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC23",
+      "task_id": "1B.12",
+      "check": "context7_exposure",
+      "description": "As P1A-AC12: in a marked project the real server sends no project content, path or secret to a local capture endpoint.",
+      "started_at": "2026-12-28T09:37:09+00:00",
+      "status": "PASS",
+      "command": "run the real server in a marked project against a local capture endpoint",
+      "exit_code": 0,
+      "details": {
+        "requests": [
+          "GET /v2/libs/search",
+          "GET /v2/context"
+        ],
+        "headers": [
+          "X-Context7-Client-IDE",
+          "X-Context7-Client-Version",
+          "X-Context7-Server-Version",
+          "X-Context7-Source",
+          "X-Context7-Transport",
+          "accept",
+          "accept-encoding",
+          "accept-language",
+          "connection",
+          "host",
+          "mcp-session-id",
+          "sec-fetch-mode",
+          "user-agent"
+        ],
+        "marker_sent": false
+      }
+    },
+    {
+      "requirement_id": "P1B-AC24",
+      "task_id": "1B.13",
+      "check": "phase0_guarantees",
+      "description": "The Phase 0 checks that still apply pass unchanged on the current files, and every Phase 0 check is accounted for.",
+      "started_at": "2026-12-28T09:37:11+00:00",
+      "status": "PASS",
+      "command": "the unmodified checks of verify_phase0.py on the current files",
+      "exit_code": 0,
+      "details": {
+        "checks": {
+          "group_directories": "PASS",
+          "upstream_observed": "PASS",
+          "governance_documents": "PASS",
+          "state_and_plan_documents": "PASS",
+          "notices_cover_inventory": "PASS",
+          "license_preserved": "PASS",
+          "existing_files_preserved": "PASS",
+          "diff_clean": "PASS",
+          "secret_scan": "PASS"
+        },
+        "not_applicable": {
+          "repository_identity": "names the Phase 0 branch; replaced by repository_state",
+          "registry_valid": "allows no integration at all; replaced by registry_accurate",
+          "unit_tests": "a criterion of its own",
+          "fault_injection": "a criterion of its own",
+          "publication_state": "describes the time before Phase 0 was published; replaced by repository_state"
+        }
+      }
+    },
+    {
+      "requirement_id": "P1B-AC25",
+      "task_id": "1B.13",
+      "check": "unit_tests",
+      "description": "Every unit test passes, with none skipped and none defined but unexecuted.",
+      "started_at": "2026-12-28T09:37:13+00:00",
+      "status": "PASS",
+      "command": "python3 -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "details": {
+        "counts": {
+          "ran": 311,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 311,
+          "defined": 311
+        }
+      },
+      "artifact": "verification/evidence/phase-1b/logs/unit_tests.log"
+    },
+    {
+      "requirement_id": "P1B-AC26",
+      "task_id": "1B.13",
+      "check": "fault_injection",
+      "description": "Every listed fault, including those for the Phase 1B checks, is caught by the tests.",
+      "started_at": "2026-12-28T09:37:50+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/fault_inject.py",
+      "exit_code": 0,
+      "details": {
+        "detected": "148",
+        "injected": "148"
+      },
+      "artifact": "verification/evidence/phase-1b/logs/fault_injection.log"
+    },
+    {
+      "requirement_id": "P1B-AC27",
+      "task_id": "1B.13",
+      "check": "global_config_unchanged",
+      "description": "Configuration outside the repository, including where Spec Kit, GSD Core and OpenSpec write by default, is unchanged by this run.",
+      "started_at": "2026-12-28T09:41:25+00:00",
+      "status": "PASS",
+      "command": "compare configuration outside the repository before and after this run",
+      "exit_code": 0,
+      "details": {
+        "compared": [
+          "global npm packages",
+          "~/.agents",
+          "~/.claude.json MCP servers",
+          "~/.claude/agents",
+          "~/.claude/commands",
+          "~/.claude/gsd-core",
+          "~/.claude/hooks",
+          "~/.claude/plugins/installed_plugins.json",
+          "~/.claude/plugins/known_marketplaces.json",
+          "~/.claude/settings.json",
+          "~/.claude/skills",
+          "~/.codex/config.toml",
+          "~/.config/opencode/opencode.json",
+          "~/.config/openspec",
+          "~/.config/specify",
+          "~/.cursor/mcp.json",
+          "~/.gemini/settings.json",
+          "~/.gitconfig",
+          "~/.local/bin",
+          "~/.local/share/openspec",
+          "~/.npmrc",
+          "~/.specify"
+        ]
+      }
+    },
+    {
+      "requirement_id": "P1B-AC28",
+      "task_id": "1B.14",
+      "check": "fresh_session",
+      "description": "The owner starts a new interactive session, confirms that the rules are loaded, and compares its account of the phase, gaps and next steps with the project state. Manual: the verifier never reports it as passed.",
+      "started_at": "2026-12-28T09:41:25+00:00",
+      "status": "NOT_RUN",
+      "command": null,
+      "exit_code": null,
+      "details": {
+        "reason": "needs the owner in an interactive session",
+        "procedure": "verification/phase-1-assessment.md, section 'Manual check for the owner'"
+      }
+    }
+  ],
+  "artifacts": {
+    "verification/evidence/phase-1b/logs/fault_injection.log": "29777a6e55fec04de98e0f0a6b6c11f6c098550e182e21f8e640a80fe4fb54d4",
+    "verification/evidence/phase-1b/logs/unit_tests.log": "76108d6b06181f213e8eaca3390324d696dc4cc14b5e4a880894ae989bc91d2d",
+    "verification/evidence/phase-1b/registry/GOV-01-CONFIGURED.json": "33dd84bc69465ca22d9f9a6d6efb86417908e24478a2e9c47e8efcf540d37b18",
+    "verification/evidence/phase-1b/registry/GOV-01-INTEGRATED.json": "db1975fdfd61a88028a3c6050242eb01080672edfaf8dbe4e119d69b6a66870a",
+    "verification/evidence/phase-1b/registry/GOV-01-PLANNED.json": "295e8867bbd5d6d3e9ebdf42b281799d4eb14ae5fa53e24ee410a3d91d6d2a2f",
+    "verification/evidence/phase-1b/registry/GOV-01-RESEARCHED.json": "c071ffa1c70f79e95a7790ea8856b58d969b9c5e43b41fa7d2d362b9e361ccb5",
+    "verification/evidence/phase-1b/registry/GOV-02-CONFIGURED.json": "4c2c5026eae32f5138dd5dd8f0353d018301e5cb1158ef3224fa398d079b450a",
+    "verification/evidence/phase-1b/registry/GOV-02-INTEGRATED.json": "844fe7df5549f0dec54d5f984343221dd83715a9bd369fe0aedc1d5d02407c99",
+    "verification/evidence/phase-1b/registry/GOV-02-PLANNED.json": "1141212834597948c1d656b1d7d908af7804f896e7b828d308d5a4c62c303df7",
+    "verification/evidence/phase-1b/registry/GOV-02-RESEARCHED.json": "1de4fb0de8041471e1314082f511ebc8cbed38b9edfd49310ad7b9bf3a7408a5",
+    "verification/evidence/phase-1b/registry/GOV-03-CONFIGURED.json": "f8b61b950f422af52bdb8ef95c268c22be3cd389ff7662e7217a600ddbb5f2e0",
+    "verification/evidence/phase-1b/registry/GOV-03-INTEGRATED.json": "257b628f970949dce2393eee7bc38f82980d7d3b027a6002fa2a02d776bf86bd",
+    "verification/evidence/phase-1b/registry/GOV-03-PLANNED.json": "6697ae8245d35f4ce2d1b2e6696da330cd76d722f348adf802778c9e92c4d2ad",
+    "verification/evidence/phase-1b/registry/GOV-03-RESEARCHED.json": "4ce2c1eb06739ebed6a87fe2f88481be680ba04e4f9c1006be9d81e015321fdc",
+    "verification/evidence/phase-1b/registry/GOV-04-CONFIGURED.json": "c09973af85de78f34ff8a4ec0d0d835b59cb8b1ec341a84cd354b753dc1d5f12",
+    "verification/evidence/phase-1b/registry/GOV-04-INTEGRATED.json": "f9d6798539951ddf393d31ddbe8b1032af969e562e99e17002d4597a5c0e6c3e",
+    "verification/evidence/phase-1b/registry/GOV-04-PLANNED.json": "a2c85437ea71fcc7cf1a25020143bdf5828eefb31cd4236c92a18aed30f56ecd",
+    "verification/evidence/phase-1b/registry/GOV-04-RESEARCHED.json": "bd76422bfedf042a957d0e05c7880d21b8eeb43266b7db5367e7d5e499896370",
+    "verification/evidence/phase-1b/registry/GOV-05-CONFIGURED.json": "bb6f6672a3eddf08938a752a42d93747ba15dfc8174b0eddee6b0767971da5e0",
+    "verification/evidence/phase-1b/registry/GOV-05-INTEGRATED.json": "6be605d7da83ad1b0c2342f4df92a4fa5d28abe0f5bb557351b425ad7d2f7f4f",
+    "verification/evidence/phase-1b/registry/GOV-05-PLANNED.json": "c8019213e911d7d4b91fe1d19dbd08c07578423c2bce4223600f197b4b383e2c",
+    "verification/evidence/phase-1b/registry/GOV-05-RESEARCHED.json": "d4000d84180178ca0f8f69b9c88fedc45b3cba894a155de9617d66f74b03722a",
+    "verification/evidence/phase-1b/registry/GOV-06-CONFIGURED.json": "9c6de4a814a09184047767213e1ea0718791a29d27ae1d10dcd95b9230613d95",
+    "verification/evidence/phase-1b/registry/GOV-06-INTEGRATED.json": "d7c15838b5bed5e2fe52387d3fa1bee0e7cc1662993b10309d68416bd9e82b05",
+    "verification/evidence/phase-1b/registry/GOV-06-PLANNED.json": "fae1d8621f4721b71f2a71cf8f76d497423d5f916814a36bea34272340923d7d",
+    "verification/evidence/phase-1b/registry/GOV-06-RESEARCHED.json": "748fc3219cedd84cbd6bbd82689ebb1e2f0352f72dd1119bea6302fceb951a71"
+  },
+  "summary": {
+    "PASS": 27,
+    "NOT_RUN": 1
+  },
+  "verdict": "PARTIAL",
+  "scope": "Phase 1 as a whole: GOV-01 to GOV-06. Phase 1A's own record is kept unchanged and checked in a clean clone of its merge.",
+  "limitations": [
+    "Verifier, code and sample projects share an author; this is not independent verification.",
+    "Evidence is not tamper-proof.",
+    "The workflows' generative steps were carried out once by the implementing agent; this run re-checks their results with the upstream gates and does not show that another agent would follow the prompts.",
+    "Loading instructions is not following them; skills and workflow prompts are instructions that nothing enforces.",
+    "Context7 results describe one moment of a hosted service and do not guarantee correct code.",
+    "Secret scanning is not comprehensive.",
+    "Only the platform named here was tested."
+  ],
+  "human_approval": null
+}

@@ -1,0 +1,14 @@
+test_empty_name (test_greet.BlankNameFallbackTests.test_empty_name)
+Requirement: Blank name fallback. Scenario: Empty name. ... ok
+test_whitespace_only_name (test_greet.BlankNameFallbackTests.test_whitespace_only_name)
+Requirement: Blank name fallback. Scenario: Whitespace-only name. ... ok
+test_greets_by_name (test_greet.ExistingGreetingTests.test_greets_by_name) ... ok
+test_ordinary_name (test_greet.GreetingByNameTests.test_ordinary_name)
+Requirement: Greeting by name. Scenario: Ordinary name. ... ok
+test_padded_name (test_greet.GreetingByNameTests.test_padded_name)
+Requirement: Greeting by name. Scenario: Padded name. ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

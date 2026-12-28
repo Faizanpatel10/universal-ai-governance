@@ -1,0 +1,77 @@
+test_absolute_zero_is_accepted (test_tempconv.AbsoluteZeroTests.test_absolute_zero_is_accepted)
+FR-002: exactly -273.15 C is valid and converts to -459.67 F. ... FAIL
+test_below_absolute_zero_is_rejected (test_tempconv.AbsoluteZeroTests.test_below_absolute_zero_is_rejected)
+FR-002: a reading below -273.15 C raises ValueError naming the value. ... FAIL
+test_empty_sequence (test_tempconv.ConvertAllTests.test_empty_sequence)
+FR-003: an empty sequence converts to an empty list. ... FAIL
+test_one_invalid_reading_rejects_all (test_tempconv.ConvertAllTests.test_one_invalid_reading_rejects_all)
+FR-003: one reading below absolute zero rejects the whole sequence. ... FAIL
+test_order_is_kept (test_tempconv.ConvertAllTests.test_order_is_kept)
+FR-003: readings are converted in one call and keep their order. ... FAIL
+test_reference_points (test_tempconv.ToFahrenheitTests.test_reference_points)
+FR-001: F = C x 9/5 + 32 at the freezing and boiling points of water and at -40. ... FAIL
+
+======================================================================
+FAIL: test_absolute_zero_is_accepted (test_tempconv.AbsoluteZeroTests.test_absolute_zero_is_accepted)
+FR-002: exactly -273.15 C is valid and converts to -459.67 F.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_tempconv.py", line 17, in test_absolute_zero_is_accepted
+    self.assertAlmostEqual(tempconv.to_fahrenheit(-273.15), -459.67, delta=1e-9)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: nan != -459.67 within 1e-09 delta (nan difference)
+
+======================================================================
+FAIL: test_below_absolute_zero_is_rejected (test_tempconv.AbsoluteZeroTests.test_below_absolute_zero_is_rejected)
+FR-002: a reading below -273.15 C raises ValueError naming the value.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_tempconv.py", line 21, in test_below_absolute_zero_is_rejected
+    with self.assertRaises(ValueError) as raised:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_empty_sequence (test_tempconv.ConvertAllTests.test_empty_sequence)
+FR-003: an empty sequence converts to an empty list.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_tempconv.py", line 33, in test_empty_sequence
+    self.assertEqual(tempconv.convert_all([]), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != []
+
+======================================================================
+FAIL: test_one_invalid_reading_rejects_all (test_tempconv.ConvertAllTests.test_one_invalid_reading_rejects_all)
+FR-003: one reading below absolute zero rejects the whole sequence.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_tempconv.py", line 37, in test_one_invalid_reading_rejects_all
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_order_is_kept (test_tempconv.ConvertAllTests.test_order_is_kept)
+FR-003: readings are converted in one call and keep their order.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_tempconv.py", line 29, in test_order_is_kept
+    self.assertEqual(tempconv.convert_all([100, 0, -40]), [212.0, 32.0, -40.0])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != [212.0, 32.0, -40.0]
+
+======================================================================
+FAIL: test_reference_points (test_tempconv.ToFahrenheitTests.test_reference_points)
+FR-001: F = C x 9/5 + 32 at the freezing and boiling points of water and at -40.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_tempconv.py", line 11, in test_reference_points
+    self.assertAlmostEqual(tempconv.to_fahrenheit(celsius), fahrenheit, delta=1e-9)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: nan != 32.0 within 1e-09 delta (nan difference)
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.006s
+
+FAILED (failures=6)

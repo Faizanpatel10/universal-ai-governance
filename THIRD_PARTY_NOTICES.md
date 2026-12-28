@@ -32,16 +32,22 @@ Semgrep's registry rules are separate from the engine and use Semgrep Rules Lice
 
 ## Versions used
 
-Phase 1A fetches these into a cache outside the repository and runs or reads them there. The license file of each was read at the version named. Hashes are in `01-ai-governance/integrations/upstreams.lock.json`.
+Phases 1A and 1B fetch these into a cache outside the repository and run or read them there. The license file of each was read at the version named. Hashes are in `01-ai-governance/integrations/upstreams.lock.json`.
 
 | Upstream | Version | License holder |
 |---|---|---|
 | Superpowers | 7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195` | Copyright (c) 2025 Jesse Vincent |
 | Context7 MCP server | npm `@upstash/context7-mcp` 4.9.20, source commit `3925157a3b3e931f5e8fc8538d2c6ba73568f2b8` | Copyright (c) 2021 Upstash, Inc. |
 | AGENTS.md | commit `d001185d792eb6402a58e4cbef1c228b309ec25d` | Copyright (c) 2025 OpenAI |
+| GitHub Spec Kit | PyPI `specify-cli` 1.5.1, source commit `76b80b5f439b7413978c2b28c752a09f92918b3e` | Copyright GitHub, Inc. |
+| GSD Core | npm `@opengsd/gsd-core` 1.26.0, source commit `c155d2a20a4fab25fece28eb36655259b918cd8d` | Copyright (c) 2026 Open GSD |
+| OpenSpec | npm `@fission-ai/openspec` 2.4.2, source commit `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6` | Copyright (c) 2025 FISSION AI INC |
 
 - The generated agent files are this project's own text. No upstream template or skill text is copied into them.
 - `01-ai-governance/integrations/context7/runtime/package-lock.json` lists the names, versions and hashes of Context7's npm dependencies. The packages are not included, and their licenses have not been reviewed one by one.
 - The hosted Context7 service has its own terms at https://context7.com. The MIT license does not cover it.
+- The lock files under `01-ai-governance/integrations/{spec-kit,gsd-core,openspec}/runtime/` list names, versions and hashes of the dependencies. The packages are not included. One GSD Core dependency, `@anthropic-ai/claude-agent-sdk`, is under Anthropic's commercial terms ("SEE LICENSE IN README.md"), not an open-source license; the others' licenses were not reviewed one by one.
+- `examples/spec-kit-demo/`, `examples/gsd-core-demo/` and `examples/openspec-demo/` contain files that follow the structure of the MIT-licensed templates of Spec Kit, GSD Core and OpenSpec, rewritten for each sample. Each sample's README names the template's license and holder. The scaffolds those tools generate are not committed; the verifier regenerates them in throwaway copies.
+- OpenSpec's telemetry service (PostHog at edge.openspec.dev) has its own terms; UAG runs OpenSpec with telemetry off.
 
 If code is ever copied from any project, add its copyright and license text here first.

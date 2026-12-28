@@ -1,0 +1,38 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "FR-002",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_tempconv"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-27T14:37:50.896166+00:00",
+  "finished_at": "2026-12-27T14:37:51.016489+00:00",
+  "project_digest": "06e3f2e79da45ef8c4e33a3c42048b5e18eeb4185b5a5bae0d8f09ef357e4809",
+  "project_digest_after": "06e3f2e79da45ef8c4e33a3c42048b5e18eeb4185b5a5bae0d8f09ef357e4809",
+  "log": "records/green-FR-002.log",
+  "log_sha256": "c31bd87a1715e84526204979d06ecc7fd422fa52dd8c2655b61afd823c0cfc6b",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "OK",
+    "counts": {
+      "ran": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_tempconv.AbsoluteZeroTests.test_absolute_zero_is_accepted": "ok",
+      "test_tempconv.AbsoluteZeroTests.test_below_absolute_zero_is_rejected": "ok",
+      "test_tempconv.ConvertAllTests.test_empty_sequence": "ok",
+      "test_tempconv.ConvertAllTests.test_one_invalid_reading_rejects_all": "ok",
+      "test_tempconv.ConvertAllTests.test_order_is_kept": "ok",
+      "test_tempconv.ToFahrenheitTests.test_reference_points": "ok"
+    }
+  }
+}

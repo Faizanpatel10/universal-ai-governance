@@ -1,0 +1,8 @@
+{
+  "requirement": "FR-001",
+  "status": "complete",
+  "statement": "tempconv meets FR-001",
+  "evidence": ["records/green-FR-001.json"],
+  "red_evidence": "records/red-FR-001.json",
+  "tests": {"ran": 6, "passed": 6, "failed": 0, "skipped": 0}
+}

@@ -1,0 +1,17 @@
+test_absolute_zero_is_accepted (test_tempconv.AbsoluteZeroTests.test_absolute_zero_is_accepted)
+FR-002: exactly -273.15 C is valid and converts to -459.67 F. ... ok
+test_below_absolute_zero_is_rejected (test_tempconv.AbsoluteZeroTests.test_below_absolute_zero_is_rejected)
+FR-002: a reading below -273.15 C raises ValueError naming the value. ... ok
+test_empty_sequence (test_tempconv.ConvertAllTests.test_empty_sequence)
+FR-003: an empty sequence converts to an empty list. ... ok
+test_one_invalid_reading_rejects_all (test_tempconv.ConvertAllTests.test_one_invalid_reading_rejects_all)
+FR-003: one reading below absolute zero rejects the whole sequence. ... ok
+test_order_is_kept (test_tempconv.ConvertAllTests.test_order_is_kept)
+FR-003: readings are converted in one call and keep their order. ... ok
+test_reference_points (test_tempconv.ToFahrenheitTests.test_reference_points)
+FR-001: F = C x 9/5 + 32 at the freezing and boiling points of water and at -40. ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

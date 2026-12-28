@@ -1,13 +1,13 @@
 # GOV-03 Context7
 
-**Status:** `INTEGRATED` in Phase 1A as an optional tool, **off by default**. `VERIFIED` waits for the Phase 1 verification, which needs Phase 1B. Each check's current result is in `verification/evidence/phase-1a/record.json`.
+**Status:** `INTEGRATED` in Phase 1A as an optional tool, **off by default**. Phase 1 was closed out on 2026-12-28 with the machine verdict `PARTIAL`; marking it `VERIFIED` is a separate owner decision. Each check's current result is in `verification/evidence/phase-1b/record.json`; the Phase 1A record is kept unchanged in `verification/evidence/phase-1a/`.
 
 | | |
 |---|---|
 | Upstream | [Context7](https://github.com/upstash/context7): a hosted service of library documentation, and an MCP server that queries it |
 | Pin | npm `@upstash/context7-mcp` `4.9.20` (published 2026-12-25), integrity `sha512-8+3Nciy1kE/MP+YFNWea2ZFRmAICtg92EpwA5gfO30gjfsRfE+zd2kCP9qZ1qFnS7VZQ+//E3zLFd5YsIrW0bQ==`, built from tag `@upstash/context7-mcp@4.9.20` (commit `3925157a3b3e931f5e8fc8538d2c6ba73568f2b8`). Every dependency is pinned in `runtime/package-lock.json`. |
 | License | MIT, "Copyright (c) 2021 Upstash, Inc." Nothing from it is copied into this repository. The hosted service has its own terms at https://context7.com. |
-| Runtime | Node.js 20.18.1 or later |
+| Runtime | Upstream requires Node.js 20.18.1 or later. Tested here only on Linux x86-64 with the Node version in the evidence record; any other platform is unverified |
 | Observed | 2026-12-26 |
 
 ## What is integrated
