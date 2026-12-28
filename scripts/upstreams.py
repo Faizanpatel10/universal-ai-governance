@@ -5,14 +5,16 @@
     upstreams.py verify   --cache DIR [ID ...]   is each pinned upstream present and unaltered?
     upstreams.py vendored --cache DIR            is any repository file a verbatim upstream file?
 
-The pins are in 01-ai-governance/integrations/upstreams.lock.json. Git upstreams are cloned
+The pins are in the upstreams.lock.json of each group: 01-ai-governance/integrations/ (Phase 1) and
+02-testing-and-validation/integrations/ (Phase 2A). Git upstreams are cloned
 and checked out at their pinned commit; the pinned files are compared by Git blob id. npm
 packages (Context7, GSD Core, OpenSpec) are installed from a committed package-lock.json with
 install scripts disabled, an empty npm user configuration and a cache inside DIR; an entry with
 omit_optional leaves out optional packages such as platform binaries. pip packages (Spec Kit)
 are installed into a virtual environment inside DIR from a committed requirements.lock, wheels
-only, every file checked against its SHA-256, with pip's own configuration ignored. Nothing is
-written inside this repository, to global configuration, to the global npm prefix or to the
+only, every file checked against its SHA-256, with pip's own configuration ignored. The dotnet entry
+(Stryker.NET) is the official SDK archive and the tool's NuGet package, both checked against a SHA-512
+before they are unpacked, and the packages of a committed packages.lock.json. Nothing is written inside this repository, to global configuration, to the global npm prefix or to the
 user's Python site.
 
 Exit codes: 0 all verified (vendored: nothing copied without a notice), 1 a problem,
@@ -29,10 +31,15 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
+import urllib.request
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = "01-ai-governance/integrations/upstreams.lock.json"
+LOCKS = {"governance": LOCK, "testing": "02-testing-and-validation/integrations/upstreams.lock.json"}
 SMALL = 64  # files shorter than this are too generic to count as copied material
 
 
@@ -40,13 +47,20 @@ class Unusable(Exception):
     """The lock, the cache path or a required tool cannot be used."""
 
 
-def load_lock(root=ROOT):
+def load_lock(root=ROOT, group="governance"):
     try:
-        lock = json.loads((Path(root) / LOCK).read_text(encoding="utf-8"))
+        lock = json.loads((Path(root) / LOCKS[group]).read_text(encoding="utf-8"))
         assert isinstance(lock["upstreams"], dict)
         return lock
     except (OSError, ValueError, KeyError, AssertionError) as exc:
-        raise Unusable(f"{LOCK}: {type(exc).__name__}") from exc
+        raise Unusable(f"{LOCKS[group]}: {type(exc).__name__}") from exc
+
+
+def load_all(root=ROOT):
+    """Every group's upstreams and declared copies as one lock. Ids are unique across the inventory."""
+    locks = [load_lock(root, group) for group in LOCKS]
+    return {key: {k: v for lock in locks for k, v in lock.get(key, {}).items()}
+            for key in ("upstreams", "copied_into_repository")}
 
 
 def git_blob(data):
@@ -65,6 +79,9 @@ def fetch(cache, ids, lock, root=ROOT):
     results = {}
     for upstream in ids:
         entry, dest = lock["upstreams"][upstream], cache / upstream
+        if entry["kind"] == "dotnet":
+            results[upstream] = fetch_dotnet(entry, dest, root)
+            continue
         if entry["kind"] == "git":
             steps = [] if (dest / ".git").is_dir() else [
                 ("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", entry["url"], str(dest))]
@@ -93,6 +110,88 @@ def fetch(cache, ids, lock, root=ROOT):
                 break
         results[upstream] = problems
     return results
+
+
+def download(url, sha512, target):
+    """Save a file only if it is the pinned one. Returns a problem or None."""
+    digest, partial = hashlib.sha512(), target.with_suffix(".partial")
+    try:
+        with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as handle:
+            while chunk := response.read(1 << 20):
+                digest.update(chunk)
+                handle.write(chunk)
+    except OSError as exc:
+        return f"{url} could not be downloaded ({type(exc).__name__})"
+    if digest.hexdigest() != sha512:
+        partial.unlink()
+        return f"{url} is not the pinned file (SHA-512 differs)"
+    partial.replace(target)
+    return None
+
+
+def dotnet_env(dest, home):
+    """The cached SDK only, with telemetry off and packages kept in the cache."""
+    return {"PATH": f"{dest / 'sdk'}:/usr/bin:/bin", "DOTNET_ROOT": str(dest / "sdk"), "HOME": str(home),
+            "DOTNET_CLI_HOME": str(home), "NUGET_PACKAGES": str(dest / "packages"), "DOTNET_NOLOGO": "1",
+            "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+            "MSBUILDDISABLENODEREUSE": "1"}
+
+
+def fetch_dotnet(entry, dest, root):
+    dest.mkdir(parents=True, exist_ok=True)
+    for part in ("sdk", "tool"):
+        if not (dest / part).is_dir():
+            archive = dest / f"{part}.archive"
+            problem = download(entry[part]["url"], entry[part]["sha512"], archive)
+            if problem:
+                return [problem]
+            unpacked = dest / f"{part}.unpacking"
+            shutil.rmtree(unpacked, ignore_errors=True)
+            if part == "sdk":
+                with tarfile.open(archive) as bundle:
+                    bundle.extractall(unpacked, filter="tar")
+            else:
+                with zipfile.ZipFile(archive) as bundle:
+                    bundle.extractall(unpacked)
+            unpacked.rename(dest / part)
+            archive.unlink()
+    with tempfile.TemporaryDirectory(prefix="uag-restore-") as tmp:
+        shutil.copytree(Path(root) / entry["restore"], Path(tmp) / "restore",
+                        ignore=shutil.ignore_patterns("bin", "obj", "records"))
+        done = subprocess.run([str(dest / "sdk/dotnet"), "restore", "--locked-mode", entry["restore_project"]],
+                              cwd=Path(tmp) / "restore", env=dotnet_env(dest, tmp), capture_output=True, text=True, timeout=600)
+    return [] if done.returncode == 0 else [f"dotnet restore --locked-mode exited {done.returncode}"]
+
+
+def locked_nuget(root, entry):
+    """{(package id, version): content hash} from the committed packages.lock.json."""
+    lock = json.loads((Path(root) / entry["restore"] / entry["restore_project"] / "packages.lock.json").read_text())
+    return {(name.lower(), meta["resolved"]): meta["contentHash"] for framework in lock["dependencies"].values()
+            for name, meta in framework.items() if meta["type"] != "Project"}
+
+
+def verify_dotnet(entry, dest, root):
+    if not all((dest / part).is_dir() for part in ("sdk", "tool", "packages")):
+        return ["MISSING: not fetched (run upstreams.py fetch)"]
+    problems = []
+    for name, digest in entry["files"].items():
+        path = dest / name
+        if not path.is_file():
+            problems.append(f"MISSING_FILE: {name}")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            problems.append(f"ALTERED: {name}")
+    try:
+        locked = locked_nuget(root, entry)
+    except (OSError, ValueError, KeyError) as exc:
+        return problems + [f"UNUSABLE: committed packages.lock.json ({type(exc).__name__})"]
+    for (name, version), digest in locked.items():
+        try:
+            installed = json.loads((dest / "packages" / name / version / ".nupkg.metadata").read_text())["contentHash"]
+        except (OSError, ValueError, KeyError):
+            installed = None
+        if installed != digest:
+            problems.append(f"WRONG_VERSION: NuGet package {name} {version} is {'another file' if installed else 'absent'}")
+    return problems
 
 
 def verify_git(entry, dest):
@@ -207,7 +306,8 @@ def verify_pip(entry, dest, root):
 def verify(cache, ids, lock, root=ROOT):
     """Return {id: problems}. An empty list means present at the pin and unaltered."""
     cache = Path(cache).resolve()
-    checks = {"git": verify_git, "npm": lambda e, d: verify_npm(e, d, root), "pip": lambda e, d: verify_pip(e, d, root)}
+    checks = {"git": verify_git, "npm": lambda e, d: verify_npm(e, d, root), "pip": lambda e, d: verify_pip(e, d, root),
+              "dotnet": lambda e, d: verify_dotnet(e, d, root)}
     return {upstream: checks[lock["upstreams"][upstream]["kind"]](lock["upstreams"][upstream], cache / upstream)
             for upstream in ids}
 
@@ -227,7 +327,7 @@ def upstream_blobs(cache, lock):
                 if kind == "blob" and size != "-" and int(size) >= SMALL:
                     blobs[blob] = f"{upstream} {name}"
         else:
-            modules = site_packages(dest) if entry["kind"] == "pip" else dest / "node_modules"
+            modules = {"pip": site_packages(dest), "npm": dest / "node_modules", "dotnet": dest / "tool"}[entry["kind"]]
             if modules is None or not modules.is_dir():
                 raise Unusable(f"{upstream}: not fetched")
             for path in modules.rglob("*"):
@@ -260,7 +360,7 @@ def main(argv=None):
     parser.add_argument("--cache", required=True, type=Path, help="directory outside the repository")
     args = parser.parse_args(argv)
     try:
-        lock = load_lock()
+        lock = load_all()
         ids = args.ids or sorted(lock["upstreams"])
         unknown = sorted(set(ids) - set(lock["upstreams"]))
         if unknown:

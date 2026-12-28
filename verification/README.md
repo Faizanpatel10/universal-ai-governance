@@ -4,7 +4,7 @@
 
 | Path | Contents |
 |---|---|
-| `acceptance/phase-0.json`, `acceptance/phase-1a.json`, `acceptance/phase-1b.json` | Criteria of each phase, each naming the check that decides it |
+| `acceptance/phase-0.json`, `phase-1a.json`, `phase-1b.json`, `phase-2a.json` | Criteria of each phase, each naming the check that decides it |
 | `evidence/phase-0/record.json` | Machine-generated results of the last run |
 | `evidence/phase-0/logs/` | Sanitized command output |
 | `evidence/phase-0/upstream-snapshot.json` | What GitHub reported about the 21 upstreams, with a timestamp |
@@ -12,6 +12,7 @@
 | `evidence/phase-1a/registry/` | One evidence file for each status the registry claims for GOV-01, GOV-03 and GOV-05 |
 | `phase-1a-closure.md` | Written by hand: the owner's manual check, the separate Gitleaks run and the review of the criteria |
 | `evidence/phase-1b/record.json`, `logs/`, `registry/` | The same for Phase 1B, which covers Phase 1 as a whole; one evidence file for each status the registry claims for all six of GOV-01 to GOV-06 |
+| `evidence/phase-2a/record.json`, `logs/`, `registry/` | The same for Phase 2A, with one evidence file for each status the registry claims for TEST-07 to TEST-10 |
 | `phase-1-assessment.md` | Written by the implementing agent: Phase 1 against the 15 roadmap criteria, and the owner's manual check |
 
 ## Phase 1A
@@ -39,9 +40,17 @@ The best result today is 3, with the verdict `PARTIAL`, because P1A-AC19 is a ma
 - **Two earlier tests were adjusted for the new scope.** `tests/test_verify_phase1a.py` now runs Phase 1A's file checks on a copy holding exactly the Phase 1A merge, as Phase 1A did for Phase 0, with every assertion unchanged. `tests/test_upstreams.py` expects six pinned upstreams instead of three.
 - **What the workflow checks show.** The generative steps of each workflow were carried out once by the implementing agent; the results are the committed samples in `examples/`. The verifier re-runs each tool's own deterministic gates on them, breaks copies to show the gates and `spec_trace.py` reject what they should, and replays GSD Core's continuation onto the saved paused state. It calls no model.
 
+## Phase 2A
+
+`python3 scripts/verify_phase2a.py --cache DIR` runs every Phase 2A criterion and writes `evidence/phase-2a/`. It needs what Phase 1B needs except the hosted Context7 lookup. No system .NET is needed; the pinned SDK is in the cache. Exit codes, `--only` and `--check` work as for Phase 1B. No criterion is manual, so the best result is 0.
+
+- **Two deliberate faults per language.** The verifier combines each sample in `examples/test-integrity/` with a broken implementation and a weak test suite. The good suite must fail on the broken code, the weak suite must miss it, and mutation testing must expose the weak suite.
+- **Independent checks run at the same time.** The unit tests run one process per module; each module needs a clean summary of its own, and together they must run every defined test.
+- **Earlier phases stay as they were.** Their evidence is checked in clean clones of their merges, and the Phase 1 checks that still apply are repeated, unmodified, on the current files. `tests/test_verify_phase1b.py` now runs Phase 1B's file checks on a copy that holds exactly the Phase 1 merge, as was done before for Phase 1A, with every assertion unchanged.
+
 ## Completion claims
 
-`scripts/check_completion.py` is the machine-checked part of the Superpowers verification workflow. `run` records a command, its exit code, its test results and a digest of the project's files. `check` accepts or rejects a claim against such records. `examples/verification-demo/` shows it. The skills themselves are instructions that nothing enforces; `01-ai-governance/integrations/superpowers/README.md` lists which is which.
+`scripts/check_completion.py` is the machine-checked part of the Superpowers verification workflow. `run` records a command, its exit code, its test results and a digest of the project's files. `check` accepts or rejects a claim against such records. `examples/verification-demo/` shows it. Since Phase 2A, `run --results FORMAT:FILE` also keeps the machine-readable results of pytest, Mocha, vstest, the mutation tools and Hypothesis, and `check` judges them; `examples/test-integrity/` shows that. A skipped test is still rejected unless the approved requirement lists it in `allowed_skips` with a reason, and it is never counted as passed. The skills themselves are instructions that nothing enforces; `01-ai-governance/integrations/superpowers/README.md` lists which is which.
 
 ## Phase 0 record
 

@@ -1,0 +1,6 @@
+{
+  "testRunner": "mocha",
+  "plugins": ["@stryker-mutator/mocha-runner"],
+  "mutate": ["src/**/*.ts"],
+  "coverageAnalysis": "perTest"
+}

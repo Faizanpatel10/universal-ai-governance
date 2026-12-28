@@ -1,0 +1,19 @@
+{
+  "subject": "TEST-10",
+  "supports": "RESEARCHED",
+  "command": "python3 scripts/verify_phase2a.py --cache DIR --only research_recorded",
+  "commit": "b245f1b73cc9240a49bcc8406fef6225ae592176",
+  "tree_digest": "caaf081108bd6ed9b2c2056b5064d738f6ed43ab932a4c57286123af773832da",
+  "timestamp": "2026-12-28T11:42:26+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "version": [
+    "6.179.0",
+    "fc3219318476d7782c13184865b0cbaedc9274fc"
+  ],
+  "checks": {
+    "P2A-AC04": "PASS"
+  },
+  "scope": "The files with this tree digest, built on this commit. Details are in verification/evidence/phase-2a/record.json.",
+  "limitations": "Written by the verifier in this repository, which shares an author with the code."
+}

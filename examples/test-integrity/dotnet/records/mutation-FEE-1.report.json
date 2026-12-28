@@ -1,0 +1,315 @@
+{
+ "schema": "uag-mutation-report/1",
+ "tool": "stryker-net",
+ "tool_version": "5.2.0",
+ "network": "loopback only",
+ "tool_exit_code": 0,
+ "tool_report": {
+  "schemaVersion": "2",
+  "files": {
+   "LateFees/LateFee.cs": {
+    "language": "cs",
+    "source": "namespace LateFees;\n\n/// <summary>The fee for an overdue invoice. See requirements.json, FEE-1.</summary>\npublic static class LateFee\n{\n    public const int GraceDays = 3;\n    public const decimal Handling = 5m;\n    public const decimal PerDay = 1.50m;\n    public const decimal Cap = 35.00m;\n\n    public static decimal For(int daysLate)\n    {\n        if (daysLate <= GraceDays)\n        {\n            return 0m;\n        }\n        var fee = Handling + (daysLate - GraceDays) * PerDay;\n        return fee > Cap ? Cap : fee;\n    }\n}\n",
+    "mutants": [
+     {
+      "id": "0",
+      "mutatorName": "Block removal mutation",
+      "replacement": "{}",
+      "location": {
+       "start": {
+        "line": 12,
+        "column": 5
+       },
+       "end": {
+        "line": 19,
+        "column": 6
+       }
+      },
+      "status": "Ignored",
+      "statusReason": "Removed by block already covered filter",
+      "static": false,
+      "coveredBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a",
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": []
+     },
+     {
+      "id": "1",
+      "mutatorName": "Equality mutation",
+      "replacement": "daysLate > GraceDays",
+      "location": {
+       "start": {
+        "line": 13,
+        "column": 13
+       },
+       "end": {
+        "line": 13,
+        "column": 34
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a",
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a",
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "2",
+      "mutatorName": "Equality mutation",
+      "replacement": "daysLate < GraceDays",
+      "location": {
+       "start": {
+        "line": 13,
+        "column": 13
+       },
+       "end": {
+        "line": 13,
+        "column": 34
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a",
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a"
+      ]
+     },
+     {
+      "id": "3",
+      "mutatorName": "Negate expression",
+      "replacement": "!(daysLate <= GraceDays)",
+      "location": {
+       "start": {
+        "line": 13,
+        "column": 13
+       },
+       "end": {
+        "line": 13,
+        "column": 34
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a",
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a",
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "4",
+      "mutatorName": "Block removal mutation",
+      "replacement": "{}",
+      "location": {
+       "start": {
+        "line": 14,
+        "column": 9
+       },
+       "end": {
+        "line": 16,
+        "column": 10
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a"
+      ],
+      "killedBy": [
+       "10d55255-6662-b286-792d-0459b9babc0a"
+      ]
+     },
+     {
+      "id": "5",
+      "mutatorName": "Arithmetic mutation",
+      "replacement": "Handling - (daysLate - GraceDays) * PerDay",
+      "location": {
+       "start": {
+        "line": 17,
+        "column": 19
+       },
+       "end": {
+        "line": 17,
+        "column": 61
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "6",
+      "mutatorName": "Arithmetic mutation",
+      "replacement": "(daysLate - GraceDays) / PerDay",
+      "location": {
+       "start": {
+        "line": 17,
+        "column": 30
+       },
+       "end": {
+        "line": 17,
+        "column": 61
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "7",
+      "mutatorName": "Arithmetic mutation",
+      "replacement": "daysLate + GraceDays",
+      "location": {
+       "start": {
+        "line": 17,
+        "column": 31
+       },
+       "end": {
+        "line": 17,
+        "column": 51
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "8",
+      "mutatorName": "Conditional (true) mutation",
+      "replacement": "(true?Cap :fee)",
+      "location": {
+       "start": {
+        "line": 18,
+        "column": 16
+       },
+       "end": {
+        "line": 18,
+        "column": 37
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "9",
+      "mutatorName": "Conditional (false) mutation",
+      "replacement": "(false?Cap :fee)",
+      "location": {
+       "start": {
+        "line": 18,
+        "column": 16
+       },
+       "end": {
+        "line": 18,
+        "column": 37
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "10",
+      "mutatorName": "Equality mutation",
+      "replacement": "fee < Cap",
+      "location": {
+       "start": {
+        "line": 18,
+        "column": 16
+       },
+       "end": {
+        "line": 18,
+        "column": 25
+       }
+      },
+      "status": "Killed",
+      "static": false,
+      "coveredBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ]
+     },
+     {
+      "id": "11",
+      "mutatorName": "Equality mutation",
+      "replacement": "fee >= Cap",
+      "location": {
+       "start": {
+        "line": 18,
+        "column": 16
+       },
+       "end": {
+        "line": 18,
+        "column": 25
+       }
+      },
+      "status": "Survived",
+      "static": false,
+      "coveredBy": [
+       "e2d968a6-44dd-bfed-de66-f8351cbfc469",
+       "46e6adf7-2a3a-9698-7c81-815d7ec394b7"
+      ],
+      "killedBy": []
+     }
+    ]
+   }
+  }
+ }
+}

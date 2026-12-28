@@ -1,0 +1,19 @@
+{
+  "note": "Approved requirements of this sample. required_tests must have passed and required_checks must be PASS before a completion claim is accepted.",
+  "requirements": {
+    "SPLIT-1": {
+      "text": "A bill is split into one share per person. The shares add up to exactly the bill, differ by at most one cent, and the larger ones come first. Fewer than one person or a negative bill is refused.",
+      "required_tests": [
+        "tests.test_splitbill::test_shares_add_up_to_the_total",
+        "tests.test_splitbill::test_everyone_gets_one_share_and_shares_differ_by_at_most_a_cent",
+        "tests.test_splitbill::test_a_bill_needs_someone_to_pay_it",
+        "tests.test_splitbill::test_a_negative_total_is_refused",
+        "tests.test_splitbill::test_ten_euros_between_three"
+      ],
+      "required_checks": [
+        "properties",
+        "mutation"
+      ]
+    }
+  }
+}

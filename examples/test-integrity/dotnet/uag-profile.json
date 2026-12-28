@@ -1,0 +1,16 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "testing": {
+    "languages": ["dotnet"],
+    "tools": ["stryker-net"],
+    "mutation": {
+      "files": ["LateFees/LateFee.cs"],
+      "min_mutants": 8,
+      "reviewed": [
+        {"file": "LateFees/LateFee.cs", "original": "fee > Cap", "replacement": "fee >= Cap", "as": "equivalent", "reason": "The fee grows with every day, so the two differ only on day 23, when fee equals Cap. Both are then 35.00 with two decimals, so even the printed amount is the same."}
+      ]
+    }
+  }
+}

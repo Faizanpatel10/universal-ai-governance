@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "observed": "2026-12-28",
+  "note": "Exact upstream versions used by Phase 2A. Nothing listed here is copied into this repository; scripts/upstreams.py fetches it into a cache outside the repository and verifies these hashes.",
+  "copied_into_repository": {},
+  "upstreams": {
+    "TEST-07": {
+      "kind": "dotnet",
+      "name": "Stryker.NET",
+      "url": "https://github.com/stryker-mutator/stryker-net",
+      "package": "dotnet-stryker",
+      "version": "5.2.0",
+      "source_tag": "dotnet-stryker@5.2.0",
+      "source_commit": "66294b6cc0c2e924fa03e974d62c09b9ed82c6da",
+      "license": "Apache-2.0",
+      "license_holder": "Richard Werkman, Rouke Broersma",
+      "tool": {
+        "url": "https://api.nuget.org/v3-flatcontainer/dotnet-stryker/5.2.0/dotnet-stryker.5.2.0.nupkg",
+        "sha512": "68bf66ed2dba070c652bd2b2d0ce172d57e77605b3065907dc7ab0675945fa29ee9d445102ed634e9823e26eaad4117529e03c74d960121da9604cdab0e55477"
+      },
+      "sdk": {
+        "version": "10.0.405",
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz",
+        "sha512": "04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5",
+        "license": "MIT",
+        "license_holder": "Copyright (c) .NET Foundation and Contributors"
+      },
+      "restore": "examples/test-integrity/dotnet",
+      "restore_project": "LateFees.Tests",
+      "files_note": "SHA-256 of files in the cache entry.",
+      "files": {
+        "tool/tools/net10.0/any/Stryker.CLI.dll": "71127c4bb67941481346786041033b7719ecbc4e7f6b59fcfd2f4ab9b09fb91f",
+        "tool/tools/net10.0/any/Stryker.Core.dll": "31b4251536ef91b450642c98c6b8fc58756c860be91110699821160643e1d8b5",
+        "tool/LICENSE": "eb3d7b5485466acbd81f2b496f595ab637d2792e268206b27d99e793bdb67549",
+        "tool/dotnet-stryker.nuspec": "4bf7997c2b25f160271f9b543e2641ba12183dec190a06b19bcceb1c48c3cd92",
+        "sdk/dotnet": "288647045e707e5f1bdb1123049f41bbbe676431ecfbcd42fe9ae7a6ec4e9faf",
+        "sdk/sdk/10.0.405/dotnet.dll": "c810156a96bfba2697c5f455c5fb43c76000c89fff77b1e81143c485ee3db01f",
+        "sdk/sdk/10.0.405/MSBuild.dll": "7a00c54a439dbe233efc9f63abfa9f3a156b812e8c9fd5d42b623e7885080630",
+        "sdk/sdk/10.0.405/vstest.console.dll": "d10efabe9af3addfbdd89f9b671db5b7f6bb41e147b8931f894266dd117224e7",
+        "sdk/LICENSE.txt": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+        "sdk/ThirdPartyNotices.txt": "a23b002c46aefb09cc66525318ccb6db0023f1cee96c35918a13bdb0242b6896"
+      }
+    },
+    "TEST-08": {
+      "kind": "pip",
+      "name": "Mutmut",
+      "url": "https://github.com/boxed/mutmut",
+      "package": "mutmut",
+      "version": "3.10.0",
+      "source_tag": "3.10.0",
+      "source_commit": "b533ee208f1c6e84e39f240e41c4d0d6b02ba002",
+      "license": "BSD-3-Clause",
+      "license_holder": "Copyright (c) 2016, Anders Hovmöller",
+      "runtime": "02-testing-and-validation/integrations/mutmut/runtime",
+      "files_note": "Git blob ids of installed files; each equals the blob of the same file at source_commit.",
+      "files": {
+        "mutmut/__main__.py": "7a01277b11b63072fc5b04b2c3398f1e2688684a",
+        "mutmut/stats.py": "7dfe74b235c9ba859c14c16c2127e976e4b6be2b",
+        "mutmut/configuration.py": "326772ef4acc935a531116eca1fc2cd417f82149",
+        "mutmut/mutation/mutators.py": "64ea07d035d4c9661c09242af2fba18ac6b993f4",
+        "mutmut/workers/isolation.py": "e82865569f8d12fef5e1a84e7550a2651731a107",
+        "mutmut-3.10.0.dist-info/licenses/LICENSE": "7f8adbefa389624fea4bae90a205e8bd9cdac538"
+      }
+    },
+    "TEST-09": {
+      "kind": "npm",
+      "name": "StrykerJS",
+      "url": "https://github.com/stryker-mutator/stryker-js",
+      "package": "@stryker-mutator/core",
+      "version": "10.3.0",
+      "source_tag": "v10.3.0",
+      "source_commit": "5e55519553f447357b271a80fb38133e25a99b27",
+      "license": "Apache-2.0",
+      "license_holder": "Simon de Lang",
+      "integrity": "sha512-VTr3ivrttKbzHzvoHTeUM1uwIUqtEicct/znb6SL/ufAT5IWBUDIC0xHYSNBeak0j7fmR3FZo8qX5sHrDHu0oQ==",
+      "runtime": "02-testing-and-validation/integrations/stryker-js/runtime",
+      "files": {
+        "package.json": "b843db34452926ac360915ffb94434e5573bf3b5ff2fa6e89a3ea3c7f6700bcf",
+        "LICENSE": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+        "bin/stryker.js": "68ff1362368a0cf3d26c4b76955667dff7bf08baffc68d2ffd9bdd0cf6dbbd89",
+        "dist/src/stryker-cli.js": "932149a148d9c54d3ec3554f2658d994f352617311d6e1daadec68f34d9d9da6",
+        "dist/src/process/4-mutation-test-executor.js": "718b7d3e79bb191b712bbabe46b30d6257e98dbd4815fe2a9fe592b99d30b7f5",
+        "dist/src/reporters/json-reporter.js": "ddb176f8586855e85d827bd2404236b2a632a3ec94ef95a87a9d591d22930314"
+      }
+    },
+    "TEST-10": {
+      "kind": "pip",
+      "name": "Hypothesis",
+      "url": "https://github.com/HypothesisWorks/hypothesis",
+      "package": "hypothesis",
+      "version": "6.179.0",
+      "source_tag": "v6.179.0",
+      "source_commit": "fc3219318476d7782c13184865b0cbaedc9274fc",
+      "license": "MPL-2.0",
+      "license_holder": "Copyright (c) 2013, David R. MacIver",
+      "runtime": "02-testing-and-validation/integrations/hypothesis/runtime",
+      "files_note": "Git blob ids of installed files; each equals the blob of the same file under hypothesis/ at source_commit.",
+      "files": {
+        "hypothesis/core.py": "7e14817b8e6b831d47a90a093a1c29d3a911f4fb",
+        "hypothesis/_settings.py": "6150395d7469226d2e434f376d23962144f32fa1",
+        "hypothesis/internal/observability.py": "f4edf8bb553d61ceb1aca3f6d108cfc615751f18",
+        "_hypothesis_pytestplugin.py": "889b75db75e5780931b1cb37ca8a70ee7d18cc46",
+        "hypothesis-6.179.0.dist-info/licenses/LICENSE.txt": "ec0a7196945f56efedd343f49a12580bc24dc159"
+      }
+    }
+  }
+}

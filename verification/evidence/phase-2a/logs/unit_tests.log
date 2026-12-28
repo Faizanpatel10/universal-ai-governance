@@ -1,0 +1,495 @@
+===== test_agent_instructions: exit code 0
+test_a_changed_source_makes_the_output_stale (test_agent_instructions.DriftTests.test_a_changed_source_makes_the_output_stale) ... ok
+test_a_deleted_file_is_missing (test_agent_instructions.DriftTests.test_a_deleted_file_is_missing) ... ok
+test_a_hand_edit_is_modified (test_agent_instructions.DriftTests.test_a_hand_edit_is_modified) ... ok
+test_a_lock_that_does_not_match_is_reported (test_agent_instructions.DriftTests.test_a_lock_that_does_not_match_is_reported) ... ok
+test_a_rule_restated_in_the_sources_is_a_duplicate (test_agent_instructions.DriftTests.test_a_rule_restated_in_the_sources_is_a_duplicate) ... ok
+test_no_lock_means_nothing_can_be_verified (test_agent_instructions.DriftTests.test_no_lock_means_nothing_can_be_verified) ... ok
+test_regenerating_fixes_staleness_but_refuses_to_overwrite_a_hand_edit (test_agent_instructions.DriftTests.test_regenerating_fixes_staleness_but_refuses_to_overwrite_a_hand_edit) ... ok
+test_the_command_line_exit_codes (test_agent_instructions.DriftTests.test_the_command_line_exit_codes) ... ok
+test_a_change_to_the_framework_rules_makes_an_installed_copy_stale (test_agent_instructions.InstallTests.test_a_change_to_the_framework_rules_makes_an_installed_copy_stale) ... ok
+test_a_foreign_configuration_file_is_never_merged (test_agent_instructions.InstallTests.test_a_foreign_configuration_file_is_never_merged) ... ok
+test_a_link_is_never_written_through (test_agent_instructions.InstallTests.test_a_link_is_never_written_through) ... ok
+test_existing_files_are_a_conflict_and_nothing_is_written (test_agent_instructions.InstallTests.test_existing_files_are_a_conflict_and_nothing_is_written) ... ok
+test_installing_into_an_empty_project_then_checking (test_agent_instructions.InstallTests.test_installing_into_an_empty_project_then_checking) ... ok
+test_merge_keeps_existing_content_byte_for_byte (test_agent_instructions.InstallTests.test_merge_keeps_existing_content_byte_for_byte) ... ok
+test_project_instructions_are_the_targets_own (test_agent_instructions.InstallTests.test_project_instructions_are_the_targets_own) ... ok
+test_generated_files_only_import_or_point_to_the_rules (test_agent_instructions.RepositoryTests.test_generated_files_only_import_or_point_to_the_rules) ... ok
+test_this_repository_is_current (test_agent_instructions.RepositoryTests.test_this_repository_is_current) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.037s
+
+OK
+===== test_completion_gate: exit code 0
+test_rejection_exits_1_and_names_the_reason (test_completion_gate.CliTests.test_rejection_exits_1_and_names_the_reason) ... ok
+test_unreadable_claim_exits_2 (test_completion_gate.CliTests.test_unreadable_claim_exits_2) ... ok
+test_a_forged_exit_code_that_contradicts_the_log_is_rejected (test_completion_gate.ContradictionTests.test_a_forged_exit_code_that_contradicts_the_log_is_rejected) ... ok
+test_claimed_counts_that_differ_from_the_evidence_are_rejected (test_completion_gate.ContradictionTests.test_claimed_counts_that_differ_from_the_evidence_are_rejected) ... ok
+test_recorded_counts_that_differ_from_the_log_are_rejected (test_completion_gate.ContradictionTests.test_recorded_counts_that_differ_from_the_log_are_rejected) ... ok
+test_a_command_that_runs_no_tests_is_rejected (test_completion_gate.FailedCommandTests.test_a_command_that_runs_no_tests_is_rejected) ... ok
+test_a_failing_run_is_rejected (test_completion_gate.FailedCommandTests.test_a_failing_run_is_rejected) ... ok
+test_a_fresh_passing_run_is_accepted_and_the_cli_agrees (test_completion_gate.GenuineClaimTests.test_a_fresh_passing_run_is_accepted_and_the_cli_agrees) ... ok
+test_the_recorded_red_green_claim_is_accepted (test_completion_gate.GenuineClaimTests.test_the_recorded_red_green_claim_is_accepted) ... ok
+test_a_deleted_log_is_rejected (test_completion_gate.MissingEvidenceTests.test_a_deleted_log_is_rejected) ... ok
+test_an_absent_record_is_rejected (test_completion_gate.MissingEvidenceTests.test_an_absent_record_is_rejected) ... ok
+test_an_altered_log_is_rejected (test_completion_gate.MissingEvidenceTests.test_an_altered_log_is_rejected) ... ok
+test_evidence_outside_the_project_is_rejected (test_completion_gate.MissingEvidenceTests.test_evidence_outside_the_project_is_rejected) ... ok
+test_no_evidence_is_rejected (test_completion_gate.MissingEvidenceTests.test_no_evidence_is_rejected) ... ok
+test_a_missing_or_altered_result_file_is_no_evidence (test_completion_gate.ResultFileTests.test_a_missing_or_altered_result_file_is_no_evidence) ... ok
+test_a_report_must_fit_the_exit_code_it_was_recorded_with (test_completion_gate.ResultFileTests.test_a_report_must_fit_the_exit_code_it_was_recorded_with) ... ok
+test_a_required_check_that_is_not_cited_is_missing (test_completion_gate.ResultFileTests.test_a_required_check_that_is_not_cited_is_missing) ... ok
+test_a_required_test_skipped_in_one_run_is_rejected_although_it_passed_in_another (test_completion_gate.ResultFileTests.test_a_required_test_skipped_in_one_run_is_rejected_although_it_passed_in_another) ... ok
+test_a_skipped_required_test_is_rejected_whatever_the_reason (test_completion_gate.ResultFileTests.test_a_skipped_required_test_is_rejected_whatever_the_reason) ... ok
+test_a_surviving_mutant_rejects_the_claim_even_with_exit_code_0 (test_completion_gate.ResultFileTests.test_a_surviving_mutant_rejects_the_claim_even_with_exit_code_0) ... ok
+test_an_optional_test_may_be_skipped_only_with_an_approved_reason (test_completion_gate.ResultFileTests.test_an_optional_test_may_be_skipped_only_with_an_approved_reason) ... ok
+test_an_unavailable_tool_rejects_the_claim (test_completion_gate.ResultFileTests.test_an_unavailable_tool_rejects_the_claim) ... ok
+test_an_unreviewed_timeout_rejects_the_claim (test_completion_gate.ResultFileTests.test_an_unreviewed_timeout_rejects_the_claim) ... ok
+test_changing_the_policy_makes_the_evidence_stale (test_completion_gate.ResultFileTests.test_changing_the_policy_makes_the_evidence_stale) ... ok
+test_claimed_mutation_counts_must_match (test_completion_gate.ResultFileTests.test_claimed_mutation_counts_must_match) ... ok
+test_counts_that_differ_inside_the_result_file_are_a_contradiction (test_completion_gate.ResultFileTests.test_counts_that_differ_inside_the_result_file_are_a_contradiction) ... ok
+test_only_a_file_the_command_wrote_is_recorded (test_completion_gate.ResultFileTests.test_only_a_file_the_command_wrote_is_recorded) ... ok
+test_the_recorded_claims_of_all_three_languages_are_accepted (test_completion_gate.ResultFileTests.test_the_recorded_claims_of_all_three_languages_are_accepted) ... ok
+test_unsupported_formats_and_places_are_refused (test_completion_gate.ResultFileTests.test_unsupported_formats_and_places_are_refused) ... ok
+test_changing_records_or_claims_does_not (test_completion_gate.StaleEvidenceTests.test_changing_records_or_claims_does_not) ... ok
+test_changing_the_code_after_the_run_makes_the_evidence_stale (test_completion_gate.StaleEvidenceTests.test_changing_the_code_after_the_run_makes_the_evidence_stale) ... ok
+test_a_run_of_only_some_required_tests_is_rejected (test_completion_gate.UnexecutedTestTests.test_a_run_of_only_some_required_tests_is_rejected) ... ok
+test_a_skipped_extra_test_is_rejected_although_every_required_test_passed (test_completion_gate.UnexecutedTestTests.test_a_skipped_extra_test_is_rejected_although_every_required_test_passed) ... ok
+test_a_skipped_required_test_is_rejected (test_completion_gate.UnexecutedTestTests.test_a_skipped_required_test_is_rejected) ... ok
+test_a_passing_run_is_not_a_red_run (test_completion_gate.UnsupportedClaimTests.test_a_passing_run_is_not_a_red_run) ... ok
+test_a_red_green_claim_without_a_failing_run_is_rejected (test_completion_gate.UnsupportedClaimTests.test_a_red_green_claim_without_a_failing_run_is_rejected) ... ok
+test_an_unapproved_requirement_is_rejected (test_completion_gate.UnsupportedClaimTests.test_an_unapproved_requirement_is_rejected) ... ok
+test_an_unknown_claim_wording_is_rejected (test_completion_gate.UnsupportedClaimTests.test_an_unknown_claim_wording_is_rejected) ... ok
+test_evidence_recorded_for_another_requirement_is_rejected (test_completion_gate.UnsupportedClaimTests.test_evidence_recorded_for_another_requirement_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.652s
+
+OK
+===== test_context7_lookup: exit code 0
+test_the_probe_catches_a_server_that_leaks_project_content (test_context7_lookup.ExposureProbeTests.test_the_probe_catches_a_server_that_leaks_project_content) ... ok
+test_a_server_error_is_not_grounded (test_context7_lookup.GroundingTests.test_a_server_error_is_not_grounded) ... ok
+test_a_server_that_cannot_start_is_not_grounded (test_context7_lookup.GroundingTests.test_a_server_that_cannot_start_is_not_grounded) ... ok
+test_an_exiting_or_silent_server_is_not_grounded (test_context7_lookup.GroundingTests.test_an_exiting_or_silent_server_is_not_grounded) ... ok
+test_an_unstated_version_is_not_grounded (test_context7_lookup.GroundingTests.test_an_unstated_version_is_not_grounded) ... ok
+test_another_version_is_not_grounded (test_context7_lookup.GroundingTests.test_another_version_is_not_grounded) ... ok
+test_documentation_without_sources_is_not_grounded (test_context7_lookup.GroundingTests.test_documentation_without_sources_is_not_grounded) ... ok
+test_exact_version_is_grounded_and_symbols_are_checked (test_context7_lookup.GroundingTests.test_exact_version_is_grounded_and_symbols_are_checked) ... ok
+test_an_api_key_is_passed_only_when_given (test_context7_lookup.IsolationTests.test_an_api_key_is_passed_only_when_given) ... ok
+test_the_server_sees_only_path_and_a_temporary_home (test_context7_lookup.IsolationTests.test_the_server_sees_only_path_and_a_temporary_home) ... ok
+test_an_ordinary_question_is_sent (test_context7_lookup.RefusalTests.test_an_ordinary_question_is_sent) ... ok
+test_risky_queries_are_refused_before_anything_starts (test_context7_lookup.RefusalTests.test_risky_queries_are_refused_before_anything_starts) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.260s
+
+OK
+===== test_fault_inject: exit code 0
+test_a_crashing_fault_is_inconclusive_and_a_real_one_is_detected (test_fault_inject.FaultDetectionRuleTests.test_a_crashing_fault_is_inconclusive_and_a_real_one_is_detected) ... ok
+test_only_a_failed_assertion_counts_as_detected (test_fault_inject.FaultDetectionRuleTests.test_only_a_failed_assertion_counts_as_detected) ... ok
+test_only_a_complete_detection_passes (test_fault_inject.FaultInjectionResultTests.test_only_a_complete_detection_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.270s
+
+OK
+===== test_integrity_tools: exit code 0
+test_a_complete_mutation_run_exits_0_and_writes_its_report (test_integrity_tools.ExitCodeTests.test_a_complete_mutation_run_exits_0_and_writes_its_report) ... ok
+test_a_suppressing_comment_in_mutated_python_exits_1 (test_integrity_tools.ExitCodeTests.test_a_suppressing_comment_in_mutated_python_exits_1) ... ok
+test_an_action_the_profile_does_not_select_is_rejected (test_integrity_tools.ExitCodeTests.test_an_action_the_profile_does_not_select_is_rejected) ... ok
+test_an_earlier_report_does_not_outlive_a_failed_run (test_integrity_tools.ExitCodeTests.test_an_earlier_report_does_not_outlive_a_failed_run) ... ok
+test_an_unavailable_tool_is_blocked_not_passed (test_integrity_tools.ExitCodeTests.test_an_unavailable_tool_is_blocked_not_passed) ... ok
+test_survivors_exit_1_although_the_tool_exited_0 (test_integrity_tools.ExitCodeTests.test_survivors_exit_1_although_the_tool_exited_0) ... ok
+test_test_results_and_exit_codes_must_agree (test_integrity_tools.ExitCodeTests.test_test_results_and_exit_codes_must_agree) ... ok
+test_unreviewed_timeouts_exit_3 (test_integrity_tools.ExitCodeTests.test_unreviewed_timeouts_exit_3) ... ok
+test_a_missing_runtime_is_a_missing_dependency (test_integrity_tools.ProfileTests.test_a_missing_runtime_is_a_missing_dependency) ... ok
+test_a_selected_tool_missing_from_the_cache_is_a_missing_dependency (test_integrity_tools.ProfileTests.test_a_selected_tool_missing_from_the_cache_is_a_missing_dependency) ... ok
+test_a_tool_of_another_language_is_rejected (test_integrity_tools.ProfileTests.test_a_tool_of_another_language_is_rejected) ... ok
+test_each_sample_selects_only_the_tools_of_its_language (test_integrity_tools.ProfileTests.test_each_sample_selects_only_the_tools_of_its_language) ... ok
+test_installed_dependencies_do_not_make_a_language_present (test_integrity_tools.ProfileTests.test_installed_dependencies_do_not_make_a_language_present) ... ok
+test_malformed_profiles_are_rejected (test_integrity_tools.ProfileTests.test_malformed_profiles_are_rejected) ... ok
+test_no_tool_is_required (test_integrity_tools.ProfileTests.test_no_tool_is_required) ... ok
+test_unknown_names_and_absent_languages_are_rejected (test_integrity_tools.ProfileTests.test_unknown_names_and_absent_languages_are_rejected) ... ok
+test_a_run_over_the_limit_is_blocked_and_its_children_are_stopped (test_integrity_tools.RunTests.test_a_run_over_the_limit_is_blocked_and_its_children_are_stopped) ... ok
+test_reports_name_no_local_path_host_or_user (test_integrity_tools.RunTests.test_reports_name_no_local_path_host_or_user) ... ok
+test_the_projects_node_packages_come_after_the_pinned_ones (test_integrity_tools.RunTests.test_the_projects_node_packages_come_after_the_pinned_ones) ... ok
+test_the_projects_python_packages_come_after_the_pinned_ones (test_integrity_tools.RunTests.test_the_projects_python_packages_come_after_the_pinned_ones) ... ok
+test_tools_work_on_a_copy_without_caches_or_records (test_integrity_tools.RunTests.test_tools_work_on_a_copy_without_caches_or_records) ... ok
+test_what_a_tool_leaves_in_the_temporary_directory_goes_with_the_run (test_integrity_tools.RunTests.test_what_a_tool_leaves_in_the_temporary_directory_goes_with_the_run) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 1.847s
+
+OK
+===== test_inventory_validator: exit code 0
+test_duplicate_json_keys_exit_2 (test_inventory_validator.CommandLineTests.test_duplicate_json_keys_exit_2) ... ok
+test_invalid_registry_exits_1 (test_inventory_validator.CommandLineTests.test_invalid_registry_exits_1) ... ok
+test_unparseable_or_absent_registry_exits_2 (test_inventory_validator.CommandLineTests.test_unparseable_or_absent_registry_exits_2) ... ok
+test_valid_registry_exits_0 (test_inventory_validator.CommandLineTests.test_valid_registry_exits_0) ... ok
+test_each_group_readme_lists_exactly_its_registry_entries (test_inventory_validator.DocumentationTests.test_each_group_readme_lists_exactly_its_registry_entries) ... ok
+test_absolute_path_inside_the_repository_is_rejected (test_inventory_validator.EvidenceTests.test_absolute_path_inside_the_repository_is_rejected) ... ok
+test_audited_status_inflation_is_rejected (test_inventory_validator.EvidenceTests.test_audited_status_inflation_is_rejected)
+Closure audit: 19 entries marked CONFIGURED with nothing recorded used to pass. ... ok
+test_blocked_and_not_applicable_need_a_reason (test_inventory_validator.EvidenceTests.test_blocked_and_not_applicable_need_a_reason) ... ok
+test_claim_with_usable_evidence_is_accepted (test_inventory_validator.EvidenceTests.test_claim_with_usable_evidence_is_accepted) ... ok
+test_each_required_record_field_must_be_present (test_inventory_validator.EvidenceTests.test_each_required_record_field_must_be_present) ... ok
+test_every_step_up_to_a_status_needs_its_own_evidence (test_inventory_validator.EvidenceTests.test_every_step_up_to_a_status_needs_its_own_evidence) ... ok
+test_evidence_must_say_which_status_it_supports (test_inventory_validator.EvidenceTests.test_evidence_must_say_which_status_it_supports) ... ok
+test_failing_evidence_cannot_accompany_a_success_claim (test_inventory_validator.EvidenceTests.test_failing_evidence_cannot_accompany_a_success_claim) ... ok
+test_failure_claims_without_evidence_are_rejected (test_inventory_validator.EvidenceTests.test_failure_claims_without_evidence_are_rejected) ... ok
+test_malformed_values_are_reported_without_crashing (test_inventory_validator.EvidenceTests.test_malformed_values_are_reported_without_crashing) ... ok
+test_placeholder_commit_and_timestamp_are_rejected (test_inventory_validator.EvidenceTests.test_placeholder_commit_and_timestamp_are_rejected) ... ok
+test_record_that_is_not_an_object_is_rejected (test_inventory_validator.EvidenceTests.test_record_that_is_not_an_object_is_rejected) ... ok
+test_something_only_inventoried_cannot_be_verified (test_inventory_validator.EvidenceTests.test_something_only_inventoried_cannot_be_verified) ... ok
+test_success_claim_rejects_any_record_that_is_not_pass (test_inventory_validator.EvidenceTests.test_success_claim_rejects_any_record_that_is_not_pass) ... ok
+test_success_claims_without_evidence_are_rejected (test_inventory_validator.EvidenceTests.test_success_claims_without_evidence_are_rejected) ... ok
+test_unknowns_cannot_be_cleared_without_a_finding (test_inventory_validator.EvidenceTests.test_unknowns_cannot_be_cleared_without_a_finding) ... ok
+test_unusable_evidence_does_not_support_a_claim (test_inventory_validator.EvidenceTests.test_unusable_evidence_does_not_support_a_claim) ... ok
+test_verified_integration_requires_verification_pass (test_inventory_validator.EvidenceTests.test_verified_integration_requires_verification_pass) ... ok
+test_an_inventoried_entry_has_no_findings_yet (test_inventory_validator.InventoryRejectionTests.test_an_inventoried_entry_has_no_findings_yet) ... ok
+test_duplicated_entry_is_rejected (test_inventory_validator.InventoryRejectionTests.test_duplicated_entry_is_rejected) ... ok
+test_duplicated_id_alone_is_rejected (test_inventory_validator.InventoryRejectionTests.test_duplicated_id_alone_is_rejected) ... ok
+test_duplicated_url_spellings_are_rejected (test_inventory_validator.InventoryRejectionTests.test_duplicated_url_spellings_are_rejected) ... ok
+test_each_missing_text_field_is_rejected (test_inventory_validator.InventoryRejectionTests.test_each_missing_text_field_is_rejected) ... ok
+test_empty_inventory_is_rejected (test_inventory_validator.InventoryRejectionTests.test_empty_inventory_is_rejected) ... ok
+test_every_wrong_category_is_rejected (test_inventory_validator.InventoryRejectionTests.test_every_wrong_category_is_rejected) ... ok
+test_evidence_must_be_a_list (test_inventory_validator.InventoryRejectionTests.test_evidence_must_be_a_list) ... ok
+test_extra_repository_is_rejected (test_inventory_validator.InventoryRejectionTests.test_extra_repository_is_rejected) ... ok
+test_ids_are_bound_to_their_repository (test_inventory_validator.InventoryRejectionTests.test_ids_are_bound_to_their_repository) ... ok
+test_invalid_statuses_are_rejected (test_inventory_validator.InventoryRejectionTests.test_invalid_statuses_are_rejected) ... ok
+test_license_status_must_agree_with_spdx (test_inventory_validator.InventoryRejectionTests.test_license_status_must_agree_with_spdx) ... ok
+test_non_canonical_url_is_rejected (test_inventory_validator.InventoryRejectionTests.test_non_canonical_url_is_rejected) ... ok
+test_removing_any_one_repository_is_rejected (test_inventory_validator.InventoryRejectionTests.test_removing_any_one_repository_is_rejected) ... ok
+test_substituted_repository_is_rejected (test_inventory_validator.InventoryRejectionTests.test_substituted_repository_is_rejected) ... ok
+test_swapped_categories_are_rejected_even_though_counts_match (test_inventory_validator.InventoryRejectionTests.test_swapped_categories_are_rejected_even_though_counts_match) ... ok
+test_unknown_schema_version_is_rejected (test_inventory_validator.InventoryRejectionTests.test_unknown_schema_version_is_rejected) ... ok
+test_unknowns_must_be_marked_on_every_inventoried_entry (test_inventory_validator.InventoryRejectionTests.test_unknowns_must_be_marked_on_every_inventoried_entry) ... ok
+test_wrong_top_level_shape_is_rejected (test_inventory_validator.InventoryRejectionTests.test_wrong_top_level_shape_is_rejected) ... ok
+test_approved_inventory_has_21_split_6_7_8 (test_inventory_validator.ValidInventoryTests.test_approved_inventory_has_21_split_6_7_8) ... ok
+test_real_registry_is_valid (test_inventory_validator.ValidInventoryTests.test_real_registry_is_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.448s
+
+OK
+===== test_phase0_checks: exit code 0
+test_a_partial_commit_does_not_carry_the_evidence (test_phase0_checks.CommitLifecycleTests.test_a_partial_commit_does_not_carry_the_evidence) ... ok
+test_evidence_edited_after_the_commit_is_rejected (test_phase0_checks.CommitLifecycleTests.test_evidence_edited_after_the_commit_is_rejected) ... ok
+test_evidence_is_stale_when_anything_else_is_committed (test_phase0_checks.CommitLifecycleTests.test_evidence_is_stale_when_anything_else_is_committed) ... ok
+test_evidence_stays_usable_when_exactly_the_verified_files_are_committed (test_phase0_checks.CommitLifecycleTests.test_evidence_stays_usable_when_exactly_the_verified_files_are_committed) ... ok
+test_later_edits_and_later_commits_make_it_stale (test_phase0_checks.CommitLifecycleTests.test_later_edits_and_later_commits_make_it_stale) ... ok
+test_rerun_after_a_commit_gives_a_usable_record (test_phase0_checks.CommitLifecycleTests.test_rerun_after_a_commit_gives_a_usable_record) ... ok
+test_unrelated_history_with_the_same_files_is_rejected (test_phase0_checks.CommitLifecycleTests.test_unrelated_history_with_the_same_files_is_rejected) ... ok
+test_emptied_section_fails (test_phase0_checks.ConsistencyTests.test_emptied_section_fails) ... ok
+test_extra_notice_fails (test_phase0_checks.ConsistencyTests.test_extra_notice_fails) ... ok
+test_phase_0_may_not_claim_integration_even_with_evidence (test_phase0_checks.ConsistencyTests.test_phase_0_may_not_claim_integration_even_with_evidence) ... ok
+test_readme_prose_may_not_claim_another_status (test_phase0_checks.ConsistencyTests.test_readme_prose_may_not_claim_another_status) ... ok
+test_readme_status_must_match_the_registry (test_phase0_checks.ConsistencyTests.test_readme_status_must_match_the_registry) ... ok
+test_removed_hard_stop_fails (test_phase0_checks.ConsistencyTests.test_removed_hard_stop_fails) ... ok
+test_removed_or_reworded_roadmap_criterion_fails (test_phase0_checks.ConsistencyTests.test_removed_or_reworded_roadmap_criterion_fails) ... ok
+test_removed_or_reworded_rule_fails (test_phase0_checks.ConsistencyTests.test_removed_or_reworded_rule_fails) ... ok
+test_repository_outside_the_registry_fails_in_any_document (test_phase0_checks.ConsistencyTests.test_repository_outside_the_registry_fails_in_any_document) ... ok
+test_swapped_or_reworded_phase_0_criteria_are_noticed (test_phase0_checks.ConsistencyTests.test_swapped_or_reworded_phase_0_criteria_are_noticed) ... ok
+test_a_recorded_pass_must_pass_again (test_phase0_checks.EvidenceIntegrityTests.test_a_recorded_pass_must_pass_again) ... ok
+test_contradictory_exit_code_is_rejected (test_phase0_checks.EvidenceIntegrityTests.test_contradictory_exit_code_is_rejected) ... ok
+test_deleting_all_evidence_is_rejected (test_phase0_checks.EvidenceIntegrityTests.test_deleting_all_evidence_is_rejected) ... ok
+test_each_required_artifact_must_be_recorded (test_phase0_checks.EvidenceIntegrityTests.test_each_required_artifact_must_be_recorded) ... ok
+test_edited_test_counts_are_rejected (test_phase0_checks.EvidenceIntegrityTests.test_edited_test_counts_are_rejected) ... ok
+test_log_that_contradicts_the_result_is_rejected_even_with_a_new_hash (test_phase0_checks.EvidenceIntegrityTests.test_log_that_contradicts_the_result_is_rejected_even_with_a_new_hash) ... ok
+test_pass_with_listed_problems_or_an_edited_summary_is_rejected (test_phase0_checks.EvidenceIntegrityTests.test_pass_with_listed_problems_or_an_edited_summary_is_rejected) ... ok
+test_check_exit_code_follows_the_problems (test_phase0_checks.ExitCodeTests.test_check_exit_code_follows_the_problems) ... ok
+test_exit_code_follows_the_verdict (test_phase0_checks.ExitCodeTests.test_exit_code_follows_the_verdict) ... ok
+test_broken_registry_fails (test_phase0_checks.FileCheckTests.test_broken_registry_fails) ... ok
+test_changed_license_fails (test_phase0_checks.FileCheckTests.test_changed_license_fails) ... ok
+test_conflict_marker_in_tracked_file_fails (test_phase0_checks.FileCheckTests.test_conflict_marker_in_tracked_file_fails) ... ok
+test_deleted_baseline_file_fails (test_phase0_checks.FileCheckTests.test_deleted_baseline_file_fails) ... ok
+test_group_readme_drift_fails (test_phase0_checks.FileCheckTests.test_group_readme_drift_fails) ... ok
+test_missing_group_readme_fails (test_phase0_checks.FileCheckTests.test_missing_group_readme_fails) ... ok
+test_missing_or_altered_group_readme_row_fails (test_phase0_checks.FileCheckTests.test_missing_or_altered_group_readme_row_fails) ... ok
+test_missing_state_section_fails (test_phase0_checks.FileCheckTests.test_missing_state_section_fails) ... ok
+test_planted_secret_fails (test_phase0_checks.FileCheckTests.test_planted_secret_fails) ... ok
+test_removed_rule_fails (test_phase0_checks.FileCheckTests.test_removed_rule_fails) ... ok
+test_rewritten_readme_fails (test_phase0_checks.FileCheckTests.test_rewritten_readme_fails) ... ok
+test_trailing_whitespace_in_untracked_file_fails (test_phase0_checks.FileCheckTests.test_trailing_whitespace_in_untracked_file_fails) ... ok
+test_unlinked_claude_file_fails (test_phase0_checks.FileCheckTests.test_unlinked_claude_file_fails) ... ok
+test_unlisted_notice_fails (test_phase0_checks.FileCheckTests.test_unlisted_notice_fails) ... ok
+test_local_commit_fails (test_phase0_checks.GitStateTests.test_local_commit_fails) ... ok
+test_new_remote_branch_counts_as_publication (test_phase0_checks.GitStateTests.test_new_remote_branch_counts_as_publication) ... ok
+test_unreachable_remote_is_blocked_not_passed (test_phase0_checks.GitStateTests.test_unreachable_remote_is_blocked_not_passed) ... ok
+test_wrong_remote_or_branch_fails (test_phase0_checks.GitStateTests.test_wrong_remote_or_branch_fails) ... ok
+test_a_commit_fails_by_default_and_passes_only_when_declared (test_phase0_checks.PublicationStateTests.test_a_commit_fails_by_default_and_passes_only_when_declared) ... ok
+test_commits_on_other_branches_fail (test_phase0_checks.PublicationStateTests.test_commits_on_other_branches_fail) ... ok
+test_main_is_accepted_only_after_a_commit (test_phase0_checks.PublicationStateTests.test_main_is_accepted_only_after_a_commit) ... ok
+test_unknown_remote_commit_or_ref_fails (test_phase0_checks.PublicationStateTests.test_unknown_remote_commit_or_ref_fails) ... ok
+test_a_fresh_record_is_accepted_by_check (test_phase0_checks.RecordRoundTripTests.test_a_fresh_record_is_accepted_by_check) ... ok
+test_altering_a_recorded_log_is_noticed (test_phase0_checks.RecordRoundTripTests.test_altering_a_recorded_log_is_noticed) ... ok
+test_files_changed_during_the_run_fail_it (test_phase0_checks.RecordRoundTripTests.test_files_changed_during_the_run_fail_it) ... ok
+test_secret_in_check_details_fails_the_run_and_is_not_written (test_phase0_checks.RecordRoundTripTests.test_secret_in_check_details_fails_the_run_and_is_not_written) ... ok
+test_secret_in_check_output_fails_the_run (test_phase0_checks.RecordRoundTripTests.test_secret_in_check_output_fails_the_run) ... ok
+test_commit_on_a_side_branch_counts (test_phase0_checks.ReviewRegressionTests.test_commit_on_a_side_branch_counts) ... ok
+test_extra_remote_or_push_url_fails_identity (test_phase0_checks.ReviewRegressionTests.test_extra_remote_or_push_url_fails_identity) ... ok
+test_failed_run_leaves_no_earlier_pass_behind (test_phase0_checks.ReviewRegressionTests.test_failed_run_leaves_no_earlier_pass_behind) ... ok
+test_malformed_record_is_reported_without_crashing (test_phase0_checks.ReviewRegressionTests.test_malformed_record_is_reported_without_crashing) ... ok
+test_pattern_that_stops_matching_fails_the_scan (test_phase0_checks.ReviewRegressionTests.test_pattern_that_stops_matching_fails_the_scan) ... ok
+test_record_from_another_commit_is_rejected (test_phase0_checks.ReviewRegressionTests.test_record_from_another_commit_is_rejected) ... ok
+test_secret_left_only_in_the_index_fails (test_phase0_checks.ReviewRegressionTests.test_secret_left_only_in_the_index_fails) ... ok
+test_snapshot_hash_is_recorded (test_phase0_checks.ReviewRegressionTests.test_snapshot_hash_is_recorded) ... ok
+test_symlink_fails_the_scan (test_phase0_checks.ReviewRegressionTests.test_symlink_fails_the_scan) ... ok
+test_trimmed_criteria_cannot_verify (test_phase0_checks.ReviewRegressionTests.test_trimmed_criteria_cannot_verify) ... ok
+test_type_change_of_a_baseline_file_fails (test_phase0_checks.ReviewRegressionTests.test_type_change_of_a_baseline_file_fails) ... ok
+test_unlisted_evidence_files_are_rejected (test_phase0_checks.ReviewRegressionTests.test_unlisted_evidence_files_are_rejected) ... ok
+test_only_the_pinned_gitleaks_binary_is_executed (test_phase0_checks.SecretScopeTests.test_only_the_pinned_gitleaks_binary_is_executed) ... ok
+test_secret_removed_in_a_later_commit_fails (test_phase0_checks.SecretScopeTests.test_secret_removed_in_a_later_commit_fails) ... ok
+test_every_file_is_covered_by_the_digest_and_the_scan (test_phase0_checks.SurvivingMutantTests.test_every_file_is_covered_by_the_digest_and_the_scan) ... ok
+test_history_without_the_baseline_fails_identity (test_phase0_checks.SurvivingMutantTests.test_history_without_the_baseline_fails_identity) ... ok
+test_license_mode_change_fails (test_phase0_checks.SurvivingMutantTests.test_license_mode_change_fails) ... ok
+test_missing_result_is_reported_even_with_a_consistent_verdict (test_phase0_checks.SurvivingMutantTests.test_missing_result_is_reported_even_with_a_consistent_verdict) ... ok
+test_a_defined_test_that_does_not_run_fails (test_phase0_checks.UnitTestCheckTests.test_a_defined_test_that_does_not_run_fails) ... ok
+test_a_summary_without_the_listed_tests_fails (test_phase0_checks.UnitTestCheckTests.test_a_summary_without_the_listed_tests_fails) ... ok
+test_outcomes (test_phase0_checks.UnitTestCheckTests.test_outcomes) ... ok
+test_each_adverse_observation_fails (test_phase0_checks.UpstreamSnapshotTests.test_each_adverse_observation_fails) ... ok
+test_missing_repository_or_unconfirmed_lineage_fails (test_phase0_checks.UpstreamSnapshotTests.test_missing_repository_or_unconfirmed_lineage_fails) ... ok
+test_noassertion_license_is_pinned_to_the_reviewed_file (test_phase0_checks.UpstreamSnapshotTests.test_noassertion_license_is_pinned_to_the_reviewed_file) ... ok
+test_unarchived_predecessor_fails (test_phase0_checks.UpstreamSnapshotTests.test_unarchived_predecessor_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 78 tests in 12.125s
+
+OK
+===== test_result_formats: exit code 0
+test_a_comment_that_hides_python_code_is_reported (test_result_formats.MutationTests.test_a_comment_that_hides_python_code_is_reported) ... ok
+test_a_failed_tool_or_a_blocked_run_is_not_a_result (test_result_formats.MutationTests.test_a_failed_tool_or_a_blocked_run_is_not_a_result) ... ok
+test_a_review_must_name_one_mutant_in_that_state_with_a_reason (test_result_formats.MutationTests.test_a_review_must_name_one_mutant_in_that_state_with_a_reason) ... ok
+test_a_survivor_fails_and_is_described (test_result_formats.MutationTests.test_a_survivor_fails_and_is_described) ... ok
+test_a_timeout_is_inconclusive_and_never_a_detection (test_result_formats.MutationTests.test_a_timeout_is_inconclusive_and_never_a_detection) ... ok
+test_an_unreviewed_equivalent_mutant_fails_too (test_result_formats.MutationTests.test_an_unreviewed_equivalent_mutant_fails_too) ... ok
+test_mutmut_exit_codes_and_its_own_totals_must_agree (test_result_formats.MutationTests.test_mutmut_exit_codes_and_its_own_totals_must_agree) ... ok
+test_only_the_tools_own_filter_may_ignore_a_mutant (test_result_formats.MutationTests.test_only_the_tools_own_filter_may_ignore_a_mutant) ... ok
+test_runtime_errors_and_unknown_statuses_are_inconclusive (test_result_formats.MutationTests.test_runtime_errors_and_unknown_statuses_are_inconclusive) ... ok
+test_the_real_reports_pass_under_the_sample_policies (test_result_formats.MutationTests.test_the_real_reports_pass_under_the_sample_policies) ... ok
+test_too_few_mutants_or_an_untouched_file_fail (test_result_formats.MutationTests.test_too_few_mutants_or_an_untouched_file_fail) ... ok
+test_unusable_reports_are_refused (test_result_formats.MutationTests.test_unusable_reports_are_refused) ... ok
+test_a_failing_property_shows_its_example (test_result_formats.PropertyTests.test_a_failing_property_shows_its_example) ... ok
+test_an_exit_code_that_hides_or_invents_a_failure_is_a_contradiction (test_result_formats.PropertyTests.test_an_exit_code_that_hides_or_invents_a_failure_is_a_contradiction) ... ok
+test_skipped_missing_or_no_properties_fail (test_result_formats.PropertyTests.test_skipped_missing_or_no_properties_fail) ... ok
+test_the_real_report_passes (test_result_formats.PropertyTests.test_the_real_report_passes) ... ok
+test_too_few_examples_are_inconclusive (test_result_formats.PropertyTests.test_too_few_examples_are_inconclusive) ... ok
+test_a_failing_mocha_hook_is_a_failure (test_result_formats.TestReportTests.test_a_failing_mocha_hook_is_a_failure) ... ok
+test_a_file_of_another_kind_is_unsupported_not_empty (test_result_formats.TestReportTests.test_a_file_of_another_kind_is_unsupported_not_empty) ... ok
+test_a_mocha_test_without_a_result_is_not_a_pass (test_result_formats.TestReportTests.test_a_mocha_test_without_a_result_is_not_a_pass) ... ok
+test_a_summary_that_differs_from_the_listed_tests_is_a_contradiction (test_result_formats.TestReportTests.test_a_summary_that_differs_from_the_listed_tests_is_a_contradiction) ... ok
+test_only_skipped_or_no_tests_is_not_ok (test_result_formats.TestReportTests.test_only_skipped_or_no_tests_is_not_ok) ... ok
+test_pytest_failures_errors_skips_and_expected_failures_stay_apart (test_result_formats.TestReportTests.test_pytest_failures_errors_skips_and_expected_failures_stay_apart) ... ok
+test_the_real_reports_are_read_with_every_test (test_result_formats.TestReportTests.test_the_real_reports_are_read_with_every_test) ... ok
+test_trx_skips_and_unknown_outcomes_are_not_passes (test_result_formats.TestReportTests.test_trx_skips_and_unknown_outcomes_are_not_passes) ... ok
+test_two_tests_with_one_name_are_reported (test_result_formats.TestReportTests.test_two_tests_with_one_name_are_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.008s
+
+OK
+===== test_spec_trace: exit code 0
+test_a_missing_claim_is_no_evidence (test_spec_trace.BrokenLinkTests.test_a_missing_claim_is_no_evidence) ... ok
+test_a_missing_or_undefined_test_is_reported (test_spec_trace.BrokenLinkTests.test_a_missing_or_undefined_test_is_reported) ... ok
+test_a_plan_without_summary_or_with_a_blocked_one_is_open (test_spec_trace.BrokenLinkTests.test_a_plan_without_summary_or_with_a_blocked_one_is_open) ... ok
+test_a_project_without_a_valid_profile_is_reported (test_spec_trace.BrokenLinkTests.test_a_project_without_a_valid_profile_is_reported) ... ok
+test_a_requirement_no_task_names_is_reported (test_spec_trace.BrokenLinkTests.test_a_requirement_no_task_names_is_reported) ... ok
+test_a_requirement_with_no_entry_is_untraced (test_spec_trace.BrokenLinkTests.test_a_requirement_with_no_entry_is_untraced) ... ok
+test_a_test_that_does_not_name_its_requirement_is_reported (test_spec_trace.BrokenLinkTests.test_a_test_that_does_not_name_its_requirement_is_reported) ... ok
+test_a_workflow_with_no_requirements_is_reported (test_spec_trace.BrokenLinkTests.test_a_workflow_with_no_requirements_is_reported) ... ok
+test_an_entry_the_specification_lacks_is_reported (test_spec_trace.BrokenLinkTests.test_an_entry_the_specification_lacks_is_reported) ... ok
+test_an_open_task_is_reported_in_each_workflow (test_spec_trace.BrokenLinkTests.test_an_open_task_is_reported_in_each_workflow) ... ok
+test_changed_code_makes_the_evidence_stale (test_spec_trace.BrokenLinkTests.test_changed_code_makes_the_evidence_stale) ... ok
+test_exit_codes (test_spec_trace.CommandLineTests.test_exit_codes) ... ok
+test_each_sample_traces_every_requirement (test_spec_trace.SampleTests.test_each_sample_traces_every_requirement) ... ok
+test_a_feature_outside_the_project_is_refused (test_spec_trace.SpecKitFeatureTests.test_a_feature_outside_the_project_is_refused) ... ok
+test_without_feature_json_the_only_feature_is_used (test_spec_trace.SpecKitFeatureTests.test_without_feature_json_the_only_feature_is_used) ... ok
+test_without_feature_json_two_features_are_ambiguous (test_spec_trace.SpecKitFeatureTests.test_without_feature_json_two_features_are_ambiguous) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.191s
+
+OK
+===== test_upstreams: exit code 0
+test_a_refused_archive_is_not_unpacked (test_upstreams.DotnetRuntimeTests.test_a_refused_archive_is_not_unpacked) ... ok
+test_altered_missing_and_drifted_parts_fail (test_upstreams.DotnetRuntimeTests.test_altered_missing_and_drifted_parts_fail) ... ok
+test_only_the_pinned_download_is_kept (test_upstreams.DotnetRuntimeTests.test_only_the_pinned_download_is_kept) ... ok
+test_the_pinned_runtime_verifies (test_upstreams.DotnetRuntimeTests.test_the_pinned_runtime_verifies) ... ok
+test_a_checkout_of_another_commit_fails (test_upstreams.GitUpstreamTests.test_a_checkout_of_another_commit_fails) ... ok
+test_a_clone_from_another_source_fails (test_upstreams.GitUpstreamTests.test_a_clone_from_another_source_fails) ... ok
+test_a_fetched_pin_verifies (test_upstreams.GitUpstreamTests.test_a_fetched_pin_verifies) ... ok
+test_a_removed_upstream_file_fails (test_upstreams.GitUpstreamTests.test_a_removed_upstream_file_fails) ... ok
+test_an_altered_file_fails (test_upstreams.GitUpstreamTests.test_an_altered_file_fails) ... ok
+test_an_upstream_that_was_never_fetched_fails (test_upstreams.GitUpstreamTests.test_an_upstream_that_was_never_fetched_fails) ... ok
+test_a_dependency_at_another_version_fails (test_upstreams.NpmRuntimeTests.test_a_dependency_at_another_version_fails) ... ok
+test_a_lock_that_no_longer_names_the_pin_fails (test_upstreams.NpmRuntimeTests.test_a_lock_that_no_longer_names_the_pin_fails) ... ok
+test_a_runtime_that_was_never_installed_fails (test_upstreams.NpmRuntimeTests.test_a_runtime_that_was_never_installed_fails) ... ok
+test_an_altered_server_file_fails (test_upstreams.NpmRuntimeTests.test_an_altered_server_file_fails) ... ok
+test_the_pinned_runtime_verifies (test_upstreams.NpmRuntimeTests.test_the_pinned_runtime_verifies) ... ok
+test_a_cache_lock_that_differs_from_the_committed_one_fails (test_upstreams.PipRuntimeTests.test_a_cache_lock_that_differs_from_the_committed_one_fails) ... ok
+test_a_dependency_at_another_version_fails (test_upstreams.PipRuntimeTests.test_a_dependency_at_another_version_fails) ... ok
+test_a_lock_line_without_a_hash_is_unusable (test_upstreams.PipRuntimeTests.test_a_lock_line_without_a_hash_is_unusable) ... ok
+test_a_lock_that_no_longer_names_the_pin_fails (test_upstreams.PipRuntimeTests.test_a_lock_that_no_longer_names_the_pin_fails) ... ok
+test_a_runtime_that_was_never_installed_fails (test_upstreams.PipRuntimeTests.test_a_runtime_that_was_never_installed_fails) ... ok
+test_an_altered_installed_file_fails (test_upstreams.PipRuntimeTests.test_an_altered_installed_file_fails) ... ok
+test_an_extra_installed_package_fails (test_upstreams.PipRuntimeTests.test_an_extra_installed_package_fails) ... ok
+test_the_pinned_runtime_verifies_and_pip_itself_is_ignored (test_upstreams.PipRuntimeTests.test_the_pinned_runtime_verifies_and_pip_itself_is_ignored) ... ok
+test_the_cache_may_not_be_inside_the_repository (test_upstreams.RealLockTests.test_the_cache_may_not_be_inside_the_repository) ... ok
+test_the_lock_pins_exact_commits_and_versions (test_upstreams.RealLockTests.test_the_lock_pins_exact_commits_and_versions) ... ok
+test_the_testing_lock_pins_the_four_phase_2a_tools (test_upstreams.RealLockTests.test_the_testing_lock_pins_the_four_phase_2a_tools) ... ok
+test_a_verbatim_upstream_file_in_the_repository_is_reported (test_upstreams.VendoringTests.test_a_verbatim_upstream_file_in_the_repository_is_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.277s
+
+OK
+===== test_verify_phase0: exit code 0
+test_audited_gaps_are_detected (test_verify_phase0.SecretScanTests.test_audited_gaps_are_detected)
+Closure audit: each of these used to pass. The values are fake and built at run time. ... ok
+test_every_pattern_detects_its_canary (test_verify_phase0.SecretScanTests.test_every_pattern_detects_its_canary) ... ok
+test_ordinary_text_is_clean (test_verify_phase0.SecretScanTests.test_ordinary_text_is_clean) ... ok
+test_altered_artifact_is_reported (test_verify_phase0.StaleEvidenceTests.test_altered_artifact_is_reported) ... ok
+test_any_file_change_makes_the_record_stale (test_verify_phase0.StaleEvidenceTests.test_any_file_change_makes_the_record_stale) ... ok
+test_deleted_file_makes_the_record_stale (test_verify_phase0.StaleEvidenceTests.test_deleted_file_makes_the_record_stale) ... ok
+test_dropped_criterion_is_reported (test_verify_phase0.StaleEvidenceTests.test_dropped_criterion_is_reported) ... ok
+test_hand_edited_verdict_is_reported (test_verify_phase0.StaleEvidenceTests.test_hand_edited_verdict_is_reported) ... ok
+test_matching_record_is_accepted (test_verify_phase0.StaleEvidenceTests.test_matching_record_is_accepted) ... ok
+test_missing_record_is_not_usable (test_verify_phase0.StaleEvidenceTests.test_missing_record_is_not_usable) ... ok
+test_clean_run_passes_and_counts (test_verify_phase0.UnittestSummaryTests.test_clean_run_passes_and_counts) ... ok
+test_failures_errors_and_empty_runs_fail (test_verify_phase0.UnittestSummaryTests.test_failures_errors_and_empty_runs_fail) ... ok
+test_skips_and_expected_failures_are_not_a_pass (test_verify_phase0.UnittestSummaryTests.test_skips_and_expected_failures_are_not_a_pass) ... ok
+test_crashing_check_is_blocked (test_verify_phase0.VerdictTests.test_crashing_check_is_blocked) ... ok
+test_criterion_without_a_check_is_not_run (test_verify_phase0.VerdictTests.test_criterion_without_a_check_is_not_run) ... ok
+test_every_criterion_has_a_check_and_every_phase0_task_is_covered (test_verify_phase0.VerdictTests.test_every_criterion_has_a_check_and_every_phase0_task_is_covered) ... ok
+test_no_results_is_blocked (test_verify_phase0.VerdictTests.test_no_results_is_blocked) ... ok
+test_only_all_pass_is_verified (test_verify_phase0.VerdictTests.test_only_all_pass_is_verified) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.190s
+
+OK
+===== test_verify_phase1a: exit code 0
+test_every_criterion_has_a_check_and_every_check_a_criterion (test_verify_phase1a.CommandLineTests.test_every_criterion_has_a_check_and_every_check_a_criterion) ... ok
+test_the_cache_must_be_given_and_outside_the_repository (test_verify_phase1a.CommandLineTests.test_the_cache_must_be_given_and_outside_the_repository) ... ok
+test_changed_content_is_stale_at_each_point (test_verify_phase1a.CommitLifecycleTests.test_changed_content_is_stale_at_each_point) ... ok
+test_evidence_replaced_after_a_commit_is_reported (test_verify_phase1a.CommitLifecycleTests.test_evidence_replaced_after_a_commit_is_reported) ... ok
+test_the_record_stays_usable_after_commit_merge_and_clone (test_verify_phase1a.CommitLifecycleTests.test_the_record_stays_usable_after_commit_merge_and_clone) ... ok
+test_a_broken_phase0_guarantee_is_rejected (test_verify_phase1a.RealCheckTests.test_a_broken_phase0_guarantee_is_rejected) ... ok
+test_a_changed_global_file_is_noticed (test_verify_phase1a.RealCheckTests.test_a_changed_global_file_is_noticed) ... ok
+test_a_missing_import_is_rejected (test_verify_phase1a.RealCheckTests.test_a_missing_import_is_rejected) ... ok
+test_a_version_that_differs_from_the_lock_is_rejected (test_verify_phase1a.RealCheckTests.test_a_version_that_differs_from_the_lock_is_rejected) ... ok
+test_an_unapproved_commit_is_noticed (test_verify_phase1a.RealCheckTests.test_an_unapproved_commit_is_noticed)
+The remote is a stand-in answer, so no network is used. ... ok
+test_an_undated_finding_is_rejected (test_verify_phase1a.RealCheckTests.test_an_undated_finding_is_rejected) ... ok
+test_an_untested_agent_labelled_tested_is_rejected (test_verify_phase1a.RealCheckTests.test_an_untested_agent_labelled_tested_is_rejected) ... ok
+test_claiming_a_phase_1b_integration_is_rejected (test_verify_phase1a.RealCheckTests.test_claiming_a_phase_1b_integration_is_rejected) ... ok
+test_claiming_verified_is_rejected (test_verify_phase1a.RealCheckTests.test_claiming_verified_is_rejected) ... ok
+test_a_check_that_was_not_run_supports_nothing (test_verify_phase1a.StageEvidenceTests.test_a_check_that_was_not_run_supports_nothing) ... ok
+test_a_claimed_status_is_only_as_good_as_its_worst_check (test_verify_phase1a.StageEvidenceTests.test_a_claimed_status_is_only_as_good_as_its_worst_check) ... ok
+test_a_log_that_does_not_support_the_result_is_reported (test_verify_phase1a.StoredRecordTests.test_a_log_that_does_not_support_the_result_is_reported) ... ok
+test_a_missing_record_is_not_usable (test_verify_phase1a.StoredRecordTests.test_a_missing_record_is_not_usable) ... ok
+test_a_pass_that_contradicts_itself_is_reported (test_verify_phase1a.StoredRecordTests.test_a_pass_that_contradicts_itself_is_reported) ... ok
+test_a_required_artifact_cannot_be_dropped_from_the_record (test_verify_phase1a.StoredRecordTests.test_a_required_artifact_cannot_be_dropped_from_the_record) ... ok
+test_a_stored_failure_is_not_usable (test_verify_phase1a.StoredRecordTests.test_a_stored_failure_is_not_usable) ... ok
+test_altered_missing_or_extra_evidence_is_reported (test_verify_phase1a.StoredRecordTests.test_altered_missing_or_extra_evidence_is_reported) ... ok
+test_an_edited_verdict_summary_or_coverage_is_reported (test_verify_phase1a.StoredRecordTests.test_an_edited_verdict_summary_or_coverage_is_reported) ... ok
+test_any_file_change_makes_it_stale (test_verify_phase1a.StoredRecordTests.test_any_file_change_makes_it_stale) ... ok
+test_checks_that_depend_only_on_files_are_repeated (test_verify_phase1a.StoredRecordTests.test_checks_that_depend_only_on_files_are_repeated) ... ok
+test_the_manual_check_cannot_be_recorded_as_passed (test_verify_phase1a.StoredRecordTests.test_the_manual_check_cannot_be_recorded_as_passed) ... ok
+test_a_crashing_check_is_blocked_not_passed (test_verify_phase1a.VerdictTests.test_a_crashing_check_is_blocked_not_passed) ... ok
+test_a_secret_in_the_details_is_withheld_and_fails (test_verify_phase1a.VerdictTests.test_a_secret_in_the_details_is_withheld_and_fails) ... ok
+test_exit_codes_follow_the_statuses (test_verify_phase1a.VerdictTests.test_exit_codes_follow_the_statuses) ... ok
+test_files_changed_during_the_run_fail_it (test_verify_phase1a.VerdictTests.test_files_changed_during_the_run_fail_it) ... ok
+test_reworded_or_dropped_criteria_fail (test_verify_phase1a.VerdictTests.test_reworded_or_dropped_criteria_fail) ... ok
+test_the_best_result_is_partial_because_the_owners_check_is_open (test_verify_phase1a.VerdictTests.test_the_best_result_is_partial_because_the_owners_check_is_open) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 7.713s
+
+OK
+===== test_verify_phase1b: exit code 0
+test_each_expected_destination_is_allowed (test_verify_phase1b.CaptureTests.test_each_expected_destination_is_allowed) ... ok
+test_local_processes_are_not_destinations_but_npm_is (test_verify_phase1b.CaptureTests.test_local_processes_are_not_destinations_but_npm_is) ... ok
+test_every_criterion_has_a_check_and_every_check_a_criterion (test_verify_phase1b.CommandLineTests.test_every_criterion_has_a_check_and_every_check_a_criterion) ... ok
+test_every_roadmap_criterion_is_mapped_or_explained (test_verify_phase1b.CommandLineTests.test_every_roadmap_criterion_is_mapped_or_explained) ... ok
+test_historical_files_include_both_earlier_verifiers (test_verify_phase1b.CommandLineTests.test_historical_files_include_both_earlier_verifiers) ... ok
+test_the_cache_must_be_given_and_outside_the_repository (test_verify_phase1b.CommandLineTests.test_the_cache_must_be_given_and_outside_the_repository) ... ok
+test_a_changed_or_deleted_file_is_noticed (test_verify_phase1b.LeftoverTests.test_a_changed_or_deleted_file_is_noticed) ... ok
+test_a_documented_leftover_that_did_not_occur_fails (test_verify_phase1b.LeftoverTests.test_a_documented_leftover_that_did_not_occur_fails) ... ok
+test_documented_leftovers_pass_and_anything_else_fails (test_verify_phase1b.LeftoverTests.test_documented_leftovers_pass_and_anything_else_fails) ... ok
+test_each_integration_readme_documents_its_leftovers (test_verify_phase1b.LeftoverTests.test_each_integration_readme_documents_its_leftovers) ... ok
+test_links_are_recorded_as_links_and_git_is_ignored (test_verify_phase1b.LeftoverTests.test_links_are_recorded_as_links_and_git_is_ignored) ... ok
+test_a_change_where_a_tool_writes_by_default_is_noticed (test_verify_phase1b.RealCheckTests.test_a_change_where_a_tool_writes_by_default_is_noticed) ... ok
+test_a_readme_that_omits_the_pinned_commit_is_rejected (test_verify_phase1b.RealCheckTests.test_a_readme_that_omits_the_pinned_commit_is_rejected) ... ok
+test_a_repository_outside_phase_1_may_claim_nothing (test_verify_phase1b.RealCheckTests.test_a_repository_outside_phase_1_may_claim_nothing) ... ok
+test_a_sample_that_selects_two_workflows_is_rejected (test_verify_phase1b.RealCheckTests.test_a_sample_that_selects_two_workflows_is_rejected) ... ok
+test_an_unapproved_commit_is_noticed (test_verify_phase1b.RealCheckTests.test_an_unapproved_commit_is_noticed)
+The remote is a stand-in answer, so no network is used. ... ok
+test_an_undated_finding_for_a_new_integration_is_rejected (test_verify_phase1b.RealCheckTests.test_an_undated_finding_for_a_new_integration_is_rejected) ... ok
+test_citing_phase_1a_evidence_is_rejected (test_verify_phase1b.RealCheckTests.test_citing_phase_1a_evidence_is_rejected) ... ok
+test_claiming_verified_is_rejected (test_verify_phase1b.RealCheckTests.test_claiming_verified_is_rejected) ... ok
+test_global_state_covers_where_the_new_tools_write (test_verify_phase1b.RealCheckTests.test_global_state_covers_where_the_new_tools_write) ... ok
+test_a_new_integration_is_only_as_good_as_its_worst_check (test_verify_phase1b.StageEvidenceTests.test_a_new_integration_is_only_as_good_as_its_worst_check) ... ok
+test_every_integration_has_all_four_stages (test_verify_phase1b.StageEvidenceTests.test_every_integration_has_all_four_stages) ... ok
+test_after_commit_and_merge_the_record_stays_usable (test_verify_phase1b.StoredRecordTests.test_after_commit_and_merge_the_record_stays_usable) ... ok
+test_altered_or_extra_evidence_is_reported (test_verify_phase1b.StoredRecordTests.test_altered_or_extra_evidence_is_reported) ... ok
+test_any_file_change_makes_it_stale (test_verify_phase1b.StoredRecordTests.test_any_file_change_makes_it_stale) ... ok
+test_the_phase_1a_evidence_directory_is_not_this_phases (test_verify_phase1b.StoredRecordTests.test_the_phase_1a_evidence_directory_is_not_this_phases) ... ok
+test_a_crashing_workflow_check_is_blocked_not_passed (test_verify_phase1b.VerdictTests.test_a_crashing_workflow_check_is_blocked_not_passed) ... ok
+test_a_failed_check_fails_the_record (test_verify_phase1b.VerdictTests.test_a_failed_check_fails_the_record) ... ok
+test_reworded_criteria_fail (test_verify_phase1b.VerdictTests.test_reworded_criteria_fail) ... ok
+test_the_best_result_is_partial_because_the_owners_check_is_open (test_verify_phase1b.VerdictTests.test_the_best_result_is_partial_because_the_owners_check_is_open) ... ok
+test_the_manual_check_cannot_be_recorded_as_passed (test_verify_phase1b.VerdictTests.test_the_manual_check_cannot_be_recorded_as_passed) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 4.451s
+
+OK
+===== test_verify_phase2a: exit code 0
+test_every_criterion_has_a_check_and_every_approved_roadmap_criterion_is_covered (test_verify_phase2a.DefinitionTests.test_every_criterion_has_a_check_and_every_approved_roadmap_criterion_is_covered) ... ok
+test_every_phase_1_check_is_repeated_or_explained (test_verify_phase2a.DefinitionTests.test_every_phase_1_check_is_repeated_or_explained) ... ok
+test_historical_files_include_every_earlier_verifier_and_its_evidence (test_verify_phase2a.DefinitionTests.test_historical_files_include_every_earlier_verifier_and_its_evidence) ... ok
+test_the_cache_must_be_given_and_outside_the_repository (test_verify_phase2a.DefinitionTests.test_the_cache_must_be_given_and_outside_the_repository) ... ok
+test_an_altered_copy_differs_from_the_cache_in_one_file_only (test_verify_phase2a.RealCheckTests.test_an_altered_copy_differs_from_the_cache_in_one_file_only) ... ok
+test_an_unapproved_commit_is_noticed (test_verify_phase2a.RealCheckTests.test_an_unapproved_commit_is_noticed)
+The remote is a stand-in answer, so no network is used. ... ok
+test_an_undated_finding_is_rejected (test_verify_phase2a.RealCheckTests.test_an_undated_finding_is_rejected) ... ok
+test_changing_another_entry_is_rejected (test_verify_phase2a.RealCheckTests.test_changing_another_entry_is_rejected) ... ok
+test_claiming_verified_is_rejected (test_verify_phase2a.RealCheckTests.test_claiming_verified_is_rejected) ... ok
+test_a_complete_run_passes_and_its_record_is_usable (test_verify_phase2a.RecordTests.test_a_complete_run_passes_and_its_record_is_usable) ... ok
+test_a_failed_demonstration_fails_the_record_and_its_status (test_verify_phase2a.RecordTests.test_a_failed_demonstration_fails_the_record_and_its_status) ... ok
+test_a_log_that_does_not_show_the_recorded_tests_is_rejected (test_verify_phase2a.RecordTests.test_a_log_that_does_not_show_the_recorded_tests_is_rejected) ... ok
+test_a_tool_that_is_unavailable_blocks_and_never_passes (test_verify_phase2a.RecordTests.test_a_tool_that_is_unavailable_blocks_and_never_passes) ... ok
+test_after_commit_and_clone_the_record_stays_usable (test_verify_phase2a.RecordTests.test_after_commit_and_clone_the_record_stays_usable) ... ok
+test_any_file_change_makes_it_stale (test_verify_phase2a.RecordTests.test_any_file_change_makes_it_stale) ... ok
+test_phase_1b_keeps_its_own_names_and_checks (test_verify_phase2a.RecordTests.test_phase_1b_keeps_its_own_names_and_checks) ... ok
+test_reworded_criteria_fail (test_verify_phase2a.RecordTests.test_reworded_criteria_fail) ... ok
+test_a_defined_test_that_did_not_run_is_noticed (test_verify_phase2a.UnitTestRunTests.test_a_defined_test_that_did_not_run_is_noticed) ... ok
+test_a_skipped_test_is_partial (test_verify_phase2a.UnitTestRunTests.test_a_skipped_test_is_partial) ... ok
+test_every_module_needs_its_own_clean_summary (test_verify_phase2a.UnitTestRunTests.test_every_module_needs_its_own_clean_summary) ... ok
+test_the_log_can_be_read_back (test_verify_phase2a.UnitTestRunTests.test_the_log_can_be_read_back) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 2.114s
+
+OK
+===== test_workflow_profile: exit code 0
+test_every_step_has_one_owner (test_workflow_profile.OwnershipTests.test_every_step_has_one_owner) ... ok
+test_gsd_core_not_superpowers_verifies_a_phase (test_workflow_profile.OwnershipTests.test_gsd_core_not_superpowers_verifies_a_phase) ... ok
+test_superpowers_keeps_testing_and_debugging_and_uag_keeps_completion (test_workflow_profile.OwnershipTests.test_superpowers_keeps_testing_and_debugging_and_uag_keeps_completion) ... ok
+test_superpowers_plans_only_when_no_workflow_is_selected (test_workflow_profile.OwnershipTests.test_superpowers_plans_only_when_no_workflow_is_selected) ... ok
+test_the_selected_workflow_owns_specification_planning_and_verification (test_workflow_profile.OwnershipTests.test_the_selected_workflow_owns_specification_planning_and_verification) ... ok
+test_without_superpowers_the_agent_follows_the_rules (test_workflow_profile.OwnershipTests.test_without_superpowers_the_agent_follows_the_rules) ... ok
+test_a_missing_or_malformed_profile_is_rejected (test_workflow_profile.ProfileTests.test_a_missing_or_malformed_profile_is_rejected) ... ok
+test_an_unknown_workflow_is_rejected (test_workflow_profile.ProfileTests.test_an_unknown_workflow_is_rejected) ... ok
+test_files_of_a_workflow_that_is_not_selected_are_rejected (test_workflow_profile.ProfileTests.test_files_of_a_workflow_that_is_not_selected_are_rejected) ... ok
+test_one_workflow_is_valid_and_selected (test_workflow_profile.ProfileTests.test_one_workflow_is_valid_and_selected) ... ok
+test_selecting_none_is_valid (test_workflow_profile.ProfileTests.test_selecting_none_is_valid) ... ok
+test_the_command_line_exit_codes (test_workflow_profile.ProfileTests.test_the_command_line_exit_codes) ... ok
+test_the_selected_workflows_own_files_are_allowed (test_workflow_profile.ProfileTests.test_the_selected_workflows_own_files_are_allowed) ... ok
+test_two_or_three_workflows_conflict (test_workflow_profile.ProfileTests.test_two_or_three_workflows_conflict) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.015s
+
+OK

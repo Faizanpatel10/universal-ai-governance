@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -217,7 +218,75 @@ class PipRuntimeTests(Case):
         self.assertIn("WRONG_PIN: the committed lock does not name the pinned version", self.check(root, lock))
 
 
+class DotnetRuntimeTests(Case):
+    """A fake repository and cache shaped like the pinned Stryker.NET entry. Nothing here is .NET."""
+
+    def make_runtime(self):
+        root, dest = self.tmp / "repo", self.cache / "TEST-07"
+        (root / "sample/Tests").mkdir(parents=True)
+        packages = {"net10.0": {"xunit": {"type": "Direct", "resolved": "2.9.3", "contentHash": "hash-x"},
+                                "sample": {"type": "Project"}}}
+        (root / "sample/Tests/packages.lock.json").write_text(json.dumps({"version": 1, "dependencies": packages}))
+        (dest / "packages/xunit/2.9.3").mkdir(parents=True)
+        (dest / "packages/xunit/2.9.3/.nupkg.metadata").write_text(json.dumps({"contentHash": "hash-x"}))
+        for part in ("sdk", "tool"):
+            (dest / part).mkdir()
+        (dest / "tool/Stryker.dll").write_bytes(b"fixture")
+        entry = {"kind": "dotnet", "restore": "sample", "restore_project": "Tests",
+                 "files": {"tool/Stryker.dll": hashlib.sha256(b"fixture").hexdigest()}}
+        return root, {"upstreams": {"TEST-07": entry}}, dest
+
+    def check(self, root, lock):
+        return upstreams.verify(self.cache, ["TEST-07"], lock, root)["TEST-07"]
+
+    def test_the_pinned_runtime_verifies(self):
+        root, lock, _dest = self.make_runtime()
+        self.assertEqual(self.check(root, lock), [])
+
+    def test_altered_missing_and_drifted_parts_fail(self):
+        root, lock, dest = self.make_runtime()
+        (dest / "tool/Stryker.dll").write_bytes(b"tampered")
+        self.assertEqual(self.check(root, lock), ["ALTERED: tool/Stryker.dll"])
+        (dest / "tool/Stryker.dll").unlink()
+        self.assertEqual(self.check(root, lock), ["MISSING_FILE: tool/Stryker.dll"])
+        (dest / "tool/Stryker.dll").write_bytes(b"fixture")
+        metadata = dest / "packages/xunit/2.9.3/.nupkg.metadata"
+        metadata.write_text(json.dumps({"contentHash": "other"}))
+        self.assertEqual(self.check(root, lock), ["WRONG_VERSION: NuGet package xunit 2.9.3 is another file"])
+        metadata.unlink()
+        self.assertEqual(self.check(root, lock), ["WRONG_VERSION: NuGet package xunit 2.9.3 is absent"])
+        shutil.rmtree(dest / "sdk")
+        self.assertEqual(self.check(root, lock), ["MISSING: not fetched (run upstreams.py fetch)"])
+
+    def test_only_the_pinned_download_is_kept(self):
+        source, target = self.tmp / "archive", self.tmp / "kept"
+        source.write_bytes(b"official")
+        self.assertIn("SHA-512 differs", str(upstreams.download(source.as_uri(), "0" * 128, target)))
+        self.assertEqual((target.exists(), list(self.tmp.glob("*.partial"))), (False, []))
+        self.assertIsNone(upstreams.download(source.as_uri(), hashlib.sha512(b"official").hexdigest(), target))
+        self.assertEqual(target.read_bytes(), b"official")
+        self.assertIn("could not be downloaded", upstreams.download((self.tmp / "none").as_uri(), "0" * 128, target))
+
+    def test_a_refused_archive_is_not_unpacked(self):
+        entry = {"sdk": {"url": "stand-in", "sha512": "0" * 128}}
+        with mock.patch.object(upstreams, "download", return_value="refused"):
+            self.assertEqual(upstreams.fetch_dotnet(entry, self.cache / "TEST-07", ROOT), ["refused"])
+        self.assertEqual(list((self.cache / "TEST-07").iterdir()), [])
+
+
 class RealLockTests(unittest.TestCase):
+    def test_the_testing_lock_pins_the_four_phase_2a_tools(self):
+        lock = upstreams.load_lock(group="testing")
+        self.assertEqual({k: v["license"] for k, v in lock["upstreams"].items()},
+                         {"TEST-07": "Apache-2.0", "TEST-08": "BSD-3-Clause", "TEST-09": "Apache-2.0", "TEST-10": "MPL-2.0"})
+        for upstream, entry in lock["upstreams"].items():
+            with self.subTest(upstream=upstream):
+                self.assertRegex(entry["source_commit"], r"^[0-9a-f]{40}$")
+                self.assertRegex(entry["version"], r"^\d+\.\d+\.\d+$")
+                self.assertTrue(entry["files"])
+        self.assertEqual(sorted(upstreams.load_all()["upstreams"]),
+                         [f"GOV-{n:02d}" for n in range(1, 7)] + [f"TEST-{n:02d}" for n in range(7, 11)])
+
     def test_the_lock_pins_exact_commits_and_versions(self):
         lock = upstreams.load_lock()
         # Phase 1A pinned GOV-01, GOV-03 and GOV-05; Phase 1B, authorized 2026-12-27, adds the other three.

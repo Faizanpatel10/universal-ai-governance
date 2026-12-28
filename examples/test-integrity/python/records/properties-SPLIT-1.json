@@ -1,0 +1,24 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "SPLIT-1",
+  "command": [
+    "python3",
+    "../../../scripts/test_integrity.py",
+    "properties",
+    "--report",
+    "records/properties-SPLIT-1.report.json"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-28T10:29:46.095222+00:00",
+  "finished_at": "2026-12-28T10:29:47.529469+00:00",
+  "project_digest": "855a10f3c37e2a88afbe5677046d89cdcc424b4d95b50c2e93362e81de2adab7",
+  "project_digest_after": "855a10f3c37e2a88afbe5677046d89cdcc424b4d95b50c2e93362e81de2adab7",
+  "log": "records/properties-SPLIT-1.log",
+  "log_sha256": "3a8dc2b81c501a384d848318fb62c900ae8aefe31fdd8b98bcd4fa33e770fea5",
+  "tests": null,
+  "results": {
+    "format": "properties",
+    "file": "records/properties-SPLIT-1.report.json",
+    "sha256": "95efcc11c64ec35e8a0c34c212e864f6b5d357ba57df3f1f9b9acbd8a6f68bca"
+  }
+}

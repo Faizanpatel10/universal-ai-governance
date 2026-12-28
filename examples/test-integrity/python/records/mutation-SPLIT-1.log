@@ -1,0 +1,28 @@
+
+⠋ Generating mutants
+    done in 59ms (1 files mutated, 0 ignored, 0 unmodified)
+
+⠙ Running stats
+⠹ Running stats
+    done
+
+⠸ Running clean tests
+⠼ Running clean tests
+⠴ Running clean tests
+    done
+
+⠦ Running forced fail test
+    done
+Running mutation testing
+
+⠧ 0/21  🎉 0 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠇ 1/21  🎉 1 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠏ 4/21  🎉 4 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠋ 5/21  🎉 5 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠙ 8/21  🎉 8 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠹ 10/21  🎉 10 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠸ 14/21  🎉 14 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+⠼ 21/21  🎉 21 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+21.93 mutations/second
+Saved CI/CD stats to mutants/mutmut-cicd-stats.json
+PASS mutate: killed=21, survived=0, no_coverage=0, timeout=0, inconclusive=0, ignored=0, invalid=0, reviewed_equivalent=0, reviewed_timeout=0, detected_percent=100.0

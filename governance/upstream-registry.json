@@ -229,24 +229,34 @@
       "url": "https://github.com/stryker-mutator/stryker-net",
       "category": "02-testing-and-validation",
       "intended_capability": "Mutation testing for .NET",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "Apache-2.0",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-2a/registry/TEST-07-RESEARCHED.json",
+        "verification/evidence/phase-2a/registry/TEST-07-PLANNED.json",
+        "verification/evidence/phase-2a/registry/TEST-07-CONFIGURED.json",
+        "verification/evidence/phase-2a/registry/TEST-07-INTEGRATED.json"
+      ],
+      "version_pin": "dotnet-stryker@5.2.0 (commit 66294b6cc0c2e924fa03e974d62c09b9ed82c6da; NuGet dotnet-stryker 5.2.0)",
+      "risk_notes": [
+        "2026-12-28: exits 0 when mutants survive unless a break threshold is set, and its score counts timeouts as detected. scripts/test_integrity.py judges its JSON report instead.",
+        "2026-12-28: needs the .NET 10 SDK. The .NET CLI sends telemetry to Microsoft by default and Stryker.NET asks api.nuget.org for updates; the adapter turns both off and runs without network."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-28, upstream docs and NuGet: dotnet tool install, globally or per project. Used here: the NuGet package itself, checked against a pinned SHA-512 and unpacked into the cache, with the official .NET SDK 10.0.405 archive, also checked by SHA-512.",
+        "supported_platforms_and_languages": "2026-12-28, upstream docs and package at 5.2.0: C# on .NET 10 tooling; Windows, macOS and Linux. Tested here: C# on Linux x86-64 with xunit 2.9.3 through vstest.",
+        "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-28: none required; runs here with loopback only. Optional: the Stryker dashboard and cloud storage for baselines. By default an update check at api.nuget.org and, from the .NET CLI, telemetry.",
+        "free_and_paid_limits": "2026-12-28: free, Apache-2.0, no account. The .NET SDK is free under MIT.",
+        "compatibility_requirements": "2026-12-28: .NET 10 runtime for the tool (runtimeconfig net10.0). The test project needs Microsoft.NET.Test.Sdk and, for the adapter, a packages.lock.json with its packages on disk.",
+        "full_integration_risk_review": "2026-12-28: builds and runs the project's code and tests, so it is as trusted as they are; the adapter runs it on a copy with a private home and no network. Equivalent mutants need a human or agent judgement. NuGet packages are pinned by content hash. The SDK is checked as an archive, later only by selected files. No known advisory for the locked packages on 2026-12-28 (dotnet list package --vulnerable, sample packages).",
+        "overlap": "2026-12-28: none with the other integrated tools, which serve other languages. Shares its report schema with StrykerJS.",
+        "integration_strategy": "2026-12-28: reference the pinned package, never vendor it; adapter in scripts/test_integrity.py, judged by scripts/test_results.py; sample in examples/test-integrity/dotnet. Details: 02-testing-and-validation/integrations/stryker-net/README.md."
+      },
+      "status_note": "Integrated in Phase 2A (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2a/record.json."
     },
     {
       "id": "TEST-08",
@@ -254,24 +264,34 @@
       "url": "https://github.com/boxed/mutmut",
       "category": "02-testing-and-validation",
       "intended_capability": "Mutation testing for Python",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "BSD-3-Clause",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-2a/registry/TEST-08-RESEARCHED.json",
+        "verification/evidence/phase-2a/registry/TEST-08-PLANNED.json",
+        "verification/evidence/phase-2a/registry/TEST-08-CONFIGURED.json",
+        "verification/evidence/phase-2a/registry/TEST-08-INTEGRATED.json"
+      ],
+      "version_pin": "3.10.0 (commit b533ee208f1c6e84e39f240e41c4d0d6b02ba002; PyPI mutmut 3.10.0)",
+      "risk_notes": [
+        "2026-12-28: mutmut run exits 0 when mutants survive, and counts pytest's internal error (exit code 3) as killed. scripts/test_integrity.py reads the per-mutant exit codes and judges them itself.",
+        "2026-12-28: code marked '# pragma: no mutate' is left out of the results without a trace. The adapter looks for the comment and fails the run."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-28, PyPI and upstream README: pip install mutmut. Used here: 21 hash-locked wheels (02-testing-and-validation/integrations/mutmut/runtime/requirements.lock) in a virtual environment inside the cache.",
+        "supported_platforms_and_languages": "2026-12-28, package metadata and HISTORY at 3.10.0: Python 3.10 or later; Linux, macOS, and Windows since 3.9.0. Tested here on Linux x86-64 with CPython 3.14 only.",
+        "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-28, source searched for network calls: none found. It runs here with loopback only.",
+        "free_and_paid_limits": "2026-12-28: free, BSD-3-Clause, no account.",
+        "compatibility_requirements": "2026-12-28: tests must run under pytest; the files to mutate are set in [tool.mutmut] of pyproject.toml or in setup.cfg. Mutates code inside functions.",
+        "full_integration_risk_review": "2026-12-28: runs the project's tests many times in forked processes; the adapter does that on a copy with a private home and no network. The adapter reads Mutmut's .meta files, an internal format that a new version may change, and compares them with the totals Mutmut exports. No known advisory for the locked packages on 2026-12-28 (PyPI).",
+        "overlap": "2026-12-28: complements Hypothesis (TEST-10): Hypothesis finds inputs that break the code, Mutmut finds tests that would not notice.",
+        "integration_strategy": "2026-12-28: reference the pinned release, never vendor it; adapter in scripts/test_integrity.py, judged by scripts/test_results.py; sample in examples/test-integrity/python. Details: 02-testing-and-validation/integrations/mutmut/README.md."
+      },
+      "status_note": "Integrated in Phase 2A (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2a/record.json."
     },
     {
       "id": "TEST-09",
@@ -279,24 +299,35 @@
       "url": "https://github.com/stryker-mutator/stryker-js",
       "category": "02-testing-and-validation",
       "intended_capability": "Mutation testing for JavaScript and TypeScript",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "Apache-2.0",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-2a/registry/TEST-09-RESEARCHED.json",
+        "verification/evidence/phase-2a/registry/TEST-09-PLANNED.json",
+        "verification/evidence/phase-2a/registry/TEST-09-CONFIGURED.json",
+        "verification/evidence/phase-2a/registry/TEST-09-INTEGRATED.json"
+      ],
+      "version_pin": "v10.3.0 (commit 5e55519553f447357b271a80fb38133e25a99b27; npm @stryker-mutator/core 10.3.0)",
+      "risk_notes": [
+        "2026-12-28: exits 0 when mutants survive unless a break threshold is set, and its score counts timeouts as detected. scripts/test_integrity.py judges its JSON report instead.",
+        "2026-12-28: only the Mocha runner is integrated. Jest, Vitest and the other runners are not.",
+        "2026-12-28, npm audit: seven moderate advisories in minimatch, glob and qs below StrykerJS and Mocha. The pattern-matching ones are reachable with the project's own file patterns and could hang its run; the qs ones are not reached. Locked versions kept; applicability of each in 02-testing-and-validation/integrations/stryker-js/README.md."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-28, upstream docs: npm init stryker, or npm install of the core and a runner plugin. Used here: npm ci --ignore-scripts from a committed lock file into the cache; none of the 214 locked packages has an install script.",
+        "supported_platforms_and_languages": "2026-12-28, package metadata at 10.3.0: Node.js 22 or later; JavaScript, TypeScript and some frameworks. Tested here on Linux x86-64 with Node.js 24, on TypeScript whose types Node.js removes.",
+        "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-28, upstream docs: none required. The dashboard reporter sends results to dashboard.stryker-mutator.io only when selected; the adapter does not select it. Worker processes use loopback; it runs here with nothing else.",
+        "free_and_paid_limits": "2026-12-28: free, Apache-2.0, no account. The optional dashboard is a separate hosted service.",
+        "compatibility_requirements": "2026-12-28: the Mocha runner needs Mocha 7.2 to 12 and the same version as the core. The project needs a stryker.config.json that selects mocha.",
+        "full_integration_risk_review": "2026-12-28: runs the project's tests many times; the adapter does that on a copy with a private home and no network. Large dependency tree, pinned with integrity hashes. Types are not checked, so a mutant that would not compile is still tested.",
+        "overlap": "2026-12-28: none with the other integrated tools, which serve other languages. Playwright (TEST-11, not integrated) tests browser behaviour, not test quality.",
+        "integration_strategy": "2026-12-28: reference the pinned release, never vendor it; adapter in scripts/test_integrity.py, judged by scripts/test_results.py; sample in examples/test-integrity/javascript. Details: 02-testing-and-validation/integrations/stryker-js/README.md."
+      },
+      "status_note": "Integrated in Phase 2A (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2a/record.json."
     },
     {
       "id": "TEST-10",
@@ -304,25 +335,35 @@
       "url": "https://github.com/HypothesisWorks/hypothesis",
       "category": "02-testing-and-validation",
       "intended_capability": "Property-based testing, edge-case discovery, invariant validation",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MPL-2.0",
       "license_note": "GitHub reports NOASSERTION; identifier taken from the text of LICENSE.txt, which also says some code is excepted.",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-2a/registry/TEST-10-RESEARCHED.json",
+        "verification/evidence/phase-2a/registry/TEST-10-PLANNED.json",
+        "verification/evidence/phase-2a/registry/TEST-10-CONFIGURED.json",
+        "verification/evidence/phase-2a/registry/TEST-10-INTEGRATED.json"
+      ],
+      "version_pin": "v6.179.0 (commit fc3219318476d7782c13184865b0cbaedc9274fc; PyPI hypothesis 6.179.0)",
+      "risk_notes": [
+        "2026-12-28: a property that compares the code with itself passes for any code, and Hypothesis cannot tell. Mutation testing with Mutmut (TEST-08) exposes it.",
+        "2026-12-28: MPL-2.0 is a file-level copyleft license. Unmodified use places no condition on the project; modified Hypothesis files would stay under it."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-28, PyPI: pip install hypothesis. Used here: 7 hash-locked wheels with pytest (02-testing-and-validation/integrations/hypothesis/runtime/requirements.lock) in a virtual environment inside the cache.",
+        "supported_platforms_and_languages": "2026-12-28, package metadata at 6.179.0: Python 3.11 or later, wheels for Linux, macOS, Windows and WebAssembly. Tested here on Linux x86-64 with CPython 3.14 only.",
+        "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-28, source searched for network calls: none by default. GitHubArtifactDatabase downloads examples from GitHub if a project configures it; the adapter uses no example database and runs with loopback only.",
+        "free_and_paid_limits": "2026-12-28: free, MPL-2.0, no account.",
+        "compatibility_requirements": "2026-12-28: tests must run under pytest for the adapter. A settings profile loaded during the tests hides the examples from the report, which then fails.",
+        "full_integration_risk_review": "2026-12-28: runs the project's code with generated inputs, which may be destructive for code that touches real data; the adapter runs on a copy with a private home and no network. The report depends on the observability setting, whose detailed configuration upstream calls not yet stable. No known advisory for the locked packages on 2026-12-28 (PyPI).",
+        "overlap": "2026-12-28: complements Mutmut (TEST-08). Schemathesis (TEST-13, not integrated) builds on Hypothesis for API schemas.",
+        "integration_strategy": "2026-12-28: reference the pinned release, never vendor it; adapter in scripts/test_integrity.py with scripts/hypothesis_capture.py; sample in examples/test-integrity/python. Details: 02-testing-and-validation/integrations/hypothesis/README.md."
+      },
+      "status_note": "Integrated in Phase 2A (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2a/record.json."
     },
     {
       "id": "TEST-11",

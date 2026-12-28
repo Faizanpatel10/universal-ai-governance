@@ -1,0 +1,177 @@
+{
+ "schema": "uag-mutation-report/1",
+ "tool": "mutmut",
+ "tool_version": "3.10.0",
+ "network": "loopback only",
+ "tool_exit_code": 0,
+ "tool_report": {
+  "files": {
+   "splitbill.py": {
+    "exit_code_by_key": {
+     "splitbill.x_split_bill__mutmut_1": 1,
+     "splitbill.x_split_bill__mutmut_2": 1,
+     "splitbill.x_split_bill__mutmut_3": 1,
+     "splitbill.x_split_bill__mutmut_4": 1,
+     "splitbill.x_split_bill__mutmut_5": 1,
+     "splitbill.x_split_bill__mutmut_6": 1,
+     "splitbill.x_split_bill__mutmut_7": 1,
+     "splitbill.x_split_bill__mutmut_8": 1,
+     "splitbill.x_split_bill__mutmut_9": 1,
+     "splitbill.x_split_bill__mutmut_10": 1,
+     "splitbill.x_split_bill__mutmut_11": 1,
+     "splitbill.x_split_bill__mutmut_12": 1,
+     "splitbill.x_split_bill__mutmut_13": 1,
+     "splitbill.x_split_bill__mutmut_14": 1,
+     "splitbill.x_split_bill__mutmut_15": 1,
+     "splitbill.x_split_bill__mutmut_16": 1,
+     "splitbill.x_split_bill__mutmut_17": 1,
+     "splitbill.x_split_bill__mutmut_18": 1,
+     "splitbill.x_split_bill__mutmut_19": 1,
+     "splitbill.x_split_bill__mutmut_20": 1,
+     "splitbill.x_split_bill__mutmut_21": 1
+    },
+    "source_span_by_key": {
+     "splitbill.x_split_bill__mutmut_1": [
+      6,
+      13,
+      6,
+      17
+     ],
+     "splitbill.x_split_bill__mutmut_2": [
+      6,
+      16,
+      6,
+      17
+     ],
+     "splitbill.x_split_bill__mutmut_3": [
+      7,
+      14,
+      7,
+      53
+     ],
+     "splitbill.x_split_bill__mutmut_4": [
+      7,
+      25,
+      7,
+      52
+     ],
+     "splitbill.x_split_bill__mutmut_5": [
+      7,
+      25,
+      7,
+      52
+     ],
+     "splitbill.x_split_bill__mutmut_6": [
+      8,
+      18,
+      8,
+      22
+     ],
+     "splitbill.x_split_bill__mutmut_7": [
+      8,
+      21,
+      8,
+      22
+     ],
+     "splitbill.x_split_bill__mutmut_8": [
+      9,
+      14,
+      9,
+      54
+     ],
+     "splitbill.x_split_bill__mutmut_9": [
+      9,
+      25,
+      9,
+      53
+     ],
+     "splitbill.x_split_bill__mutmut_10": [
+      9,
+      25,
+      9,
+      53
+     ],
+     "splitbill.x_split_bill__mutmut_11": [
+      10,
+      4,
+      10,
+      45
+     ],
+     "splitbill.x_split_bill__mutmut_12": [
+      10,
+      18,
+      10,
+      45
+     ],
+     "splitbill.x_split_bill__mutmut_13": [
+      10,
+      18,
+      10,
+      45
+     ],
+     "splitbill.x_split_bill__mutmut_14": [
+      10,
+      18,
+      10,
+      45
+     ],
+     "splitbill.x_split_bill__mutmut_15": [
+      10,
+      18,
+      10,
+      45
+     ],
+     "splitbill.x_split_bill__mutmut_16": [
+      11,
+      11,
+      11,
+      57
+     ],
+     "splitbill.x_split_bill__mutmut_17": [
+      11,
+      11,
+      11,
+      29
+     ],
+     "splitbill.x_split_bill__mutmut_18": [
+      11,
+      12,
+      11,
+      20
+     ],
+     "splitbill.x_split_bill__mutmut_19": [
+      11,
+      19,
+      11,
+      20
+     ],
+     "splitbill.x_split_bill__mutmut_20": [
+      11,
+      32,
+      11,
+      57
+     ],
+     "splitbill.x_split_bill__mutmut_21": [
+      11,
+      42,
+      11,
+      56
+     ]
+    }
+   }
+  },
+  "changes": {},
+  "stats": {
+   "killed": 21,
+   "survived": 0,
+   "total": 21,
+   "no_tests": 0,
+   "skipped": 0,
+   "suspicious": 0,
+   "timeout": 0,
+   "check_was_interrupted_by_user": 0,
+   "segfault": 0
+  }
+ },
+ "suppressions": []
+}

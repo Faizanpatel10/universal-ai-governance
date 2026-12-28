@@ -1,0 +1,21 @@
+{
+  "requirement": "PARCEL-1",
+  "status": "complete",
+  "statement": "Parcels are counted correctly.",
+  "evidence": [
+    "records/tests-PARCEL-1.json",
+    "records/mutation-PARCEL-1.json"
+  ],
+  "tests": {
+    "ran": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "mutation": {
+    "killed": 11,
+    "survived": 0,
+    "timeout": 2,
+    "reviewed_equivalent": 0
+  }
+}

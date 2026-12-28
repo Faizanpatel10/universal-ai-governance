@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Completion-claim gate: the machine-checked part of Superpowers' verification-before-completion.
 
-    check_completion.py run --project DIR --requirement ID --out NAME -- COMMAND...
+    check_completion.py run --project DIR --requirement ID --out NAME [--results FORMAT:FILE] -- COMMAND...
     check_completion.py check --project DIR CLAIM.json [--json]
 
 run executes a verification command inside the project, keeps its full output and records
 the exit code, the tests the output says ran, and a digest of the project's files before and
-after. check accepts a completion claim only when evidence of that kind supports all of it:
+after. With --results it also keeps the machine-readable file the command wrote (FORMAT is one of
+pytest-junit, mocha-json, vstest-trx, mutation, properties; see test_results.py) and judges that
+file instead of the output. FILE is relative to the project and must be under records/. check
+accepts a completion claim only when evidence of that kind supports all of it:
 
   E_UNSUPPORTED_CLAIM  the requirement is not approved, or the claim says something else
   E_NO_EVIDENCE        no evidence, a missing record or log, or a log that was altered
@@ -14,8 +17,16 @@ after. check accepts a completion claim only when evidence of that kind supports
   E_COMMAND_FAILED     the verification command exited non-zero
   E_CONTRADICTION      exit code, log, recorded counts and claimed counts disagree
   E_TESTS_NOT_RUN      no tests ran, a test was skipped, or a required test did not pass
+  E_CHECK_MISSING      a check in required_checks (mutation, properties) has no evidence in the claim
+  E_TOOL_UNAVAILABLE   the tool could not be run, so there is no result
   E_STALE              project files changed after the evidence was recorded
   E_NO_FAILING_FIRST   a red_green requirement without a recorded failing run before the change
+
+and the codes of test_results.py for mutation and property reports, among them E_MUTANT_SURVIVED
+and E_INCONCLUSIVE. Their policy is read from the project's uag-profile.json, not from the claim.
+A skipped test is accepted only if requirements.json lists it with a reason in the requirement's
+allowed_skips, and it is still reported as skipped, never as passed. A test in required_tests may never
+be skipped, in any cited run, even if allowed_skips names it.
 
 Exit codes. check: 0 ACCEPTED, 1 REJECTED, 2 unreadable input. run: 0 the command exited 0,
 1 it did not, 2 it could not be started.
@@ -26,7 +37,7 @@ in 01-ai-governance/integrations/upstreams.lock.json. The skill text is an instr
 agent; this script is the part that a machine checks.
 
 Limits: records and logs are ordinary files, so a hand-written record with a consistent log is
-accepted. Only unittest's verbose output is understood. The gate does not judge whether the tests
+accepted. Only unittest's verbose output and the formats named above are understood. The gate does not judge whether the tests
 are meaningful or whether the requirement is the right one.
 """
 import argparse
@@ -38,6 +49,9 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+import test_integrity
+import test_results
 
 RECORDS = "records"
 REQUIREMENTS = "requirements.json"
@@ -98,10 +112,23 @@ def redact(text, project):
     return "".join(line.rstrip() + "\n" for line in text.splitlines())
 
 
-def run(project, requirement, out, command):
+def results_path(project, value):
+    """(format, path) of a --results argument, or ValueError."""
+    form, _, name = value.partition(":")
+    if form not in test_results.TEST_FORMATS + test_results.REPORT_FORMATS:
+        raise ValueError(f"unsupported result format {form!r}")
+    if Path(name).parts[:1] != (RECORDS,) or ".." in Path(name).parts or len(Path(name).parts) < 2:
+        raise ValueError(f"the result file must be under {RECORDS}/")
+    return form, project / name
+
+
+def run(project, requirement, out, command, results=None):
     project = Path(project).resolve()
     records = project / RECORDS
     records.mkdir(exist_ok=True)
+    form, result_file = results_path(project, results) if results else (None, None)
+    if result_file:
+        result_file.unlink(missing_ok=True)  # only a file this command writes may count
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     before, started = project_digest(project), now()
     try:
@@ -112,7 +139,7 @@ def run(project, requirement, out, command):
     finished, after = now(), project_digest(project)
     log = redact(done.stdout + done.stderr, project)
     (records / f"{out}.log").write_text(log, encoding="utf-8")
-    parsed = parse_unittest(log)
+    parsed = None if form else parse_unittest(log)
     record = {
         "schema": SCHEMA, "requirement": requirement, "command": command, "exit_code": done.returncode,
         "started_at": started, "finished_at": finished, "project_digest": before,
@@ -120,9 +147,22 @@ def run(project, requirement, out, command):
         "log_sha256": sha256(log.encode("utf-8")),
         "tests": parsed and {"framework": "unittest", **parsed},
     }
+    if form:
+        record["results"] = {"format": form, "file": None, "sha256": None}
+        if result_file.is_file():
+            text = redact(result_file.read_text(encoding="utf-8-sig"), project)
+            result_file.write_text(text, encoding="utf-8")
+            record["results"].update(file=result_file.relative_to(project).as_posix(), sha256=sha256(text.encode("utf-8")))
+            if form in test_results.TEST_FORMATS:
+                try:
+                    parsed = test_results.read_tests(form, text)
+                    record["tests"] = {"framework": form, **parsed}
+                except test_results.Unsupported as exc:
+                    print(f"unusable result file: {exc}", file=sys.stderr)
     (records / f"{out}.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    print(f"recorded {RECORDS}/{out}.json: exit {done.returncode}, "
-          f"{parsed['counts']['ran'] if parsed else 'no'} tests reported")
+    reported = f"{form} report {'kept' if record['results']['file'] else 'MISSING'}" if form in test_results.REPORT_FORMATS \
+        else f"{parsed['counts']['ran'] if parsed else 'no'} tests reported"
+    print(f"recorded {RECORDS}/{out}.json: exit {done.returncode}, {reported}")
     return 0 if done.returncode == 0 else 1
 
 
@@ -143,7 +183,57 @@ def read_evidence(project, ref):
         return None, None, [("E_NO_EVIDENCE", f"{ref}: not a completion evidence record")]
     if sha256(log_text.encode("utf-8")) != record.get("log_sha256"):
         return None, None, [("E_NO_EVIDENCE", f"{ref}: the log is not the one recorded (altered or replaced)")]
-    return record, parse_unittest(log_text), []
+    if "results" not in record:
+        return record, parse_unittest(log_text), []
+    return read_results(project, ref, record)
+
+
+def read_results(project, ref, record):
+    """As read_evidence, for a record with a result file. parsed is None for a mutation or property
+    report; judge_report judges those."""
+    kept = record["results"] if isinstance(record["results"], dict) else {}
+    form, name = kept.get("format"), kept.get("file")
+    if not isinstance(name, str) or Path(name).is_absolute() or ".." in Path(name).parts:
+        return None, None, [("E_NO_EVIDENCE", f"{ref}: the command wrote no result file")]
+    try:
+        text = (project / name).read_text(encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        return None, None, [("E_NO_EVIDENCE", f"{ref}: {name} is missing or unreadable ({type(exc).__name__})")]
+    if sha256(text.encode("utf-8")) != kept.get("sha256"):
+        return None, None, [("E_NO_EVIDENCE", f"{ref}: {name} is not the file recorded (altered or replaced)")]
+    blocked = blocked_reason(text)
+    if blocked:
+        return None, None, [("E_TOOL_UNAVAILABLE", f"{ref}: {blocked}")]
+    if form in test_results.REPORT_FORMATS:
+        return record, None, []
+    try:
+        return record, test_results.read_tests(form, text), []
+    except test_results.Unsupported as exc:
+        return None, None, [("E_NO_EVIDENCE", f"{ref}: {name}: {exc}")]
+
+
+def blocked_reason(text):
+    """Why test_integrity.py could not run its tool, or None. Test reports in XML are never that."""
+    try:
+        return json.loads(text).get("blocked")
+    except (ValueError, AttributeError):
+        return None
+
+
+def judge_report(project, ref, record):
+    """Problems with a mutation or property report, judged again from the report and today's policy."""
+    form = record["results"]["format"]
+    testing, problems = test_integrity.load_testing(project)
+    if problems:
+        return [(code, f"{ref}: {detail}") for code, detail in problems], None
+    try:
+        verdict, found, counts = test_results.judge(form, (project / record["results"]["file"]).read_text(encoding="utf-8"),
+                                                    testing.get(form, {}))
+    except test_results.Unsupported as exc:
+        return [("E_NO_EVIDENCE", f"{ref}: {exc}")], None
+    if test_results.EXIT_CODES[verdict] != record.get("exit_code"):
+        found.append(("E_CONTRADICTION", f"the report is {verdict}, but the exit code is {record.get('exit_code')}"))
+    return [(code, f"{ref}: {detail}") for code, detail in found], counts
 
 
 def judge_run(ref, record, parsed):
@@ -152,6 +242,7 @@ def judge_run(ref, record, parsed):
     if parsed is None:
         return [("E_TESTS_NOT_RUN", f"{ref}: the log has no unittest summary")]
     counts, outcomes, code = parsed["counts"], parsed["outcomes"], record.get("exit_code")
+    problems += [("E_CONTRADICTION", f"{ref}: {text}") for text in parsed.get("contradictions", [])]
     recorded = (record.get("tests") or {}).get("counts")
     if recorded != counts:
         problems.append(("E_CONTRADICTION", f"{ref}: recorded counts {recorded} differ from the log {counts}"))
@@ -159,9 +250,16 @@ def judge_run(ref, record, parsed):
         problems.append(("E_CONTRADICTION", f"{ref}: log says {parsed['verdict']} but the exit code is {code}"))
     if len(outcomes) != counts["ran"]:
         problems.append(("E_CONTRADICTION", f"{ref}: log reports {counts['ran']} tests but lists {len(outcomes)}"))
-    if record.get("project_digest") != record.get("project_digest_after"):
-        problems.append(("E_STALE", f"{ref}: project files changed while the command ran"))
     return problems
+
+
+def skip_problems(ref, parsed, allowed):
+    """A skipped test needs an approved reason. Nothing makes it a passed one."""
+    skipped = {t for t, result in parsed["outcomes"].items() if result == "skipped"}
+    unexplained = sorted(t for t in skipped if not str(allowed.get(t) or "").strip())
+    if unexplained or parsed["counts"]["skipped"] != len(skipped) or parsed["counts"]["expected_failures"]:
+        return [("E_TESTS_NOT_RUN", f"{ref}: skipped or expected-failure tests are not a pass: {', '.join(unexplained)}")]
+    return []
 
 
 def check(project, claim_path):
@@ -182,12 +280,15 @@ def check(project, claim_path):
     required = spec.get("required_tests") or []
     if not required:
         problems.append(("E_UNSUPPORTED_CLAIM", f"{requirement} lists no required tests, so no claim can be checked"))
+    wanted = set(spec.get("required_checks") or [])
+    if wanted - set(test_results.REPORT_FORMATS):
+        problems.append(("E_UNSUPPORTED_CLAIM", f"{requirement} requires unknown checks {sorted(wanted)}"))
     refs = claim.get("evidence")
     if not isinstance(refs, list) or not refs:
         return "REJECTED", problems + [("E_NO_EVIDENCE", "the claim cites no evidence")], None
 
     current = project_digest(project)
-    passed = set()
+    passed, reported = set(), {}
     summary = None
     for ref in refs:
         record, parsed, found = read_evidence(project, ref)
@@ -200,18 +301,30 @@ def check(project, claim_path):
             problems.append(("E_COMMAND_FAILED", f"{ref}: the command exited {record.get('exit_code')}"))
         if record.get("project_digest") != current:
             problems.append(("E_STALE", f"{ref}: project files changed after it was recorded"))
+        if record.get("project_digest") != record.get("project_digest_after"):
+            problems.append(("E_STALE", f"{ref}: project files changed while the command ran"))
+        form = (record.get("results") or {}).get("format")
+        if form in test_results.REPORT_FORMATS:
+            judged, reported[form] = judge_report(project, ref, record)
+            problems += judged
+            continue
         problems += judge_run(ref, record, parsed)
         if parsed:
             counts = parsed["counts"]
-            if counts["ran"] == 0:
+            if counts["ran"] == counts["skipped"]:
                 problems.append(("E_TESTS_NOT_RUN", f"{ref}: no tests ran"))
-            if counts["skipped"] or counts["expected_failures"]:
-                problems.append(("E_TESTS_NOT_RUN", f"{ref}: skipped or expected-failure tests are not a pass"))
+            optional = {t: why for t, why in (spec.get("allowed_skips") or {}).items() if t not in required}
+            problems += skip_problems(ref, parsed, optional)
             passed |= {t for t, result in parsed["outcomes"].items() if result == "ok"}
             summary = counts
     missing = [t for t in required if t not in passed]
     if missing:
         problems.append(("E_TESTS_NOT_RUN", f"required tests without a passing run: {', '.join(missing)}"))
+    problems += [("E_CHECK_MISSING", f"the claim cites no usable {form} report") for form in sorted(wanted - set(reported))]
+    for form, counts in reported.items():
+        wrong = {k: v for k, v in (claim.get(form) or {}).items() if counts is None or counts.get(k) != v}
+        if wrong:
+            problems.append(("E_CONTRADICTION", f"claimed {form} {wrong} but the evidence shows {counts}"))
     claimed = claim.get("tests")
     if claimed is not None and summary is not None:
         actual = {"ran": summary["ran"], "passed": len(passed),
@@ -221,6 +334,8 @@ def check(project, claim_path):
             problems.append(("E_CONTRADICTION", f"claimed {wrong} but the evidence shows {actual}"))
     if spec.get("red_green"):
         problems += red_problems(project, claim, required, refs)
+    if reported:
+        summary = {"tests": summary, **reported}
     return ("REJECTED" if problems else "ACCEPTED"), problems, summary
 
 
@@ -257,6 +372,7 @@ def main(argv=None):
     runner.add_argument("--project", required=True)
     runner.add_argument("--requirement", required=True)
     runner.add_argument("--out", required=True, help="record name, without extension")
+    runner.add_argument("--results", metavar="FORMAT:FILE", help="the machine-readable file the command writes")
     runner.add_argument("command", nargs=argparse.REMAINDER)
     checker = sub.add_parser("check", help="accept or reject a completion claim")
     checker.add_argument("--project", required=True)
@@ -267,7 +383,10 @@ def main(argv=None):
         command = args.command[1:] if args.command[:1] == ["--"] else args.command
         if not command or not re.fullmatch(r"[\w.-]+", args.out):
             parser.error("give a record name of letters, digits, '.', '-' or '_' and a command after --")
-        return run(args.project, args.requirement, args.out, command)
+        try:
+            return run(args.project, args.requirement, args.out, command, args.results)
+        except ValueError as exc:
+            parser.error(str(exc))
     try:
         verdict, problems, summary = check(args.project, args.claim)
     except ValueError as exc:

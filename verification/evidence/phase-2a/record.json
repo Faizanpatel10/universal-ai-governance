@@ -1,0 +1,1054 @@
+{
+  "schema_version": 1,
+  "phase": "2A",
+  "generator": "scripts/verify_phase2a.py",
+  "started_at": "2026-12-28T11:40:38+00:00",
+  "finished_at": "2026-12-28T11:48:17+00:00",
+  "state": "pre-commit",
+  "commit": "b245f1b73cc9240a49bcc8406fef6225ae592176",
+  "tree_digest": "caaf081108bd6ed9b2c2056b5064d738f6ed43ab932a4c57286123af773832da",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "tools": {
+    "python": "3.14.10",
+    "git": "2.53.0",
+    "node": "v24.22.3",
+    "npm": "11.19.1"
+  },
+  "results": [
+    {
+      "requirement_id": "P2A-AC01",
+      "task_id": "2A.1",
+      "check": "repository_state",
+      "description": "Before an approved commit: the branch is the Phase 2A branch at the approved Phase 1 merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved.",
+      "started_at": "2026-12-28T11:40:39+00:00",
+      "status": "PASS",
+      "command": "git ls-remote origin; git rev-list --all HEAD --not <Phase 1 merge>",
+      "exit_code": 0,
+      "details": {
+        "state": "pre-commit",
+        "branch": "phase-2a/test-integrity",
+        "head": "b245f1b73cc9240a49bcc8406fef6225ae592176",
+        "remote_refs": {
+          "HEAD": "b245f1b73cc9240a49bcc8406fef6225ae592176",
+          "refs/heads/main": "b245f1b73cc9240a49bcc8406fef6225ae592176",
+          "refs/heads/phase-0/repository-foundation": "656ac02ea5312a8e7969a16daafbdb06963b3eb3",
+          "refs/heads/phase-1a/core-ai-governance": "8ead1db77e2e71755caa22d5939fc8424d14c9e6",
+          "refs/heads/phase-1b/specification-governance": "a26bc1e107d1495b3309779f579bc20dfdb08914"
+        },
+        "commits_beyond_phase1": 0
+      },
+      "finished_at": "2026-12-28T11:40:40+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC02",
+      "task_id": "2A.1",
+      "check": "earlier_phases",
+      "description": "In clean clones of their merges the stored Phase 0, 1A and 1B evidence is accepted by its own verifier, with the known manual checks open, and every unit test of the Phase 1 merge passes. The verifiers, criteria, evidence and upstream lock of those phases are unchanged here.",
+      "started_at": "2026-12-28T11:40:39+00:00",
+      "status": "PASS",
+      "command": "verify each earlier merge in a clean clone; compare its verifiers and evidence",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/verify_phase0.py --check (clean clone of the merge 3bffb7e)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/verify_phase1a.py --check (clean clone of the merge 5790ccb)",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "python3 scripts/verify_phase1b.py --check (clean clone of the merge b245f1b)",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "git diff --quiet <Phase 1 merge> -- verifiers, criteria, evidence and lock of Phases 0 and 1",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "phase1_tests": {
+          "ran": 311,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 311,
+          "modules": 12,
+          "defined": 311
+        }
+      },
+      "finished_at": "2026-12-28T11:42:18+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC03",
+      "task_id": "2A.1",
+      "check": "phase1_regression",
+      "description": "The Phase 1 checks that still apply pass, unmodified, on the current files. Those that do not apply are listed with the reason.",
+      "started_at": "2026-12-28T11:42:26+00:00",
+      "status": "PASS",
+      "command": "the unmodified checks of verify_phase1b.py on the current files",
+      "exit_code": 0,
+      "details": {
+        "checks": {
+          "research_recorded": "PASS",
+          "upstream_pins": "PASS",
+          "spec_kit_workflow": "PASS",
+          "gsd_core_workflow": "PASS",
+          "gsd_core_recovery": "PASS",
+          "openspec_workflow": "PASS",
+          "workflow_profile": "PASS",
+          "missing_upstream": "PASS",
+          "offline_exposure": "PASS",
+          "install_uninstall": "PASS",
+          "licensing": "PASS",
+          "superpowers_plugin": "PASS",
+          "completion_gate": "PASS",
+          "agent_instructions": "PASS",
+          "agent_compatibility": "PASS",
+          "claude_code_loading": "PASS",
+          "context7_failure": "PASS",
+          "context7_exposure": "PASS",
+          "phase0_guarantees": "PASS"
+        },
+        "not_applicable": {
+          "repository_state": "names the Phase 1B branch; replaced by this phase's own",
+          "phase1a_baseline": "part of earlier_phases",
+          "phase0_baseline": "part of earlier_phases",
+          "registry_accurate": "allows no Phase 2 integration; replaced by this phase's own",
+          "context7_lookup": "asks a hosted service; the script is unchanged since the merge, see earlier_phases",
+          "unit_tests": "a criterion of its own",
+          "fault_injection": "a criterion of its own",
+          "global_config_unchanged": "a criterion of its own",
+          "fresh_session": "the owner's manual check of Phase 1"
+        }
+      },
+      "finished_at": "2026-12-28T11:43:01+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC04",
+      "task_id": "2A.2",
+      "check": "research_recorded",
+      "description": "For each of the four upstreams the registry records a dated finding for every assessment field, and the integration README states source, version, commit, license, holder, platform and network use as pinned.",
+      "started_at": "2026-12-28T11:40:39+00:00",
+      "status": "PASS",
+      "command": "compare the registry findings and integration READMEs with upstreams.lock.json",
+      "exit_code": 0,
+      "details": {
+        "fields": 9,
+        "entries": [
+          "TEST-07",
+          "TEST-08",
+          "TEST-09",
+          "TEST-10"
+        ]
+      },
+      "finished_at": "2026-12-28T11:40:39+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC05",
+      "task_id": "2A.2",
+      "check": "upstream_pins",
+      "description": "Each tool and every dependency is pinned to an exact version with a hash, no locked npm package has an install script, the cache holds the pinned files, and removing or altering a tool is reported.",
+      "started_at": "2026-12-28T11:40:39+00:00",
+      "status": "PASS",
+      "command": "upstreams.py verify on the real cache, then on removed and altered copies of each",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py verify --cache <cache> TEST-07 TEST-08 TEST-09 TEST-10",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "pins": {
+          "TEST-07": [
+            "5.2.0",
+            "66294b6cc0c2e924fa03e974d62c09b9ed82c6da"
+          ],
+          "TEST-08": [
+            "3.10.0",
+            "b533ee208f1c6e84e39f240e41c4d0d6b02ba002"
+          ],
+          "TEST-09": [
+            "10.3.0",
+            "5e55519553f447357b271a80fb38133e25a99b27"
+          ],
+          "TEST-10": [
+            "6.179.0",
+            "fc3219318476d7782c13184865b0cbaedc9274fc"
+          ]
+        },
+        "wheels": {
+          "TEST-08": 21,
+          "TEST-10": 7
+        },
+        "npm_packages": 214,
+        "nuget_packages": 12,
+        "negatives": {
+          "TEST-07": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: tool/tools/net10.0/any/Stryker.CLI.dll"
+            ]
+          },
+          "TEST-08": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: mutmut/stats.py"
+            ]
+          },
+          "TEST-09": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: @stryker-mutator/core/bin/stryker.js"
+            ]
+          },
+          "TEST-10": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: hypothesis/core.py"
+            ]
+          }
+        }
+      },
+      "finished_at": "2026-12-28T11:40:39+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC06",
+      "task_id": "2A.3",
+      "check": "stryker_net",
+      "description": "Real Stryker.NET runs on the C# sample. The good suite passes, kills the mutants and fails on the broken code; the weak suite passes on both, and its surviving mutants make the run exit 1. The one equivalent mutant is reported as reviewed, not as killed.",
+      "started_at": "2026-12-28T11:40:39+00:00",
+      "status": "PASS",
+      "command": "scripts/test_integrity.py tests and mutate on examples/test-integrity/dotnet and its weak and broken variants",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-dotnet-weak --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-dotnet --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-dotnet-broken --cache <cache> --report records/tests.out",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-dotnet --cache <cache> --report records/mutate.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-dotnet-broken-weak --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-dotnet-weak --cache <cache> --report records/mutate.out",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "tests": {
+          "good suite": {
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "weak suite": {
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "good suite, broken code": {
+            "ran": 3,
+            "failures": 1,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "weak suite, broken code": {
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          }
+        },
+        "mutation": {
+          "good suite, mutated": {
+            "verdict": "PASS",
+            "counts": {
+              "killed": 10,
+              "survived": 1,
+              "no_coverage": 0,
+              "timeout": 0,
+              "inconclusive": 0,
+              "ignored": 1,
+              "invalid": 0,
+              "reviewed_equivalent": 1,
+              "reviewed_timeout": 0,
+              "detected_percent": 100.0
+            },
+            "problems": []
+          },
+          "weak suite, mutated": {
+            "verdict": "FAIL",
+            "counts": {
+              "killed": 6,
+              "survived": 5,
+              "no_coverage": 0,
+              "timeout": 0,
+              "inconclusive": 0,
+              "ignored": 1,
+              "invalid": 0,
+              "reviewed_equivalent": 1,
+              "reviewed_timeout": 0,
+              "detected_percent": 60.0
+            },
+            "problems": [
+              "E_MUTANT_SURVIVED: LateFees/LateFee.cs:13 'daysLate <= GraceDays' -> 'daysLate < GraceDays' (survived)",
+              "E_MUTANT_SURVIVED: LateFees/LateFee.cs:17 '(daysLate - GraceDays) * PerDay' -> '(daysLate - GraceDays) / PerDay' (survived)",
+              "E_MUTANT_SURVIVED: LateFees/LateFee.cs:17 'daysLate - GraceDays' -> 'daysLate + GraceDays' (survived)",
+              "E_MUTANT_SURVIVED: LateFees/LateFee.cs:18 'fee > Cap ? Cap : fee' -> '(true?Cap :fee)' (survived)"
+            ]
+          }
+        }
+      },
+      "finished_at": "2026-12-28T11:42:26+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC07",
+      "task_id": "2A.3",
+      "check": "mutmut",
+      "description": "Real Mutmut runs on the Python sample. The good suite passes, kills the mutants and fails on the broken code; the weak suite, whose assertions compare the code with itself, passes on both, and its surviving mutants make the run exit 1 although Mutmut exits 0.",
+      "started_at": "2026-12-28T11:40:39+00:00",
+      "status": "PASS",
+      "command": "scripts/test_integrity.py tests and mutate on examples/test-integrity/python and its weak and broken variants",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-python-weak --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-python --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-python-broken --cache <cache> --report records/tests.out",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-python --cache <cache> --report records/mutate.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-python-broken-weak --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-python-weak --cache <cache> --report records/mutate.out",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "tests": {
+          "good suite": {
+            "ran": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "weak suite": {
+            "ran": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "good suite, broken code": {
+            "ran": 5,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "weak suite, broken code": {
+            "ran": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          }
+        },
+        "mutation": {
+          "good suite, mutated": {
+            "verdict": "PASS",
+            "counts": {
+              "killed": 21,
+              "survived": 0,
+              "no_coverage": 0,
+              "timeout": 0,
+              "inconclusive": 0,
+              "ignored": 0,
+              "invalid": 0,
+              "reviewed_equivalent": 0,
+              "reviewed_timeout": 0,
+              "detected_percent": 100.0
+            },
+            "problems": []
+          },
+          "weak suite, mutated": {
+            "verdict": "FAIL",
+            "counts": {
+              "killed": 13,
+              "survived": 8,
+              "no_coverage": 0,
+              "timeout": 0,
+              "inconclusive": 0,
+              "ignored": 0,
+              "invalid": 0,
+              "reviewed_equivalent": 0,
+              "reviewed_timeout": 0,
+              "detected_percent": 61.9
+            },
+            "problems": [
+              "E_MUTANT_SURVIVED: splitbill.py:7 'raise ValueError(\"people must be at least 1\")' -> 'raise ValueError(None)' (survived)",
+              "E_MUTANT_SURVIVED: splitbill.py:7 'raise ValueError(\"people must be at least 1\")' -> 'raise ValueError(\"XXpeople must be at least 1XX\")' (survived)",
+              "E_MUTANT_SURVIVED: splitbill.py:7 'raise ValueError(\"people must be at least 1\")' -> 'raise ValueError(\"PEOPLE MUST BE AT LEAST 1\")' (survived)",
+              "E_MUTANT_SURVIVED: splitbill.py:9 'raise ValueError(\"total must not be negative\")' -> 'raise ValueError(None)' (survived)",
+              "E_MUTANT_SURVIVED: splitbill.py:9 'raise ValueError(\"total must not be negative\")' -> 'raise ValueError(\"XXtotal must not be negativeXX\")' (survived)",
+              "E_MUTANT_SURVIVED: splitbill.py:9 'raise ValueError(\"total must not be negative\")' -> 'raise ValueError(\"TOTAL MUST NOT BE NEGATIVE\")' (survived)",
+              "E_MUTANT_SURVIVED: splitbill.py:11 'return [base + 1] * extra + [base] * (people - extra)' -> 'return [base - 1] * extra + [base] * (people - extra)' (survived)",
+              "E_MUTANT_SURVIVED: splitbill.py:11 'return [base + 1] * extra + [base] * (people - extra)' -> 'return [base + 2] * extra + [base] * (people - extra)' (survived)"
+            ]
+          }
+        }
+      },
+      "finished_at": "2026-12-28T11:41:15+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC08",
+      "task_id": "2A.3",
+      "check": "stryker_js",
+      "description": "Real StrykerJS runs with Mocha on the TypeScript sample. The good suite passes, kills the mutants and fails on the broken code; the weak suite passes on both, and its surviving mutants make the run exit 1. Timeouts are counted apart and never as killed.",
+      "started_at": "2026-12-28T11:40:40+00:00",
+      "status": "PASS",
+      "command": "scripts/test_integrity.py tests and mutate on examples/test-integrity/javascript and its weak and broken variants",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-javascript --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-javascript-weak --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-javascript-broken --cache <cache> --report records/tests.out",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py tests --project <tmp>/sample-javascript-broken-weak --cache <cache> --report records/tests.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-javascript --cache <cache> --report records/mutate.out",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-javascript-weak --cache <cache> --report records/mutate.out",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "tests": {
+          "good suite": {
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "weak suite": {
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "good suite, broken code": {
+            "ran": 4,
+            "failures": 1,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          },
+          "weak suite, broken code": {
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected_failures": 0,
+            "unexpected_successes": 0
+          }
+        },
+        "mutation": {
+          "good suite, mutated": {
+            "verdict": "PASS",
+            "counts": {
+              "killed": 11,
+              "survived": 0,
+              "no_coverage": 0,
+              "timeout": 2,
+              "inconclusive": 0,
+              "ignored": 0,
+              "invalid": 0,
+              "reviewed_equivalent": 0,
+              "reviewed_timeout": 2,
+              "detected_percent": 84.6
+            },
+            "problems": []
+          },
+          "weak suite, mutated": {
+            "verdict": "FAIL",
+            "counts": {
+              "killed": 8,
+              "survived": 3,
+              "no_coverage": 0,
+              "timeout": 2,
+              "inconclusive": 0,
+              "ignored": 0,
+              "invalid": 0,
+              "reviewed_equivalent": 0,
+              "reviewed_timeout": 2,
+              "detected_percent": 61.5
+            },
+            "problems": [
+              "E_MUTANT_SURVIVED: src/parcels.ts:6 '\"weight must not be negative\"' -> '\"\"' (survived)",
+              "E_MUTANT_SURVIVED: src/parcels.ts:10 'left > 0' -> 'left >= 0' (survived)",
+              "E_MUTANT_SURVIVED: src/parcels.ts:12 'parcels += 1' -> 'parcels -= 1' (survived)"
+            ]
+          }
+        },
+        "timeouts_confirmed": {
+          "unchanged": {
+            "passes": 4
+          },
+          "'{\\n    left -= maxGrams;\\n    parcels += 1;\\n  }' -> '{}'": {
+            "passes": 2,
+            "never finishes": 2
+          },
+          "'left -= maxGrams' -> 'left += maxGrams'": {
+            "passes": 2,
+            "never finishes": 2
+          }
+        }
+      },
+      "finished_at": "2026-12-28T11:41:06+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC09",
+      "task_id": "2A.3",
+      "check": "hypothesis",
+      "description": "Real Hypothesis runs properties taken from the requirement. They pass on the good code; on the broken code they fail with exit 1 and the same smallest example for several seeds, a seed gives the same result twice, and the printed decorator replays the failure. Properties that compare the code with itself miss the defect.",
+      "started_at": "2026-12-28T11:41:06+00:00",
+      "status": "PASS",
+      "command": "scripts/test_integrity.py properties on examples/test-integrity/python and its variants, with several seeds",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python --cache <cache> --report records/properties.out --seed 0",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python-broken --cache <cache> --report records/seed-0.out --seed 0",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python-broken --cache <cache> --report records/seed-0-again.out --seed 0",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python-broken --cache <cache> --report records/seed-1.out --seed 1",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python-broken --cache <cache> --report records/seed-2.out --seed 2",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/replayed-on-broken-code --cache <cache> --report records/properties.out --seed 0",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/replayed-on-good-code --cache <cache> --report records/properties.out --seed 0",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python-broken-weak --cache <cache> --report records/properties.out --seed 0",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "examples": {
+          "tests/test_splitbill.py::test_shares_add_up_to_the_total": 100,
+          "tests/test_splitbill.py::test_everyone_gets_one_share_and_shares_differ_by_at_most_a_cent": 100,
+          "tests/test_splitbill.py::test_a_bill_needs_someone_to_pay_it": 100,
+          "tests/test_splitbill.py::test_a_negative_total_is_refused": 100
+        },
+        "counterexamples": {
+          "seed 0": "test_shares_add_up_to_the_total(\n    total=1,\n    people=2,\n)",
+          "seed 0 again": "test_shares_add_up_to_the_total(\n    total=1,\n    people=2,\n)",
+          "seed 1": "test_shares_add_up_to_the_total(\n    total=1,\n    people=2,\n)",
+          "seed 2": "test_shares_add_up_to_the_total(\n    total=1,\n    people=2,\n)",
+          "replayed on broken code": "assert 0 == 1",
+          "replayed on good code": "DidNotReproduce"
+        },
+        "reproduce": "@reproduce_failure('6.179.0', b'AEEBQQI=')"
+      },
+      "finished_at": "2026-12-28T11:41:53+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC10",
+      "task_id": "2A.4",
+      "check": "completion_claims",
+      "description": "The completion gate accepts the recorded claims of the three samples and a claim from fresh real runs. It rejects claims from real runs with broken code, a weak suite, no mutation evidence and tools that are not installed, each for that reason.",
+      "started_at": "2026-12-28T11:41:15+00:00",
+      "status": "PASS",
+      "command": "scripts/check_completion.py on the recorded claims, then on claims from fresh real runs",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/test-integrity/python <repo>/examples/test-integrity/python/claims/SPLIT-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/test-integrity/javascript <repo>/examples/test-integrity/javascript/claims/PARCEL-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/test-integrity/dotnet <repo>/examples/test-integrity/dotnet/claims/FEE-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/sample-python <tmp>/sample-python/claims/new.json --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/partial <tmp>/partial/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/absent <tmp>/absent/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/sample-python-weak <tmp>/sample-python-weak/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/sample-python-broken <tmp>/sample-python-broken/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "rejected": {
+          "good code and suite": [],
+          "no mutation evidence": [
+            "E_CHECK_MISSING"
+          ],
+          "tools not installed": [
+            "E_CHECK_MISSING",
+            "E_TESTS_NOT_RUN",
+            "E_TOOL_UNAVAILABLE"
+          ],
+          "weak suite": [
+            "E_COMMAND_FAILED",
+            "E_MUTANT_SURVIVED"
+          ],
+          "broken code": [
+            "E_COMMAND_FAILED",
+            "E_CONTRADICTION",
+            "E_INCONCLUSIVE",
+            "E_NO_MUTANTS",
+            "E_PROPERTY_FAILED",
+            "E_TESTS_NOT_RUN",
+            "E_TOOL_FAILED"
+          ]
+        }
+      },
+      "finished_at": "2026-12-28T11:42:23+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC11",
+      "task_id": "2A.5",
+      "check": "testing_profile",
+      "description": "Each sample's profile selects only tools of its language, and a profile may select none. A tool of another language, a language the project lacks and a tool that is not installed are rejected.",
+      "started_at": "2026-12-28T11:41:53+00:00",
+      "status": "PASS",
+      "command": "scripts/test_integrity.py profile on the samples and on unsuitable selections",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <repo>/examples/test-integrity/python --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <repo>/examples/test-integrity/javascript --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <repo>/examples/test-integrity/dotnet --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/profile-Mutmut-for-NET/dotnet",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/profile-Hypothesis-for-JavaScript/javascript",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/profile-StrykerJS-for-Python/python",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/profile-a-language-the-project-lacks/python",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/profile-a-tool-that-is-not-installed/python --cache <tmp>/empty-cache",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/profile-none/python",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "rejected": {
+          "Mutmut for .NET": "E_INCOMPATIBLE_TOOL",
+          "Hypothesis for JavaScript": "E_INCOMPATIBLE_TOOL",
+          "StrykerJS for Python": "E_INCOMPATIBLE_TOOL",
+          "a language the project lacks": "E_LANGUAGE_ABSENT",
+          "a tool that is not installed": "E_MISSING_DEPENDENCY"
+        }
+      },
+      "finished_at": "2026-12-28T11:42:12+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC12",
+      "task_id": "2A.5",
+      "check": "unavailable_tool",
+      "description": "With a tool absent, or with one of its pinned files altered, the run reports BLOCKED with the reason and exits 2. It never gives a result.",
+      "started_at": "2026-12-28T11:42:12+00:00",
+      "status": "PASS",
+      "command": "scripts/test_integrity.py with each tool absent and with one of its files altered",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-dotnet --cache <tmp>/empty-cache --report records/TEST-07-absent.out",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-dotnet --cache <tmp>/altered-TEST-07 --report records/TEST-07-altered.out",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-python --cache <tmp>/empty-cache --report records/TEST-08-absent.out",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-python --cache <tmp>/altered-TEST-08 --report records/TEST-08-altered.out",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-javascript --cache <tmp>/empty-cache --report records/TEST-09-absent.out",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/test_integrity.py mutate --project <tmp>/sample-javascript --cache <tmp>/altered-TEST-09 --report records/TEST-09-altered.out",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python --cache <tmp>/empty-cache --report records/TEST-10-absent.out --seed 0",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/test_integrity.py properties --project <tmp>/sample-python --cache <tmp>/altered-TEST-10 --report records/TEST-10-altered.out --seed 0",
+            "exit_code": 2,
+            "expected": 2
+          }
+        ]
+      },
+      "finished_at": "2026-12-28T11:42:17+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC13",
+      "task_id": "2A.2",
+      "check": "licensing",
+      "description": "Each license file is the recorded one, the notices name version and holder, the declared npm licenses are all reviewed ones, no upstream file is copied into the repository, and a planted copy is reported.",
+      "started_at": "2026-12-28T11:42:17+00:00",
+      "status": "PASS",
+      "command": "compare licenses and notices with the pins; upstreams.py vendored",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py vendored --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "npm_licenses": {
+          "MIT": 174,
+          "Apache-2.0": 16,
+          "PSF-2.0": 1,
+          "ISC": 11,
+          "CC-BY-4.0": 1,
+          "BSD-3-Clause": 5,
+          "BlueOak-1.0.0": 5,
+          "0BSD": 1
+        },
+        "planted_copy": [
+          "COPIED: core.py is TEST-10 venv/lib/python3.14/site-packages/hypothesis/core.py, with no entry under copied_into_repository"
+        ]
+      },
+      "finished_at": "2026-12-28T11:42:23+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC14",
+      "task_id": "2A.6",
+      "check": "registry_accurate",
+      "description": "The registry is valid. The four integrations claim INTEGRATED and NOT_RUN with this phase's evidence for every step, and every other entry is unchanged since the Phase 1 merge.",
+      "started_at": "2026-12-28T11:42:26+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/validate_inventory.py; compare the entries with the Phase 2A scope",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/validate_inventory.py",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "statuses": {
+          "INTEGRATED": 10,
+          "INVENTORIED": 11
+        }
+      },
+      "finished_at": "2026-12-28T11:42:26+00:00"
+    },
+    {
+      "requirement_id": "P2A-AC15",
+      "task_id": "2A.6",
+      "check": "unit_tests",
+      "description": "Every defined unit test runs and passes. Each test module has a clean summary of its own, and none is skipped.",
+      "started_at": "2026-12-28T11:43:01+00:00",
+      "status": "PASS",
+      "command": "python3 -m unittest -v MODULE, for every module in tests/",
+      "exit_code": 0,
+      "details": {
+        "counts": {
+          "ran": 400,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 400,
+          "modules": 15,
+          "defined": 400
+        }
+      },
+      "finished_at": "2026-12-28T11:43:14+00:00",
+      "artifact": "verification/evidence/phase-2a/logs/unit_tests.log"
+    },
+    {
+      "requirement_id": "P2A-AC16",
+      "task_id": "2A.6",
+      "check": "fault_injection",
+      "description": "For every listed fault, which disables one check, the tests fail by assertion. This covers the listed faults only.",
+      "started_at": "2026-12-28T11:43:14+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/fault_inject.py",
+      "exit_code": 0,
+      "details": {
+        "detected": "180",
+        "injected": "180"
+      },
+      "finished_at": "2026-12-28T11:48:17+00:00",
+      "artifact": "verification/evidence/phase-2a/logs/fault_injection.log"
+    },
+    {
+      "requirement_id": "P2A-AC17",
+      "task_id": "2A.6",
+      "check": "global_config_unchanged",
+      "description": "The configuration outside the repository that is compared, including the places .NET, NuGet and the test tools write to by default, is the same before and after the run.",
+      "started_at": "2026-12-28T11:48:17+00:00",
+      "status": "PASS",
+      "command": "compare configuration outside the repository before and after this run",
+      "exit_code": 0,
+      "details": {
+        "compared": [
+          "global npm packages",
+          "~/.agents",
+          "~/.claude.json MCP servers",
+          "~/.claude/agents",
+          "~/.claude/commands",
+          "~/.claude/gsd-core",
+          "~/.claude/hooks",
+          "~/.claude/plugins/installed_plugins.json",
+          "~/.claude/plugins/known_marketplaces.json",
+          "~/.claude/settings.json",
+          "~/.claude/skills",
+          "~/.codex/config.toml",
+          "~/.config/NuGet",
+          "~/.config/opencode/opencode.json",
+          "~/.config/openspec",
+          "~/.config/specify",
+          "~/.cursor/mcp.json",
+          "~/.dotnet",
+          "~/.gemini/settings.json",
+          "~/.gitconfig",
+          "~/.hypothesis",
+          "~/.local/bin",
+          "~/.local/share/NuGet",
+          "~/.local/share/openspec",
+          "~/.npmrc",
+          "~/.nuget",
+          "~/.nuget/packages",
+          "~/.specify",
+          "~/.stryker-tmp",
+          "~/.templateengine"
+        ]
+      },
+      "finished_at": "2026-12-28T11:48:17+00:00"
+    }
+  ],
+  "artifacts": {
+    "verification/evidence/phase-2a/logs/fault_injection.log": "95d6757f2bb3190be2f1bfce28c210b07134d9e11c13da1562a754ff64753fc5",
+    "verification/evidence/phase-2a/logs/unit_tests.log": "2b69a9d2a421e28892abc4d170937be33efcdfbbfa6a75ea2efe245e7db26178",
+    "verification/evidence/phase-2a/registry/TEST-07-CONFIGURED.json": "db3555dcb8dcc9988a270b7d90c321fdda934c1f7255da947d23d355fbd33940",
+    "verification/evidence/phase-2a/registry/TEST-07-INTEGRATED.json": "56845efa51869ed3fc24c37a8eccbfc78e4a85204189389c2a81b8cb9e6c107a",
+    "verification/evidence/phase-2a/registry/TEST-07-PLANNED.json": "19c7047f6461fdbd1fe8a065efa56554d8faa53d2cca43b64ae6e6184edd4a93",
+    "verification/evidence/phase-2a/registry/TEST-07-RESEARCHED.json": "7e88850ec1e88b92d0289bf886c69760088c79181ff0cd7206ee65c84a70acfd",
+    "verification/evidence/phase-2a/registry/TEST-08-CONFIGURED.json": "9ebc502e33e3a3867595d1cc0a2aa8866f3faccb45f9986921eefe1239709118",
+    "verification/evidence/phase-2a/registry/TEST-08-INTEGRATED.json": "789620407b0134fc0bb32aaf13b64e46679a1e1abb08590e107f6df07fb81acd",
+    "verification/evidence/phase-2a/registry/TEST-08-PLANNED.json": "89d3c92f71ef214b9c80f63e3c9268d80cf2d251077298e8a8582ce1dea8a8f5",
+    "verification/evidence/phase-2a/registry/TEST-08-RESEARCHED.json": "1aeb29ceb77dba4ce5cf5ce40a763a051dcbec55d4e01c62d34e44662f74a526",
+    "verification/evidence/phase-2a/registry/TEST-09-CONFIGURED.json": "d243fd10f244ac894a3c30ca2f8ce13a50764b5795c6c38a1e01850aba844249",
+    "verification/evidence/phase-2a/registry/TEST-09-INTEGRATED.json": "6201f3d0cc9381ad77b11e79d2739ab936ae8a712cfd4fa8a4b049ee52f6284a",
+    "verification/evidence/phase-2a/registry/TEST-09-PLANNED.json": "ef4417766db6c207c00cb56f61b9994bc15763585513b4e27543ff6e6d8b6d1e",
+    "verification/evidence/phase-2a/registry/TEST-09-RESEARCHED.json": "0f1afbc6814596dcde9e5a1251d4e996d3eccf6bc43af15aac12d55477309962",
+    "verification/evidence/phase-2a/registry/TEST-10-CONFIGURED.json": "7ce74af70f93dc73573f4310632ea0704d8093d117057effbb1276fdeac8f022",
+    "verification/evidence/phase-2a/registry/TEST-10-INTEGRATED.json": "59ac1a0f3cecadc946a46352c7beac578fa5e9e6787175454ea4f99369f29ed3",
+    "verification/evidence/phase-2a/registry/TEST-10-PLANNED.json": "ef6f9c9210de1c69c59cec8b7856746cc27fd964d5fbc95422a24075a6e9348b",
+    "verification/evidence/phase-2a/registry/TEST-10-RESEARCHED.json": "b3be7d03ecc2a5aedfabb5a58d775e417149c86a4df62cc2fadc25a3615939c4"
+  },
+  "summary": {
+    "PASS": 17
+  },
+  "verdict": "VERIFIED_PASS",
+  "scope": "TEST-07 to TEST-10, and the Phase 0 and Phase 1 guarantees that still apply.",
+  "limitations": [
+    "Verifier, adapters and samples share an author; this is not independent verification.",
+    "Evidence is not tamper-proof.",
+    "The samples are minimal: one module per language.",
+    "A reviewed equivalent mutant or timeout is a judgement by the implementing agent.",
+    "Mutation testing shows which changes to the code the tests notice, not that the requirements are right.",
+    "Secret scanning is not comprehensive.",
+    "Only the platform named here was tested."
+  ],
+  "human_approval": null
+}

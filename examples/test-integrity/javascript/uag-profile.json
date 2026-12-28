@@ -1,0 +1,17 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "testing": {
+    "languages": ["javascript"],
+    "tools": ["stryker-js"],
+    "mutation": {
+      "files": ["src/parcels.ts"],
+      "min_mutants": 8,
+      "reviewed": [
+        {"file": "src/parcels.ts", "original": "{\n    left -= maxGrams;\n    parcels += 1;\n  }", "replacement": "{}", "as": "timeout", "reason": "Without its body the loop never changes left, so parcelCount never returns for a weight above 0. No assertion can see a value."},
+        {"file": "src/parcels.ts", "original": "left -= maxGrams", "replacement": "left += maxGrams", "as": "timeout", "reason": "left only grows, so parcelCount never returns for a weight above 0. No assertion can see a value."}
+      ]
+    }
+  }
+}
