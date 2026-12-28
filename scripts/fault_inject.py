@@ -39,6 +39,9 @@ W = ("scripts/verify_phase1a.py", "test_verify_phase1a")
 P = ("scripts/workflow_profile.py", "test_workflow_profile")
 T = ("scripts/spec_trace.py", "test_spec_trace")
 B = ("scripts/verify_phase1b.py", "test_verify_phase1b")
+R = ("scripts/test_results.py", "test_result_formats")
+I = ("scripts/test_integrity.py", "test_integrity_tools")
+D = ("scripts/verify_phase2a.py", "test_verify_phase2a")
 
 # (description, target, exact original text, replacement)
 FAULTS = [
@@ -160,7 +163,8 @@ FAULTS = [
     ("failed command accepted by the gate", G, 'if record.get("exit_code") != 0:', "if False:"),
     ("altered log accepted by the gate", G, 'if sha256(log_text.encode("utf-8")) != record.get("log_sha256"):', "if False:"),
     ("required test left unrun", G, "    if missing:\n", "    if False:\n"),
-    ("skipped test accepted by the gate", G, 'if counts["skipped"] or counts["expected_failures"]:', "if False:"),
+    ("skipped test accepted by the gate", G,
+     '    if unexplained or parsed["counts"]["skipped"] != len(skipped) or parsed["counts"]["expected_failures"]:', "    if False:"),
     ("red run not required", G, '    if spec.get("red_green"):\n', "    if False:\n"),
     ("evidence for another requirement accepted", G, 'if record.get("requirement") != requirement:', "if False:"),
     ("recorded counts not compared with the log", G, "if recorded != counts:", "if False:"),
@@ -225,6 +229,47 @@ FAULTS = [
      "return None"),
     ("default write locations not compared", B, '(".agents", ".config/openspec", ".local/share/openspec",', '(".config/openspec",'),
     ("failed Phase 1B check supports a status", B, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
+    # Phase 2A: reading and judging results
+    ("surviving mutant accepted", R, '        if mutant["state"] in OPEN:', "        if False:"),
+    ("timeout counted as killed", R, '"Timeout": "timeout",', '"Timeout": "killed",'),
+    ("pytest crash counted as killed", R, 'MUTMUT_STATES = {1: "killed",', 'MUTMUT_STATES = {1: "killed", 3: "killed",'),
+    ("review of a mutant in another state accepted", R, '        elif mutants[found[0]]["state"] not in wanted:', "        elif False:"),
+    ("mutant hidden by a comment accepted", R, 'problems.append(("E_IGNORED", f"{place}', 'str(("E_IGNORED", f"{place}'),
+    ("run without mutants accepted", R, '    if conclusive < max(1, policy.get("min_mutants", 1)):', "    if False:"),
+    ("failed mutation tool accepted", R, '    if report.get("tool_exit_code") != 0:', "    if False:"),
+    ("contradictory mutation totals accepted", R, '[("E_CONTRADICTION", text) for text in contradictions]', "[]"),
+    ("contradictory test counts accepted", R, "for name, value in declared.items() if counts[name] != value]",
+     "for name, value in declared.items() if False]"),
+    ("failing property accepted", R, '        if p["failed"] or p["outcome"] == "failed":', "        if False:"),
+    ("too few examples accepted", R, '        elif p["passed"] < least:', "        elif False:"),
+    ("required property that did not run accepted", R, 'for name in policy.get("required", []) if name not in found]',
+     'for name in policy.get("required", []) if False]'),
+    # Phase 2A: running the tools
+    ("tool of another language accepted", I, '        elif not any(tool in LANGUAGES[name]["tools"] for name in known):', "        elif False:"),
+    ("unavailable tool accepted", I, "            problems += [(\"E_MISSING_DEPENDENCY\"", "            str() or [(\"E_MISSING_DEPENDENCY\""),
+    ("runner exit code ignored", I, 'if (parsed["verdict"] == "OK") != (code == 0):', "if False:"),
+    ("verdict lost in the exit code", I, "    return results.EXIT_CODES[verdict]", "    return 0"),
+    ("tools write to the shared temporary directory", I, '"TMPDIR": str(self.tmp / "temp"),', '"TMPDIR": "/tmp",'),
+    # Phase 2A: machine-readable evidence for completion claims
+    ("missing mutation evidence accepted", G, "for form in sorted(wanted - set(reported))]", "for form in []]"),
+    ("result file of an earlier run accepted", G, "        result_file.unlink(missing_ok=True)", "        str(result_file)"),
+    ("altered result file accepted", G, '    if sha256(text.encode("utf-8")) != kept.get("sha256"):', "    if False:"),
+    ("report that contradicts the exit code accepted", G,
+     '    if test_results.EXIT_CODES[verdict] != record.get("exit_code"):', "    if False:"),
+    ("unexplained skip accepted", G, 'if not str(allowed.get(t) or "").strip())', "if False)"),
+    ("approved skip of a required test accepted", G, "if t not in required}", "if True}"),
+    # Phase 2A: pinned .NET runtime
+    ("unpinned download accepted", U, "    if digest.hexdigest() != sha512:", "    if False:"),
+    ("NuGet package drift accepted", U, "        if installed != digest:", "        if False:"),
+    # Phase 2A: the verifier and its record
+    ("missing test module accepted", D, "code, log = runs.get(module, (None, \"\"))",
+     "code, log = runs.get(module, (0, \"Ran 1 test in 0s\\nok\\nOK\\n\"))"),
+    ("undefined test count accepted", D, "    if counts.get(\"ran\") != counts[\"defined\"]:\n        problems", "    if False:\n        problems"),
+    ("Phase 2A VERIFIED accepted", D, 'steps.need(claim == ("INTEGRATED", "NOT_RUN"),', "steps.need(True,"),
+    ("entry outside Phase 2A changed", D, "steps.need(entry == merged[label],", "steps.need(True,"),
+    ("unapproved Phase 2A commit accepted", D, "steps.need(not beyond,", "steps.need(True,"),
+    ("unit test log not judged", D, "        return [] if supported else", "        return [] if True else"),
+    ("failed Phase 2A check supports a status", D, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
 ]
 
 
@@ -282,13 +327,12 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         clean = Path(tmp) / "clean"
         make_copy(clean)
-        for module in dict.fromkeys([V[1], H[1], C[1], E[1], F[1], *(fault[1][1] for fault in FAULTS)]):
-            baseline = run_tests(clean, module)
-            if baseline.returncode != 0:
-                print(f"INCONCLUSIVE: {module} fails without any fault\n{baseline.stderr}")
-                return 2
-
+        modules = list(dict.fromkeys([V[1], H[1], C[1], E[1], F[1], *(fault[1][1] for fault in FAULTS)]))
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+            for module, baseline in zip(modules, pool.map(lambda name: run_tests(clean, name), modules)):
+                if baseline.returncode != 0:
+                    print(f"INCONCLUSIVE: {module} fails without any fault\n{baseline.stderr}")
+                    return 2
             outcomes = list(pool.map(lambda item: inject(*item, tmp), enumerate(FAULTS)))
 
         detected = inconclusive = 0

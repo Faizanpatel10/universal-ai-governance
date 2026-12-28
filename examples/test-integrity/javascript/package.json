@@ -1,0 +1,11 @@
+{
+  "name": "uag-parcels-sample",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "devDependencies": {
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/mocha-runner": "10.3.0",
+    "mocha": "12.0.3"
+  }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="273e3779-68ac-4a3f-8036-b35f13a8f96f" name="[removed]" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T13:38:29.5674139+02:00" queuing="2026-12-28T13:38:29.5674139+02:00" start="2026-12-28T13:38:28.9416014+02:00" finish="2026-12-28T13:38:29.5722152+02:00" />
+  <TestSettings name="default" id="bf00c4d1-af22-4a07-a365-4aa5ee91875b">
+    <Deployment runDeploymentRoot="[removed]" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="130f462c-9ac4-40c6-934b-beda49036765" testId="46e6adf7-2a3a-9698-7c81-815d7ec394b7" testName="LateFees.Tests.LateFeeTests.The_fee_stops_at_thirty_five" computerName="[removed]" duration="00:00:00.0001694" startTime="2026-12-28T13:38:29.4693257+02:00" endTime="2026-12-28T13:38:29.4693855+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="130f462c-9ac4-40c6-934b-beda49036765" />
+    <UnitTestResult executionId="37210100-9c8a-4ad6-926b-a5c15fd95c30" testId="e2d968a6-44dd-bfed-de66-f8351cbfc469" testName="LateFees.Tests.LateFeeTests.Then_five_plus_one_fifty_a_day" computerName="[removed]" duration="00:00:00.0001794" startTime="2026-12-28T13:38:29.4686647+02:00" endTime="2026-12-28T13:38:29.4687679+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="37210100-9c8a-4ad6-926b-a5c15fd95c30" />
+    <UnitTestResult executionId="7bd21d16-bb71-4775-9f34-fa2fa311ca91" testId="10d55255-6662-b286-792d-0459b9babc0a" testName="LateFees.Tests.LateFeeTests.Nothing_is_due_within_three_days" computerName="[removed]" duration="00:00:00.0055568" startTime="2026-12-28T13:38:29.4455482+02:00" endTime="2026-12-28T13:38:29.4579296+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7bd21d16-bb71-4775-9f34-fa2fa311ca91" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="LateFees.Tests.LateFeeTests.The_fee_stops_at_thirty_five" storage="[project]/latefees.tests/bin/debug/net10.0/latefees.tests.dll" id="46e6adf7-2a3a-9698-7c81-815d7ec394b7">
+      <Execution id="130f462c-9ac4-40c6-934b-beda49036765" />
+      <TestMethod codeBase="[project]/LateFees.Tests/bin/Debug/net10.0/LateFees.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LateFees.Tests.LateFeeTests" name="The_fee_stops_at_thirty_five" />
+    </UnitTest>
+    <UnitTest name="LateFees.Tests.LateFeeTests.Then_five_plus_one_fifty_a_day" storage="[project]/latefees.tests/bin/debug/net10.0/latefees.tests.dll" id="e2d968a6-44dd-bfed-de66-f8351cbfc469">
+      <Execution id="37210100-9c8a-4ad6-926b-a5c15fd95c30" />
+      <TestMethod codeBase="[project]/LateFees.Tests/bin/Debug/net10.0/LateFees.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LateFees.Tests.LateFeeTests" name="Then_five_plus_one_fifty_a_day" />
+    </UnitTest>
+    <UnitTest name="LateFees.Tests.LateFeeTests.Nothing_is_due_within_three_days" storage="[project]/latefees.tests/bin/debug/net10.0/latefees.tests.dll" id="10d55255-6662-b286-792d-0459b9babc0a">
+      <Execution id="7bd21d16-bb71-4775-9f34-fa2fa311ca91" />
+      <TestMethod codeBase="[project]/LateFees.Tests/bin/Debug/net10.0/LateFees.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LateFees.Tests.LateFeeTests" name="Nothing_is_due_within_three_days" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="46e6adf7-2a3a-9698-7c81-815d7ec394b7" executionId="130f462c-9ac4-40c6-934b-beda49036765" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e2d968a6-44dd-bfed-de66-f8351cbfc469" executionId="37210100-9c8a-4ad6-926b-a5c15fd95c30" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="10d55255-6662-b286-792d-0459b9babc0a" executionId="7bd21d16-bb71-4775-9f34-fa2fa311ca91" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v4.0.2+d799250f0b (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.08]   Discovering: LateFees.Tests
+[xUnit.net 00:00:00.12]   Discovered:  LateFees.Tests
+[xUnit.net 00:00:00.15]   Starting:    LateFees.Tests
+[xUnit.net 00:00:00.20]   Finished:    LateFees.Tests
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

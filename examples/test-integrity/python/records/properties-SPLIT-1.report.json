@@ -1,0 +1,42 @@
+{
+ "schema": "uag-property-report/1",
+ "tool": "hypothesis",
+ "tool_version": "6.179.0",
+ "network": "loopback only",
+ "seed": 0,
+ "tool_exit_code": 0,
+ "properties": {
+  "tests/test_splitbill.py::test_shares_add_up_to_the_total": {
+   "passed": 100,
+   "failed": 0,
+   "gave_up": 0,
+   "outcome": "passed",
+   "counterexample": null,
+   "reproduce": null
+  },
+  "tests/test_splitbill.py::test_everyone_gets_one_share_and_shares_differ_by_at_most_a_cent": {
+   "passed": 100,
+   "failed": 0,
+   "gave_up": 0,
+   "outcome": "passed",
+   "counterexample": null,
+   "reproduce": null
+  },
+  "tests/test_splitbill.py::test_a_bill_needs_someone_to_pay_it": {
+   "passed": 100,
+   "failed": 0,
+   "gave_up": 0,
+   "outcome": "passed",
+   "counterexample": null,
+   "reproduce": null
+  },
+  "tests/test_splitbill.py::test_a_negative_total_is_refused": {
+   "passed": 100,
+   "failed": 0,
+   "gave_up": 0,
+   "outcome": "passed",
+   "counterexample": null,
+   "reproduce": null
+  }
+ }
+}

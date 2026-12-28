@@ -1,0 +1,17 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "testing": {
+    "languages": ["python"],
+    "tools": ["mutmut", "hypothesis"],
+    "mutation": { "files": ["splitbill.py"], "min_mutants": 15, "reviewed": [] },
+    "properties": {
+      "min_examples": 100,
+      "required": [
+        "tests/test_splitbill.py::test_shares_add_up_to_the_total",
+        "tests/test_splitbill.py::test_everyone_gets_one_share_and_shares_differ_by_at_most_a_cent"
+      ]
+    }
+  }
+}

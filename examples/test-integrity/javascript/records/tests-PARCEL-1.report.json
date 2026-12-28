@@ -1,0 +1,90 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 4,
+    "passes": 4,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-12-28T11:40:28.672Z",
+    "end": "2026-12-28T11:40:28.678Z",
+    "duration": 6
+  },
+  "tests": [
+    {
+      "title": "fits an exact multiple without an extra parcel",
+      "fullTitle": "PARCEL-1 parcelCount fits an exact multiple without an extra parcel",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "sends nothing for an empty shipment",
+      "fullTitle": "PARCEL-1 parcelCount sends nothing for an empty shipment",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "opens another parcel for a single extra gram",
+      "fullTitle": "PARCEL-1 parcelCount opens another parcel for a single extra gram",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "refuses a negative weight",
+      "fullTitle": "PARCEL-1 parcelCount refuses a negative weight",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    }
+  ],
+  "pending": [],
+  "failures": [],
+  "passes": [
+    {
+      "title": "fits an exact multiple without an extra parcel",
+      "fullTitle": "PARCEL-1 parcelCount fits an exact multiple without an extra parcel",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "sends nothing for an empty shipment",
+      "fullTitle": "PARCEL-1 parcelCount sends nothing for an empty shipment",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "opens another parcel for a single extra gram",
+      "fullTitle": "PARCEL-1 parcelCount opens another parcel for a single extra gram",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "refuses a negative weight",
+      "fullTitle": "PARCEL-1 parcelCount refuses a negative weight",
+      "file": "[project]/test/parcels.test.ts",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    }
+  ]
+}

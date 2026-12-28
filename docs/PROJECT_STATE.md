@@ -4,9 +4,11 @@ Last updated 2026-12-28. This file is a summary. Source code, Git history and ev
 
 ## Current phase
 
-Phase 1B, specification governance: authorized by the owner on 2026-12-27, implemented on the branch `phase-1b/specification-governance`, created from the Phase 1A merge, and closed out on 2026-12-28. The owner approved one local commit of it; `git log` shows it. **Nothing from Phase 1B is pushed or merged**; that, and any start of Phase 2, needs the owner's approval. It covers GOV-02 GitHub Spec Kit, GOV-04 GSD Core and GOV-06 OpenSpec, and the open Phase 1 items: the uninstall comparison and the assessment of Phase 1 as a whole.
+Phase 2A, test integrity: authorized by the owner on 2026-12-28 and implemented on the branch `phase-2a/test-integrity`, created from the Phase 1 merge. It covers TEST-07 Stryker.NET, TEST-08 Mutmut, TEST-09 StrykerJS and TEST-10 Hypothesis. The owner approved one local commit of it that day; `git log` shows it. **Nothing from Phase 2A is pushed or merged**; each needs the owner's approval.
 
-Phase 0 and Phase 1A are merged into `main`: Phase 1A as `5790ccb33755e5d466ee7d8c14d6a76de53e69ab` (pull request 2), which is also on the official remote. Phase 1 is closed out by the owner's decision of 2026-12-28, with the machine verdict `PARTIAL` (P1B-AC28 is manual) and one accepted exception to roadmap criterion 12; it is not a full PASS. Phases 2 to 6 are **not authorized**.
+Phases 0, 1A and 1B are merged into `main` and on the official remote. Phase 1B was merged on 2026-12-28 as `b245f1b73cc9240a49bcc8406fef6225ae592176` (pull request 3). Phase 1 is closed out by the owner's decision of that day, with the machine verdict `PARTIAL` (P1B-AC28 is manual) and one accepted exception to roadmap criterion 12; it is not a full PASS.
+
+Phase 2B (TEST-11 Playwright, TEST-12 Testcontainers, TEST-13 Schemathesis) and Phases 3 to 6 are **not authorized**.
 
 ## Approved decisions
 
@@ -18,7 +20,10 @@ Phase 0 and Phase 1A are merged into `main`: Phase 1A as `5790ccb33755e5d466ee7d
 - The 15 Phase 1 criteria in `docs/ROADMAP.md` were approved on 2026-12-26. Phase 1A was authorized that day and Phase 1B on 2026-12-27.
 - 2026-12-28: P1B-AC28 passed the owner's manual check of 2026-12-27 (Claude Code v2.1.358, automatic memory disabled), recorded in `verification/phase-1-assessment.md`.
 - 2026-12-28: GSD Core 1.26.0's npm update check is accepted as a documented exception to roadmap criterion 12. Its hook is not removed. Reassess when upgrading GSD Core.
-- 2026-12-28: one local commit of Phase 1B approved. No push or merge.
+- 2026-12-28: one local commit of Phase 1B approved; it was then pushed and merged through pull request 3.
+- 2026-12-28: the five Phase 2 criteria in `docs/ROADMAP.md` approved, and Phase 2A authorized for TEST-07 to TEST-10 only.
+- 2026-12-28: one local commit of Phase 2A approved, subject to six checks (mutant reviews, timeouts, skips, advisories, earlier evidence, statuses). No push or merge.
+- From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
 ## Completed requirements
@@ -26,6 +31,7 @@ Phase 0 and Phase 1A are merged into `main`: Phase 1A as `5790ccb33755e5d466ee7d
 - Phase 0: P0.1 to P0.7.
 - Phase 1A: the 19 criteria in `verification/acceptance/phase-1a.json`; P1A-AC19 was done by the owner (`verification/phase-1a-closure.md`).
 - Phase 1B: the 28 criteria in `verification/acceptance/phase-1b.json`, derived by the implementing agent. The evidence record states the result of each automated one. P1B-AC28 is the owner's manual session check: the owner reported PASS (see above), and the record keeps `NOT_RUN` by design.
+- Phase 2A: the 17 criteria in `verification/acceptance/phase-2a.json`, derived by the implementing agent. The evidence record states the result of each.
 - The agent's assessment of Phase 1 against the 15 roadmap criteria: `verification/phase-1-assessment.md`.
 
 ## Verified implementations
@@ -40,7 +46,19 @@ See the evidence records. What exists:
 - **OpenSpec (GOV-06):** `@fission-ai/openspec` 2.4.2 from a lock file. `examples/openspec-demo/` holds a real change to an existing module, with the original kept in `baseline/`.
 - **Shared:** `scripts/workflow_profile.py` (one workflow per project, and who owns each step), `scripts/spec_trace.py` (every requirement to a done task, a test that names it and an accepted claim), `scripts/upstreams.py` (now also pip runtimes), `scripts/verify_phase1b.py` (the Phase 1B criteria).
 
-In the registry all six are `INTEGRATED` with verification `NOT_RUN`. None is `VERIFIED`: that waits for the owner's review of Phase 1 and the manual session check.
+- **Test integrity (TEST-07 to TEST-10):** `scripts/test_integrity.py` checks a project's language profile and runs its tests, a mutation tool or Hypothesis on a copy without network; `scripts/test_results.py` judges the tools' own output; `scripts/check_completion.py` now keeps and judges those results for completion claims. Samples with deliberately broken code and weak tests: `examples/test-integrity/`. Pins: `02-testing-and-validation/integrations/upstreams.lock.json`. `scripts/verify_phase2a.py` runs the Phase 2A criteria.
+
+In the registry these ten are `INTEGRATED` with verification `NOT_RUN`. None is `VERIFIED`: that is a separate owner decision.
+
+## Findings recorded in Phase 2A
+
+- Stryker.NET, StrykerJS and Mutmut all exit 0 when mutants survive. The adapter exits 1.
+- Stryker counts a timeout as detected, and Mutmut counts an internal error of pytest as killed. Neither counts as a detection here.
+- Mutmut leaves out code marked `# pragma: no mutate` without a trace. The adapter fails the run.
+- The samples need one review of an equivalent mutant (C#) and two of timeouts (TypeScript), with reasons in their `uag-profile.json`. The StrykerJS result is a pass because of those two reviews; they are never counted as killed. The checks before the commit found that the first C# justification held for the value but not for the printed text, and that a third timeout was a mutant the tests do catch. Both are fixed.
+- Stryker.NET leaves about 33 MB in the temporary directory at each run. The adapter gives it a private one.
+- On a busy machine Stryker.NET reported false timeouts and once crashed, both because of short default waits. The runs were INCONCLUSIVE and FAIL, not PASS. Longer waits are now set; details in `02-testing-and-validation/integrations/stryker-net/README.md`.
+- `npm audit` reports seven moderate advisories below StrykerJS and Mocha. Two are reachable with a project's own file patterns and could hang its run. Details: `02-testing-and-validation/integrations/stryker-js/README.md`.
 
 ## Findings recorded in Phase 1B
 
@@ -52,28 +70,30 @@ In the registry all six are `INTEGRATED` with verification `NOT_RUN`. None is `V
 
 ## Review so far
 
-Two AI reviews covered Phase 0. Phase 1A and Phase 1B have had no independent review: their checks, criteria and sample projects were written by the agent that wrote the code. The generative steps of the three workflows were carried out once by that agent. No human review of the content is recorded.
+Two AI reviews covered Phase 0. Phases 1A, 1B and 2A have had no independent review: their checks, criteria and sample projects were written by the agent that wrote the code. The generative steps of the three workflows were carried out once by that agent. No human review of the content is recorded.
 
 ## Outstanding gaps
 
 - The Phase 1A and Phase 1B criteria were derived by the implementing agent. The owner approved closing Phase 1B on 2026-12-28; no line-by-line review of the criteria or the code is recorded.
-- Phase 1B's evidence was shown to survive a merge and a fresh clone only in throwaway copies; no merge has been made.
+- The Phase 2A criteria, checks, samples and reviews of mutants were written by the implementing agent and await the owner's review.
+- Phase 2A was shown on one small module per language. StrykerJS works with Mocha only, without type checking; .NET with one test project and vstest; Python with pytest.
 - The workflows' prompt steps are instructions. The verifier re-checks their results; nothing shows that another agent would follow them. GSD Core's subagents were not used, because the directive forbids subagents.
 - Codex, Cursor, Gemini CLI, OpenCode and Antigravity are supported from vendor documentation only, for all six integrations.
 - No test shows that an agent follows the rules or skills it loads.
-- The completion check reads only `unittest` output, and accepts a hand-written record with a matching log. `spec_trace.py` checks that links exist, not that a test really covers its requirement.
+- The completion check reads `unittest` output and the result formats of the Phase 2A tools, and accepts a hand-written record with a matching log. `spec_trace.py` checks that links exist, not that a test really covers its requirement.
 - Roadmap criterion 12 stays Partial: under the UAG configuration GSD Core's update check still runs, accepted by the owner as an exception until GSD Core is upgraded. Running any tool directly is outside UAG's enforcement boundary; there OpenSpec's default sends telemetry.
 - Dependency licenses were reviewed from each package's declared license, not by reading every license text. The exceptions found are the Claude Agent SDK (proprietary) and `pathspec` (MPL-2.0); see `verification/phase-1-assessment.md`.
-- The 15 other registry entries are not assessed.
+- The 11 other registry entries are not assessed.
 - Only the platform named in the evidence records has been tested: Linux x86-64, CPython 3.14, Node 24. The Spec Kit lock holds wheels for that platform only.
 - No CI, hooks or branch protection; nothing is enforced independently.
 - Evidence can be forged by anyone with write access, and does not cover files that Git ignores.
-- Fault injection covers a hand-written list. No mutation tool has been run.
+- Fault injection covers a hand-written list. The Phase 2A mutation tools were run on the samples, not on this repository's own scripts.
+- `allowed_skips` in a project's `requirements.json` is new: it lets the completion check accept a named skip with a reason. Without it, a skip is still rejected, and a required test may never be skipped.
 - Secret scanning is not comprehensive. The pinned Gitleaks 8.30.1 was rerun for Phase 1B on 2026-12-27 and exits 1 on one known false positive, a public file hash in `upstreams.lock.json`, in the files and in the history; the Phase 1B hashes gave no findings. It is not suppressed.
 
 ## Open blockers
 
-- None. Pushing Phase 1B, merging it and starting Phase 2 each need the owner's approval.
+- None. Pushing and merging Phase 2A and starting Phase 2B each need the owner's approval.
 
 ## Git
 
@@ -81,17 +101,20 @@ Two AI reviews covered Phase 0. Phase 1A and Phase 1B have had no independent re
 - Baseline: `7b0e4b299f14cf7044d0a9611aa482034d025b66` (LICENSE and README.md only)
 - Phase 0 merge on `main`: `3bffb7ea339af3cc38265ac56d28afd7c89603e1`
 - Phase 1A merge on `main`: `5790ccb33755e5d466ee7d8c14d6a76de53e69ab`
-- Working branch: `phase-1b/specification-governance`, created from the Phase 1A merge. `git log` and `git ls-remote origin` show the current state.
+- Phase 1B merge on `main`: `b245f1b73cc9240a49bcc8406fef6225ae592176`
+- Working branch: `phase-2a/test-integrity`, created from the Phase 1B merge. `git log` and `git ls-remote origin` show the current state.
 
 ## Verification evidence
 
-- Phase 1B: `verification/evidence/phase-1b/record.json`. Confirm it still applies with `python3 scripts/verify_phase1b.py --check`. Exit 3 means current, with the open criteria listed.
+- Phase 2A: `verification/evidence/phase-2a/record.json`. Confirm it still applies with `python3 scripts/verify_phase2a.py --check`.
+- Phase 1B: `verification/evidence/phase-1b/record.json`, unchanged; it describes the Phase 1B merge and is checked in a clean clone of it, where exit 3 means current with the manual criterion open.
 - Phase 1A: `verification/evidence/phase-1a/record.json` and `verification/phase-1a-closure.md`, unchanged; they describe the Phase 1A merge and are checked in a clean clone of it.
 - Phase 0: `verification/evidence/phase-0/record.json`, checked in a clean clone of the Phase 0 merge.
 
 ## Next steps
 
-1. `python3 scripts/verify_phase1b.py --check` should print EVIDENCE CURRENT with exit 3 on the Phase 1B commit, and after a merge that keeps its content.
-2. Owner decides whether to push the Phase 1B commit and merge it.
-3. When GSD Core is upgraded, reassess its update-check exception and rerun `verify_phase1b.py`.
-4. Phase 2 needs separate authorization and approval of its criteria.
+1. `python3 scripts/verify_phase2a.py --check` should print EVIDENCE CURRENT.
+2. Owner reviews Phase 2A, in particular the criteria, the reviewed mutants in `examples/test-integrity/*/uag-profile.json` and `allowed_skips`, and decides on pushing and merging.
+3. If a file changes after the commit, rerun `python3 scripts/verify_phase2a.py --cache DIR --state committed`; otherwise `--check` is enough.
+4. When GSD Core is upgraded, reassess its update-check exception. When StrykerJS or Mocha is upgraded, check the advisories again.
+5. Phase 2B needs separate authorization.

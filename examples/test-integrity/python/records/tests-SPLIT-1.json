@@ -1,0 +1,43 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "SPLIT-1",
+  "command": [
+    "python3",
+    "../../../scripts/test_integrity.py",
+    "tests",
+    "--report",
+    "records/tests-SPLIT-1.xml"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-28T10:29:44.511943+00:00",
+  "finished_at": "2026-12-28T10:29:45.940615+00:00",
+  "project_digest": "855a10f3c37e2a88afbe5677046d89cdcc424b4d95b50c2e93362e81de2adab7",
+  "project_digest_after": "855a10f3c37e2a88afbe5677046d89cdcc424b4d95b50c2e93362e81de2adab7",
+  "log": "records/tests-SPLIT-1.log",
+  "log_sha256": "97e63c65ae77971c522787035e00858738e1794b86cd0120430911e40fe1aff8",
+  "tests": {
+    "framework": "pytest-junit",
+    "verdict": "OK",
+    "counts": {
+      "ran": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "tests.test_splitbill::test_shares_add_up_to_the_total": "ok",
+      "tests.test_splitbill::test_everyone_gets_one_share_and_shares_differ_by_at_most_a_cent": "ok",
+      "tests.test_splitbill::test_a_bill_needs_someone_to_pay_it": "ok",
+      "tests.test_splitbill::test_a_negative_total_is_refused": "ok",
+      "tests.test_splitbill::test_ten_euros_between_three": "ok"
+    },
+    "contradictions": []
+  },
+  "results": {
+    "format": "pytest-junit",
+    "file": "records/tests-SPLIT-1.xml",
+    "sha256": "710861068f35ab28435dbede56b46945d35463adb9ff5daa72ab3b19d1f0ada1"
+  }
+}

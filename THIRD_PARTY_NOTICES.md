@@ -32,7 +32,7 @@ Semgrep's registry rules are separate from the engine and use Semgrep Rules Lice
 
 ## Versions used
 
-Phases 1A and 1B fetch these into a cache outside the repository and run or read them there. The license file of each was read at the version named. Hashes are in `01-ai-governance/integrations/upstreams.lock.json`.
+Phases 1A, 1B and 2A fetch these into a cache outside the repository and run or read them there. The license file of each was read at the version named. Hashes are in the `upstreams.lock.json` of `01-ai-governance/integrations/` and `02-testing-and-validation/integrations/`.
 
 | Upstream | Version | License holder |
 |---|---|---|
@@ -42,12 +42,19 @@ Phases 1A and 1B fetch these into a cache outside the repository and run or read
 | GitHub Spec Kit | PyPI `specify-cli` 1.5.1, source commit `76b80b5f439b7413978c2b28c752a09f92918b3e` | Copyright GitHub, Inc. |
 | GSD Core | npm `@opengsd/gsd-core` 1.26.0, source commit `c155d2a20a4fab25fece28eb36655259b918cd8d` | Copyright (c) 2026 Open GSD |
 | OpenSpec | npm `@fission-ai/openspec` 2.4.2, source commit `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6` | Copyright (c) 2025 FISSION AI INC |
+| Stryker.NET | NuGet `dotnet-stryker` 5.2.0, source commit `66294b6cc0c2e924fa03e974d62c09b9ed82c6da` | Package authors: Richard Werkman, Rouke Broersma |
+| .NET SDK, used to run Stryker.NET | 10.0.405, MIT | Copyright (c) .NET Foundation and Contributors |
+| Mutmut | PyPI `mutmut` 3.10.0, source commit `b533ee208f1c6e84e39f240e41c4d0d6b02ba002` | Copyright (c) 2016, Anders Hovmöller |
+| StrykerJS | npm `@stryker-mutator/core` 10.3.0, source commit `5e55519553f447357b271a80fb38133e25a99b27` | Package author: Simon de Lang |
+| Hypothesis | PyPI `hypothesis` 6.179.0, source commit `fc3219318476d7782c13184865b0cbaedc9274fc` | Copyright (c) 2013, David R. MacIver |
 
 - The generated agent files are this project's own text. No upstream template or skill text is copied into them.
 - `01-ai-governance/integrations/context7/runtime/package-lock.json` lists the names, versions and hashes of Context7's npm dependencies. The packages are not included, and their licenses have not been reviewed one by one.
 - The hosted Context7 service has its own terms at https://context7.com. The MIT license does not cover it.
 - The lock files under `01-ai-governance/integrations/{spec-kit,gsd-core,openspec}/runtime/` list names, versions and hashes of the dependencies. The packages are not included. One GSD Core dependency, `@anthropic-ai/claude-agent-sdk`, is under Anthropic's commercial terms ("SEE LICENSE IN README.md"), not an open-source license; the others' licenses were not reviewed one by one.
 - `examples/spec-kit-demo/`, `examples/gsd-core-demo/` and `examples/openspec-demo/` contain files that follow the structure of the MIT-licensed templates of Spec Kit, GSD Core and OpenSpec, rewritten for each sample. Each sample's README names the template's license and holder. The scaffolds those tools generate are not committed; the verifier regenerates them in throwaway copies.
+- The lock files under `02-testing-and-validation/integrations/` and `examples/test-integrity/dotnet/` list names, versions and hashes of the test tools' dependencies, which are not included. Reviewed by declared license only: permissive ones, plus MPL-2.0 (Hypothesis) and CC-BY-4.0 (`caniuse-lite`, data used by StrykerJS). The Apache-2.0 texts of Stryker.NET and StrykerJS name no copyright holder, so the package authors are given above. `xunit.abstractions` declares its license by a link only.
+- `examples/test-integrity/` is this project's own code. It uses the tools' public interfaces and contains none of their files.
 - OpenSpec's telemetry service (PostHog at edge.openspec.dev) has its own terms; UAG runs OpenSpec with telemetry off.
 
 If code is ever copied from any project, add its copyright and license text here first.

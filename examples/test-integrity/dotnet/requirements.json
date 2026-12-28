@@ -1,0 +1,16 @@
+{
+  "note": "Approved requirements of this sample. required_tests must have passed and required_checks must be PASS before a completion claim is accepted.",
+  "requirements": {
+    "FEE-1": {
+      "text": "An invoice paid up to three days late costs nothing extra. After that the fee is 5.00 plus 1.50 for each day beyond the third, and never more than 35.00.",
+      "required_tests": [
+        "LateFees.Tests.LateFeeTests.Nothing_is_due_within_three_days",
+        "LateFees.Tests.LateFeeTests.Then_five_plus_one_fifty_a_day",
+        "LateFees.Tests.LateFeeTests.The_fee_stops_at_thirty_five"
+      ],
+      "required_checks": [
+        "mutation"
+      ]
+    }
+  }
+}

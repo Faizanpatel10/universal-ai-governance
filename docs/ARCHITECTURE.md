@@ -15,15 +15,16 @@ It cannot guarantee zero hallucinations or defect-free software.
 | Instructions | Canonical rules that agents load | One source, with generated files for six agents. Loading is tested for Claude Code only |
 | Local checks | Scripts that fail on specific violations | Exist for this repository's Phases 0 and 1A, plus a completion-claim check that a project can call |
 | Documentation grounding | Version-specific lookups through Context7 | Exists, optional and off by default |
-| Workflows and testing | Specification workflows, test tools | Planned, Phases 1B and 2 |
+| Workflows | Specification workflows | Exist for three workflows, one per project |
+| Test integrity | Mutation and property-based testing, judged results | Exists for C#, Python, JavaScript and TypeScript; see below. Browser, real-service and API testing planned, Phase 2B |
 | Independent enforcement | CI and policy outside the agent's control | Planned, Phase 3 |
 | Human approval | Owner authorizes commits, pushes, phases and requirement changes | Procedure only |
 
 ## Repository layout
 
-Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them.
+Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them; `02-testing-and-validation/integrations/` does the same for the test tools.
 
-Deferred until they have content: the other groups' `integrations/`, `workflows/`, `adapters/`, `profiles/`, `policies/` and `gates/` directories, and `agents/`, `templates/` and `.github/`.
+Deferred until they have content: `03-independent-enforcement/integrations/`, `workflows/`, `adapters/`, `profiles/`, `policies/` and `gates/` directories, and `agents/`, `templates/` and `.github/`.
 
 The proposed layout is otherwise unchanged. One addition: the registry lives at `governance/upstream-registry.json`. It is JSON so the validator needs only the standard library.
 
@@ -73,6 +74,18 @@ Ownership, recorded in `scripts/workflow_profile.py` and printed by its `ownersh
 
 The workflows' steps are prompts for the agent. UAG checks their results with the upstream tools' own gates and with `spec_trace.py`; it does not check that an agent followed the prompts.
 
+## Test integrity
+
+Implemented in Phase 2A. A passing test suite says little if it would also pass on wrong software. A project's `uag-profile.json` selects the tools that fit its language; none is mandatory.
+
+| Part | Role |
+|---|---|
+| `scripts/test_integrity.py` | Checks the profile, and runs the project's tests, a mutation tool or Hypothesis on a throwaway copy without network |
+| `scripts/test_results.py` | Reads the tools' own machine-readable results and judges them against the project's policy. Only a mutant that made a test fail counts as detected |
+| `scripts/check_completion.py` | Keeps those results as evidence and judges them again for a completion claim |
+
+Commands, policy and limits: [the integrations README](../02-testing-and-validation/integrations/README.md).
+
 ## Agent compatibility
 
 | Agent | Project-level mechanism | Status |
@@ -94,7 +107,7 @@ The record format and its limits are in [verification/README.md](../verification
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 with the tool versions named in the evidence records | Phase 0 and Phase 1A scripts run |
+| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0, 1 and 2A run |
 | Other Python versions, other Linux architectures, macOS, Windows | Unverified |
 
 ## Failure modes

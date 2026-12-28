@@ -179,5 +179,155 @@ class CliTests(GateCase):
         self.assertIn("E_STALE", out.getvalue())
 
 
+
+SAMPLES = ROOT / "examples" / "test-integrity"
+
+
+class ResultFileTests(unittest.TestCase):
+    """Claims backed by machine-readable results, on copies of the recorded real runs."""
+
+    def sample(self, language, claim):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.project = Path(tmp.name) / language
+        shutil.copytree(SAMPLES / language, self.project)
+        self.claim = self.project / "claims" / f"{claim}.json"
+        return self.project
+
+    def edit(self, name, change):
+        path = self.project / name
+        data = json.loads(path.read_text(encoding="utf-8"))
+        change(data)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    def resign(self):
+        """Make every record fit the changed project and result files, as a forger could."""
+        for path in (self.project / "records").glob("*.json"):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if record.get("schema") == gate.SCHEMA:
+                record["project_digest"] = record["project_digest_after"] = gate.project_digest(self.project)
+                record["results"]["sha256"] = gate.sha256((self.project / record["results"]["file"]).read_bytes())
+                path.write_text(json.dumps(record), encoding="utf-8")
+
+    def codes(self):
+        verdict, problems, _ = gate.check(self.project, self.claim)
+        self.assertEqual(verdict, "REJECTED" if problems else "ACCEPTED")
+        return {code for code, _ in problems}
+
+    def test_the_recorded_claims_of_all_three_languages_are_accepted(self):
+        for language, claim in (("python", "SPLIT-1"), ("javascript", "PARCEL-1"), ("dotnet", "FEE-1")):
+            self.sample(language, claim)
+            self.assertEqual(self.codes(), set(), language)
+
+    def test_a_missing_or_altered_result_file_is_no_evidence(self):
+        self.sample("dotnet", "FEE-1")
+        report = self.project / "records/mutation-FEE-1.report.json"
+        report.write_text(report.read_text().replace('"Survived"', '"Killed"'))
+        self.assertEqual(self.codes(), {"E_NO_EVIDENCE", "E_CHECK_MISSING"})
+        report.unlink()
+        self.assertEqual(self.codes(), {"E_NO_EVIDENCE", "E_CHECK_MISSING"})
+
+    def test_a_required_check_that_is_not_cited_is_missing(self):
+        self.sample("python", "SPLIT-1")
+        self.edit("claims/SPLIT-1.json", lambda c: c["evidence"].remove("records/properties-SPLIT-1.json"))
+        self.assertEqual(self.codes(), {"E_CHECK_MISSING"})
+
+    def test_a_surviving_mutant_rejects_the_claim_even_with_exit_code_0(self):
+        self.sample("dotnet", "FEE-1")
+        self.edit("uag-profile.json", lambda p: p["testing"]["mutation"].update(reviewed=[]))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_MUTANT_SURVIVED", "E_CONTRADICTION"})
+
+    def test_a_report_must_fit_the_exit_code_it_was_recorded_with(self):
+        self.sample("dotnet", "FEE-1")
+        self.edit("records/mutation-FEE-1.json", lambda r: r.update(exit_code=3))
+        details = [detail for code, detail in gate.check(self.project, self.claim)[1] if code == "E_CONTRADICTION"]
+        self.assertEqual(["the report is PASS, but the exit code is 3" in d for d in details], [True], details)
+
+    def test_an_unreviewed_timeout_rejects_the_claim(self):
+        self.sample("javascript", "PARCEL-1")
+        self.edit("uag-profile.json", lambda p: p["testing"]["mutation"].update(reviewed=[]))
+        self.resign()
+        self.assertIn("E_INCONCLUSIVE", self.codes())
+
+    def test_changing_the_policy_makes_the_evidence_stale(self):
+        self.sample("javascript", "PARCEL-1")
+        self.edit("uag-profile.json", lambda p: p["testing"]["mutation"].update(min_mutants=1))
+        self.assertEqual(self.codes(), {"E_STALE"})
+
+    def test_claimed_mutation_counts_must_match(self):
+        self.sample("dotnet", "FEE-1")
+        self.edit("claims/FEE-1.json", lambda c: c["mutation"].update(survived=0))
+        self.assertEqual(self.codes(), {"E_CONTRADICTION"})
+
+    def test_an_unavailable_tool_rejects_the_claim(self):
+        self.sample("javascript", "PARCEL-1")
+        (self.project / "records/mutation-PARCEL-1.report.json").write_text('{"blocked": "node is not installed"}')
+        self.resign()
+        self.assertEqual(self.codes(), {"E_TOOL_UNAVAILABLE", "E_CHECK_MISSING"})
+
+    def test_counts_that_differ_inside_the_result_file_are_a_contradiction(self):
+        self.sample("dotnet", "FEE-1")
+        path = self.project / "records/tests-FEE-1.trx"
+        path.write_text(path.read_text().replace('total="3"', 'total="4"', 1))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_CONTRADICTION"})
+
+    def skip_one(self):
+        self.sample("python", "SPLIT-1")
+        path = self.project / "records/tests-SPLIT-1.xml"
+        head, last = path.read_text().rsplit("/></testsuite>", 1)
+        path.write_text(head.replace('skipped="0"', 'skipped="1"') + '><skipped type="pytest.skip"/></testcase></testsuite>' + last)
+        self.edit("claims/SPLIT-1.json", lambda c: c.pop("tests"))
+        self.edit("records/tests-SPLIT-1.json", lambda r: r["tests"].update(
+            counts=gate.test_results.read_tests("pytest-junit", path.read_text())["counts"]))
+
+    TEN = "tests.test_splitbill::test_ten_euros_between_three"
+
+    def test_a_skipped_required_test_is_rejected_whatever_the_reason(self):
+        self.skip_one()
+        self.edit("requirements.json", lambda r: r["requirements"]["SPLIT-1"].update(allowed_skips={self.TEN: "a reason"}))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_TESTS_NOT_RUN"})
+
+    def test_a_required_test_skipped_in_one_run_is_rejected_although_it_passed_in_another(self):
+        self.skip_one()
+        for suffix in ("json", "log", "xml"):  # the recorded run, in which every test passed
+            shutil.copy(SAMPLES / f"python/records/tests-SPLIT-1.{suffix}", self.project / f"records/passing.{suffix}")
+        self.edit("records/passing.json", lambda r: r["results"].update(file="records/passing.xml"))
+        self.edit("claims/SPLIT-1.json", lambda c: c["evidence"].append("records/passing.json"))
+        self.edit("requirements.json", lambda r: r["requirements"]["SPLIT-1"].update(allowed_skips={self.TEN: "a reason"}))
+        self.resign()
+        found = [detail for code, detail in gate.check(self.project, self.claim)[1] if code == "E_TESTS_NOT_RUN"]
+        self.assertEqual(["skipped or expected-failure tests are not a pass" in d for d in found], [True], found)
+
+    def test_an_optional_test_may_be_skipped_only_with_an_approved_reason(self):
+        self.skip_one()
+        self.edit("requirements.json", lambda r: r["requirements"]["SPLIT-1"]["required_tests"].remove(self.TEN))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_TESTS_NOT_RUN"})
+        self.edit("requirements.json", lambda r: r["requirements"]["SPLIT-1"].update(allowed_skips={self.TEN: "needs a printer"}))
+        self.resign()
+        self.assertEqual(self.codes(), set())
+        self.assertEqual(gate.check(self.project, self.claim)[2]["tests"]["skipped"], 1)
+
+    def record(self, results, script):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return gate.run(self.project, "SPLIT-1", "new", [sys.executable, "-c", script], results)
+
+    def test_only_a_file_the_command_wrote_is_recorded(self):
+        self.sample("python", "SPLIT-1")
+        self.record("pytest-junit:records/tests-SPLIT-1.xml", "pass")  # an old report is in the way
+        self.assertIsNone(json.loads((self.project / "records/new.json").read_text())["results"]["file"])
+        self.edit("claims/SPLIT-1.json", lambda c: c.update(evidence=["records/new.json"]))
+        self.assertIn("E_NO_EVIDENCE", self.codes())
+
+    def test_unsupported_formats_and_places_are_refused(self):
+        self.sample("python", "SPLIT-1")
+        for value in ("jest-json:records/x.json", "mocha-json:../x.json", "mocha-json:records/../x", "mocha-json:x.json"):
+            with self.assertRaises(ValueError, msg=value):
+                gate.run(self.project, "SPLIT-1", "new", ["true"], value)
+
+
 if __name__ == "__main__":
     unittest.main()

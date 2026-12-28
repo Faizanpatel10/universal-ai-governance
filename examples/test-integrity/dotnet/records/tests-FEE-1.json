@@ -1,0 +1,41 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "FEE-1",
+  "command": [
+    "python3",
+    "../../../scripts/test_integrity.py",
+    "tests",
+    "--report",
+    "records/tests-FEE-1.trx"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-28T11:38:23.706592+00:00",
+  "finished_at": "2026-12-28T11:38:29.631604+00:00",
+  "project_digest": "860d19b607102845a6c35af1c96f8378aaa872477d46fcb90da369c84795ed48",
+  "project_digest_after": "860d19b607102845a6c35af1c96f8378aaa872477d46fcb90da369c84795ed48",
+  "log": "records/tests-FEE-1.log",
+  "log_sha256": "f2c332139ec050cb8e5bed79bbd052a0b4a5b98fa4a1c08a4097d546e6544824",
+  "tests": {
+    "framework": "vstest-trx",
+    "verdict": "OK",
+    "counts": {
+      "ran": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "LateFees.Tests.LateFeeTests.The_fee_stops_at_thirty_five": "ok",
+      "LateFees.Tests.LateFeeTests.Then_five_plus_one_fifty_a_day": "ok",
+      "LateFees.Tests.LateFeeTests.Nothing_is_due_within_three_days": "ok"
+    },
+    "contradictions": []
+  },
+  "results": {
+    "format": "vstest-trx",
+    "file": "records/tests-FEE-1.trx",
+    "sha256": "46bb4ad6c40fe58315008f6bc5d1f1c2dfac65b901b3fcb125edbee6a33c735d"
+  }
+}

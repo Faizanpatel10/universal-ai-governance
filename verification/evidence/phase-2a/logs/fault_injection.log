@@ -1,0 +1,181 @@
+detected  total count not checked
+detected  category counts not checked
+detected  duplicate ids accepted
+detected  duplicate urls accepted
+detected  missing repository accepted
+detected  unapproved repository accepted
+detected  wrong category accepted
+detected  invalid status accepted
+detected  license mismatch accepted
+detected  success claim without evidence
+detected  evidence for another subject
+detected  PASS with nonzero exit
+detected  evidence outside repository
+detected  duplicate JSON keys accepted
+detected  NOT_RUN counted as success
+detected  skipped tests counted as pass
+detected  secret scan matches nothing
+detected  digest ignores file content
+detected  stale record accepted
+detected  unknown check defaults to PASS
+detected  changed license accepted
+detected  deleted file accepted
+detected  type change accepted
+detected  whitespace errors accepted
+detected  group README drift accepted
+detected  local commit accepted
+detected  remote change accepted
+detected  archived upstream accepted
+detected  partial fault detection accepted
+detected  unlisted fault result accepted
+detected  record omits artifact hashes
+detected  changes during the run ignored
+detected  leaking log accepted
+detected  ids not bound to repositories
+detected  unmarked unknowns accepted
+detected  partly unmarked unknowns accepted
+detected  non-PASS evidence beside PASS
+detected  placeholder commit accepted
+detected  placeholder timestamp accepted
+detected  swapped criteria accepted
+detected  staged content not scanned
+detected  links accepted by scan
+detected  unrelated commit accepted
+detected  other content at HEAD accepted
+detected  uncommitted evidence accepted
+detected  unlisted evidence accepted
+detected  extra remote accepted
+detected  other push URL accepted
+detected  earlier record kept
+detected  unreviewed license accepted
+detected  lineage not required
+detected  unit test result ignored
+detected  verdict exit code ignored
+detected  check exit code ignored
+detected  snapshot hash not recorded
+detected  canary self-check removed
+detected  unnoticed fault counts as detected
+detected  crash counts as detected
+detected  absolute evidence path accepted
+detected  record fields not required
+detected  schema version ignored
+detected  non-object record accepted
+detected  secret written into record
+detected  missing results accepted
+detected  license mode change accepted
+detected  unrelated history accepted
+detected  file dropped from coverage
+detected  missing artifact accepted
+detected  contradictory exit code accepted
+detected  unsupported test counts accepted
+detected  unsupported fault result accepted
+detected  recorded pass not repeated
+detected  unlisted tests accepted
+detected  undiscovered tests accepted
+detected  edited summary accepted
+detected  status step without evidence
+detected  finding not required
+detected  unassessed above INVENTORIED
+detected  inventoried but verified
+detected  blocked without a reason
+detected  all-zero commit accepted
+detected  evidence for no status accepted
+detected  integration claimed in Phase 0
+detected  overstated README status accepted
+detected  HEAD content ignored after commit
+detected  stray branch accepted after commit
+detected  unknown remote commit accepted
+detected  committed content not scanned
+detected  unpinned gitleaks executed
+detected  unregistered repository accepted
+detected  extra notice accepted
+detected  reworded text accepted
+detected  empty section accepted
+detected  stale evidence accepted by the gate
+detected  failed command accepted by the gate
+detected  altered log accepted by the gate
+detected  required test left unrun
+detected  skipped test accepted by the gate
+detected  red run not required
+detected  evidence for another requirement accepted
+detected  recorded counts not compared with the log
+detected  hand edit reported as current
+detected  stale file reported as current
+detected  install overwrites a foreign file
+detected  restated rule accepted
+detected  altered upstream file accepted
+detected  other upstream commit accepted
+detected  dependency drift accepted
+detected  copied upstream file accepted
+detected  other version counted as grounded
+detected  code-like query sent
+detected  server error counted as an answer
+detected  environment passed to the server
+detected  manual check recorded as passed
+detected  open criterion counted as success
+detected  stale Phase 1A record accepted
+detected  altered Phase 1A evidence accepted
+detected  changed files at HEAD accepted
+detected  failed check still supports a status
+detected  Phase 1A repeat skipped
+detected  Phase 1B claim accepted
+detected  unapproved Phase 1A commit accepted
+detected  problems in a check ignored
+detected  two workflows accepted
+detected  unknown workflow accepted
+detected  unselected workflow files accepted
+detected  Superpowers verifies a GSD Core phase
+detected  untraced requirement accepted
+detected  open task accepted
+detected  unlinked test accepted
+detected  rejected claim counted as evidence
+detected  missing claim accepted
+detected  feature outside the project accepted
+detected  pip dependency drift accepted
+detected  altered pip file accepted
+detected  unhashed pip lock accepted
+detected  undocumented leftover accepted
+detected  documented leftover not required
+detected  deleted file after removal accepted
+detected  Phase 1 VERIFIED accepted
+detected  other evidence cited for Phase 1
+detected  undated Phase 1B finding accepted
+detected  manual Phase 1B check recorded as passed
+detected  stale Phase 1B record accepted
+detected  unapproved Phase 1B commit accepted
+detected  npm call hidden by the capture
+detected  default write locations not compared
+detected  failed Phase 1B check supports a status
+detected  surviving mutant accepted
+detected  timeout counted as killed
+detected  pytest crash counted as killed
+detected  review of a mutant in another state accepted
+detected  mutant hidden by a comment accepted
+detected  run without mutants accepted
+detected  failed mutation tool accepted
+detected  contradictory mutation totals accepted
+detected  contradictory test counts accepted
+detected  failing property accepted
+detected  too few examples accepted
+detected  required property that did not run accepted
+detected  tool of another language accepted
+detected  unavailable tool accepted
+detected  runner exit code ignored
+detected  verdict lost in the exit code
+detected  tools write to the shared temporary directory
+detected  missing mutation evidence accepted
+detected  result file of an earlier run accepted
+detected  altered result file accepted
+detected  report that contradicts the exit code accepted
+detected  unexplained skip accepted
+detected  approved skip of a required test accepted
+detected  unpinned download accepted
+detected  NuGet package drift accepted
+detected  missing test module accepted
+detected  undefined test count accepted
+detected  Phase 2A VERIFIED accepted
+detected  entry outside Phase 2A changed
+detected  unapproved Phase 2A commit accepted
+detected  unit test log not judged
+detected  failed Phase 2A check supports a status
+DETECTED 180/180 injected faults

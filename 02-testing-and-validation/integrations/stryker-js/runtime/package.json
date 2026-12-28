@@ -1,0 +1,12 @@
+{
+  "name": "uag-stryker-js-runtime",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Pins StrykerJS and its Mocha runner for Universal AI Governance. Installed outside the repository by scripts/upstreams.py.",
+  "license": "MIT",
+  "dependencies": {
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/mocha-runner": "10.3.0",
+    "mocha": "12.0.3"
+  }
+}

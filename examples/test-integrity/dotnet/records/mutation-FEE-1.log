@@ -1,0 +1,36 @@
+  Determining projects to restore...
+  Restored [project]/LateFees/LateFees.csproj (in 63 ms).
+  Restored [project]/LateFees.Tests/LateFees.Tests.csproj (in 118 ms).
+
+   _____ _              _               _   _ ______ _______
+  / ____| |            | |             | \ | |  ____|__   __|
+ | (___ | |_ _ __ _   _| | _____ _ __  |  \| | |__     | |
+  \___ \| __| '__| | | | |/ / _ \ '__| | . ` |  __|    | |
+  ____) | |_| |  | |_| |   <  __/ |    | |\  | |____   | |
+ |_____/ \__|_|   \__, |_|\_\___|_| (_)|_| \_|______|  |_|
+                   __/ |
+                  |___/
+
+
+Version: 5.2.0
+
+[13:38:31 INF] Stryker will use a max of 4 parallel testsessions.
+[13:38:31 INF] Analysis starting.
+[13:38:31 INF] Analyzing 1 test project(s).
+[13:38:33 INF] Picking net10.0 for project [project]/LateFees/LateFees.csproj.
+[13:38:33 INF] Found project [project]/LateFees/LateFees.csproj to mutate.
+[13:38:33 INF] Analysis complete.
+[13:38:33 INF] Building test project [project]/LateFees.Tests/LateFees.Tests.csproj (1/1)
+[13:38:33 INF] Building project LateFees.Tests.csproj using dotnet build LateFees.Tests.csproj -c Debug --property:Platform=AnyCPU (directory [project]/LateFees.Tests.)
+[13:38:39 INF] Number of tests found: 3 for project [project]/LateFees/LateFees.csproj. Initial test run started.
+[13:38:42 INF] 12 mutants created
+[13:38:42 INF] Capture mutant coverage using 'CoverageBasedTest' mode.
+[13:38:42 INF] 1     mutants got status Ignored.      Reason: Removed by block already covered filter
+[13:38:42 INF] 1     total mutants are skipped for the above mentioned reasons
+[13:38:42 INF] 11    total mutants will be tested
+
+Your json report has been generated at:
+file://[tmp]/stryker/reports/mutation-report.json
+[13:38:46 INF] Time Elapsed 00:00:15.7652793
+[13:38:46 INF] The final mutation score is 90.91 %
+PASS mutate: killed=10, survived=1, no_coverage=0, timeout=0, inconclusive=0, ignored=1, invalid=0, reviewed_equivalent=1, reviewed_timeout=0, detected_percent=100.0

@@ -1,0 +1,17 @@
+{
+  "note": "Approved requirements of this sample. required_tests must have passed and required_checks must be PASS before a completion claim is accepted.",
+  "requirements": {
+    "PARCEL-1": {
+      "text": "A parcel holds at most 500 grams. A shipment needs as few parcels as possible, none if it weighs nothing. A negative weight is refused.",
+      "required_tests": [
+        "PARCEL-1 parcelCount sends nothing for an empty shipment",
+        "PARCEL-1 parcelCount fits an exact multiple without an extra parcel",
+        "PARCEL-1 parcelCount opens another parcel for a single extra gram",
+        "PARCEL-1 parcelCount refuses a negative weight"
+      ],
+      "required_checks": [
+        "mutation"
+      ]
+    }
+  }
+}
