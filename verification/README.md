@@ -4,13 +4,15 @@
 
 | Path | Contents |
 |---|---|
-| `acceptance/phase-0.json`, `acceptance/phase-1a.json` | Criteria of each phase, each naming the check that decides it |
+| `acceptance/phase-0.json`, `acceptance/phase-1a.json`, `acceptance/phase-1b.json` | Criteria of each phase, each naming the check that decides it |
 | `evidence/phase-0/record.json` | Machine-generated results of the last run |
 | `evidence/phase-0/logs/` | Sanitized command output |
 | `evidence/phase-0/upstream-snapshot.json` | What GitHub reported about the 21 upstreams, with a timestamp |
 | `evidence/phase-1a/record.json`, `logs/` | The same for Phase 1A |
 | `evidence/phase-1a/registry/` | One evidence file for each status the registry claims for GOV-01, GOV-03 and GOV-05 |
 | `phase-1a-closure.md` | Written by hand: the owner's manual check, the separate Gitleaks run and the review of the criteria |
+| `evidence/phase-1b/record.json`, `logs/`, `registry/` | The same for Phase 1B, which covers Phase 1 as a whole; one evidence file for each status the registry claims for all six of GOV-01 to GOV-06 |
+| `phase-1-assessment.md` | Written by the implementing agent: Phase 1 against the 15 roadmap criteria, and the owner's manual check |
 
 ## Phase 1A
 
@@ -28,6 +30,14 @@ The best result today is 3, with the verdict `PARTIAL`, because P1A-AC19 is a ma
 - **Phase 0 stays as it was.** Its verifier, criteria and evidence are unchanged. They describe the Phase 0 merge, so `verify_phase0.py --check` reports them stale here. The Phase 1A verifier runs that command in a clean clone of the merge, where it must pass, and repeats the Phase 0 checks that still apply on the current files.
 - **What `--check` repeats:** the checks that depend only on files and history. It does not rerun the unit tests, fault injection, Claude Code or Context7; for those it checks that the record and logs are unaltered and consistent.
 - **Before and after a commit** the rules are those described below for Phase 0, with the evidence directory of this phase left out of the digest.
+
+## Phase 1B
+
+`python3 scripts/verify_phase1b.py --cache DIR` runs every Phase 1B criterion and writes `evidence/phase-1b/`. It needs what Phase 1A needs, plus Node.js 24 and util-linux `unshare`: Spec Kit, GSD Core and OpenSpec run only inside a network namespace with no network, from throwaway homes and copies. Exit codes, `--only` and `--check` work as for Phase 1A, and the best result is again 3, `PARTIAL`, because P1B-AC28 is the owner's manual check.
+
+- **Phase 0 and Phase 1A stay as they were.** Their verifiers, criteria and evidence are unchanged. `verify_phase1b.py` runs `verify_phase1a.py --check` and the Phase 1A unit tests in a clean clone of the Phase 1A merge, `verify_phase0.py --check` in a clean clone of the Phase 0 merge, and repeats the checks of both that still apply on the current files.
+- **Two earlier tests were adjusted for the new scope.** `tests/test_verify_phase1a.py` now runs Phase 1A's file checks on a copy holding exactly the Phase 1A merge, as Phase 1A did for Phase 0, with every assertion unchanged. `tests/test_upstreams.py` expects six pinned upstreams instead of three.
+- **What the workflow checks show.** The generative steps of each workflow were carried out once by the implementing agent; the results are the committed samples in `examples/`. The verifier re-runs each tool's own deterministic gates on them, breaks copies to show the gates and `spec_trace.py` reject what they should, and replays GSD Core's continuation onto the saved paused state. It calls no model.
 
 ## Completion claims
 

@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "phase": "1B",
+  "source": "Derived by the implementing agent from the owner's Phase 1B directive of 2026-12-27 and the 15 Phase 1 criteria in docs/ROADMAP.md. This derivation is not yet reviewed by the owner.",
+  "roadmap_criteria_not_covered": {
+    "10": "Manual: P1B-AC28 stays NOT_RUN until the owner does it.",
+    "15": "No check of its own: met by restricting every claim to the platform in the record's platform and tools fields. All other platforms are marked unverified."
+  },
+  "roadmap_criteria_partly_covered": "Criterion 12: under the UAG configuration OpenSpec's telemetry and npm's update notifier are off and Spec Kit sends nothing, but GSD Core's SessionStart update check (a GET to registry.npmjs.org, no project content) has no upstream switch and remains. Running a tool directly is outside UAG's enforcement boundary, where OpenSpec's default sends telemetry. Criterion 15 is met only by restricting the claims to the platform named in the evidence record; all others are unverified. Criterion 4: the generative workflow steps were carried out once by the implementing agent with the real upstream tools; the verifier re-runs the upstream tools' deterministic steps and gates, not the generative steps.",
+  "criteria": [
+    {
+      "id": "P1B-AC01",
+      "task": "1B.1",
+      "roadmap": [
+        14
+      ],
+      "check": "repository_state",
+      "description": "Before an approved commit: the branch is the Phase 1B branch at the approved Phase 1A merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved."
+    },
+    {
+      "id": "P1B-AC02",
+      "task": "1B.1",
+      "roadmap": [
+        14
+      ],
+      "check": "phase1a_baseline",
+      "description": "In a clean clone of the Phase 1A merge the stored Phase 1A evidence is accepted by the Phase 1A verifier with its owner check open, and every Phase 1A unit test passes. The Phase 0 and Phase 1A verifiers, criteria and evidence are unchanged here."
+    },
+    {
+      "id": "P1B-AC03",
+      "task": "1B.1",
+      "roadmap": [
+        14
+      ],
+      "check": "phase0_baseline",
+      "description": "In a clean clone of the Phase 0 merge the stored Phase 0 evidence is accepted by the Phase 0 verifier and every Phase 0 unit test passes. The Phase 0 verifier, criteria, inventory validator and evidence are unchanged here."
+    },
+    {
+      "id": "P1B-AC04",
+      "task": "1B.2",
+      "roadmap": [
+        1,
+        12
+      ],
+      "check": "research_recorded",
+      "description": "For all six of GOV-01 to GOV-06 every assessment field has a dated finding, the registry pin matches the lock, and each integration README names the official source, exact version and commit, license holder and service exposure. Not checked: whether a finding is right."
+    },
+    {
+      "id": "P1B-AC05",
+      "task": "1B.2",
+      "roadmap": [
+        2,
+        3,
+        11
+      ],
+      "check": "upstream_pins",
+      "description": "All six pinned upstreams in the cache match the lock, no locked npm package declares an install script, every Spec Kit wheel is pinned with a sha256 hash, and for each upstream a removed copy is reported missing and an altered file is reported altered."
+    },
+    {
+      "id": "P1B-AC06",
+      "task": "1B.3",
+      "roadmap": [
+        2,
+        4
+      ],
+      "check": "spec_kit_workflow",
+      "description": "On copies of the Spec Kit sample, the pinned specify init keeps its constitution and feature, installs the workflow skills, and its prerequisites gate passes and fails once tasks.md is removed; the sample's tests pass, every requirement traces to a done task, a named test and accepted evidence, and an untraced requirement, open task, missing claim or unlinked test is rejected. Not checked: that an agent follows the prompts."
+    },
+    {
+      "id": "P1B-AC07",
+      "task": "1B.4",
+      "roadmap": [
+        2,
+        4
+      ],
+      "check": "gsd_core_workflow",
+      "description": "On copies of the GSD Core sample, the pinned local install reports a healthy project, both phases are complete with passed verification, plans, summaries, artifacts and key links pass the gsd-tools gates, and the milestone archives; a plan without summary and code changed after verification are reported as gaps, and the traceability rejections hold as for Spec Kit."
+    },
+    {
+      "id": "P1B-AC08",
+      "task": "1B.4",
+      "roadmap": [
+        2,
+        4
+      ],
+      "check": "gsd_core_recovery",
+      "description": "From a copy of the saved paused state alone, gsd-tools reports phase 2, where the session stopped, the resume file, the handoff's remaining task and the missing summary and verification; phase 1 files are unchanged by the continuation; replaying the continuation onto the paused state completes phase 2 and the milestone's progress."
+    },
+    {
+      "id": "P1B-AC09",
+      "task": "1B.5",
+      "roadmap": [
+        2,
+        4
+      ],
+      "check": "openspec_workflow",
+      "description": "On copies of the OpenSpec sample, init leaves the existing openspec directory unchanged, the change validates strictly with every task done, the change's tests fail on the baseline code while its existing test passes, archive merges the requirements into the main spec, and an open task blocks archive, a requirement without scenario fails validation and the traceability rejections hold."
+    },
+    {
+      "id": "P1B-AC10",
+      "task": "1B.6",
+      "roadmap": [
+        5
+      ],
+      "check": "workflow_profile",
+      "description": "Each sample's profile selects exactly its workflow; the recorded ownership gives specification, planning and workflow verification to that workflow and never to Superpowers, test-first development and debugging to Superpowers, and completion and traceability to UAG; two or three selections, an unknown name, another workflow's files and a missing profile are rejected."
+    },
+    {
+      "id": "P1B-AC11",
+      "task": "1B.7",
+      "roadmap": [
+        3
+      ],
+      "check": "missing_upstream",
+      "description": "With an empty cache, upstream verification reports all six missing and every workflow and exposure check is BLOCKED or FAIL, never PASS; a project that selects a workflow without its files is rejected as having no requirements."
+    },
+    {
+      "id": "P1B-AC12",
+      "task": "1B.8",
+      "roadmap": [
+        12
+      ],
+      "check": "offline_exposure",
+      "description": "Spec Kit, GSD Core and OpenSpec run with a planted marker in the project, in their upstream default configuration and in the UAG configuration, inside a namespace with no network, with every outbound call recorded and blocked: the marker is never sent, every destination is the one the README records, and OpenSpec sends nothing with the UAG opt-outs. Not checked: what a hosted service does with what it receives."
+    },
+    {
+      "id": "P1B-AC13",
+      "task": "1B.9",
+      "roadmap": [
+        11
+      ],
+      "check": "install_uninstall",
+      "description": "Superpowers, Spec Kit, GSD Core and OpenSpec are installed and removed in throwaway projects and homes by their official mechanisms; the files left behind match exactly the leftovers each integration README documents, nothing that existed is deleted, and the README's complete removal returns the project to its earlier state."
+    },
+    {
+      "id": "P1B-AC14",
+      "task": "1B.10",
+      "roadmap": [
+        13
+      ],
+      "check": "licensing",
+      "description": "Each of the six licenses is the recorded MIT license with the recorded holder, the notices name each holder and pin, the Claude Agent SDK terms are recorded, each sample's README states the template license, no upstream file is copied verbatim, and a copied Spec Kit template is reported."
+    },
+    {
+      "id": "P1B-AC15",
+      "task": "1B.11",
+      "roadmap": [
+        1,
+        2
+      ],
+      "check": "registry_accurate",
+      "description": "The registry validates; all six of GOV-01 to GOV-06 claim INTEGRATED with verification NOT_RUN, cite only this phase's stage evidence and match the lock; the 15 other repositories claim nothing. VERIFIED is never claimed."
+    },
+    {
+      "id": "P1B-AC16",
+      "task": "1B.12",
+      "roadmap": [
+        2,
+        3
+      ],
+      "check": "superpowers_plugin",
+      "description": "As P1A-AC05: the pinned Superpowers plugin validates, installs, lists its skills as the pinned files and uninstalls in a throwaway Claude Code configuration, and a broken copy fails validation."
+    },
+    {
+      "id": "P1B-AC17",
+      "task": "1B.12",
+      "roadmap": [
+        6
+      ],
+      "check": "completion_gate",
+      "description": "As P1A-AC06: the completion gate accepts a genuine claim and rejects missing evidence, a failed command, contradictory results, unexecuted tests, stale evidence, an unsupported requirement and a missing failing run."
+    },
+    {
+      "id": "P1B-AC18",
+      "task": "1B.12",
+      "roadmap": [
+        7
+      ],
+      "check": "agent_instructions",
+      "description": "As P1A-AC07: the generated agent files are current, a hand edit and a changed source are reported, and installing into an existing project refuses to overwrite and merges without changing existing text."
+    },
+    {
+      "id": "P1B-AC19",
+      "task": "1B.12",
+      "roadmap": [
+        8
+      ],
+      "check": "agent_compatibility",
+      "description": "As P1A-AC08: Claude Code is labelled tested and every other target agent documented with an official link, the imports are present and the size limits are kept."
+    },
+    {
+      "id": "P1B-AC20",
+      "task": "1B.12",
+      "roadmap": [
+        8
+      ],
+      "check": "claude_code_loading",
+      "description": "As P1A-AC09: the installed Claude Code sends the rules and the imported files to a local endpoint in its first request, and calls no model."
+    },
+    {
+      "id": "P1B-AC21",
+      "task": "1B.12",
+      "roadmap": [
+        9
+      ],
+      "check": "context7_lookup",
+      "description": "As P1A-AC10: one lookup pinned to a library version returns an answer that names the version, or is reported BLOCKED when the service is unavailable."
+    },
+    {
+      "id": "P1B-AC22",
+      "task": "1B.12",
+      "roadmap": [
+        9
+      ],
+      "check": "context7_failure",
+      "description": "As P1A-AC11: an unreachable service, a wrong version and an invented API are reported as not grounded."
+    },
+    {
+      "id": "P1B-AC23",
+      "task": "1B.12",
+      "roadmap": [
+        12
+      ],
+      "check": "context7_exposure",
+      "description": "As P1A-AC12: in a marked project the real server sends no project content, path or secret to a local capture endpoint."
+    },
+    {
+      "id": "P1B-AC24",
+      "task": "1B.13",
+      "roadmap": [
+        14
+      ],
+      "check": "phase0_guarantees",
+      "description": "The Phase 0 checks that still apply pass unchanged on the current files, and every Phase 0 check is accounted for."
+    },
+    {
+      "id": "P1B-AC25",
+      "task": "1B.13",
+      "roadmap": [
+        3,
+        14
+      ],
+      "check": "unit_tests",
+      "description": "Every unit test passes, with none skipped and none defined but unexecuted."
+    },
+    {
+      "id": "P1B-AC26",
+      "task": "1B.13",
+      "roadmap": [
+        3
+      ],
+      "check": "fault_injection",
+      "description": "Every listed fault, including those for the Phase 1B checks, is caught by the tests."
+    },
+    {
+      "id": "P1B-AC27",
+      "task": "1B.13",
+      "roadmap": [
+        11
+      ],
+      "check": "global_config_unchanged",
+      "description": "Configuration outside the repository, including where Spec Kit, GSD Core and OpenSpec write by default, is unchanged by this run."
+    },
+    {
+      "id": "P1B-AC28",
+      "task": "1B.14",
+      "roadmap": [
+        10
+      ],
+      "check": "fresh_session",
+      "description": "The owner starts a new interactive session, confirms that the rules are loaded, and compares its account of the phase, gaps and next steps with the project state. Manual: the verifier never reports it as passed."
+    }
+  ]
+}

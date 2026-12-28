@@ -1,0 +1,23 @@
+{
+  "source": "specs/001-celsius-converter/spec.md, produced with GitHub Spec Kit 1.5.1",
+  "requirements": {
+    "FR-001": {
+      "description": "Convert one Celsius reading to Fahrenheit as F = C x 9/5 + 32.",
+      "required_tests": ["test_tempconv.ToFahrenheitTests.test_reference_points"],
+      "red_green": true
+    },
+    "FR-002": {
+      "description": "Reject any reading below -273.15 C with an error that names the rejected value.",
+      "required_tests": ["test_tempconv.AbsoluteZeroTests.test_absolute_zero_is_accepted",
+                         "test_tempconv.AbsoluteZeroTests.test_below_absolute_zero_is_rejected"],
+      "red_green": true
+    },
+    "FR-003": {
+      "description": "Convert a sequence in one call, in order, rejecting the whole sequence if any reading is invalid.",
+      "required_tests": ["test_tempconv.ConvertAllTests.test_order_is_kept",
+                         "test_tempconv.ConvertAllTests.test_empty_sequence",
+                         "test_tempconv.ConvertAllTests.test_one_invalid_reading_rejects_all"],
+      "red_green": true
+    }
+  }
+}

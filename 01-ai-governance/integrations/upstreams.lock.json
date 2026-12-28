@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "observed": "2026-12-26",
-  "note": "Exact upstream versions used by Phase 1A. Nothing listed here is copied into this repository; scripts/upstreams.py fetches it into a cache outside the repository and verifies these hashes.",
+  "note": "Exact upstream versions used by Phases 1A and 1B. Nothing listed here is copied into this repository; scripts/upstreams.py fetches it into a cache outside the repository and verifies these hashes.",
   "copied_into_repository": {},
   "upstreams": {
     "GOV-01": {
@@ -62,6 +62,72 @@
         "dist/index.js": "02b2f427e7d67ecd3f715c9d7af82e28ac3f9fe74441c5252606c99313bac347",
         "dist/lib/api.js": "2df1a11ab72ed6761e081ceb3245fbcc7fb1270cfd23fb28720f5d70d023c568",
         "dist/lib/constants.js": "a523e68c6cce05f6578ee87484a84bb6a1f37e0475209ff0a0b6d0e511a9deeb"
+      }
+    },
+    "GOV-02": {
+      "kind": "pip",
+      "name": "GitHub Spec Kit",
+      "url": "https://github.com/github/spec-kit",
+      "package": "specify-cli",
+      "version": "1.5.1",
+      "module": "specify_cli",
+      "source_tag": "v1.5.1",
+      "source_commit": "76b80b5f439b7413978c2b28c752a09f92918b3e",
+      "license": "MIT",
+      "license_holder": "Copyright GitHub, Inc.",
+      "runtime": "01-ai-governance/integrations/spec-kit/runtime",
+      "files_note": "Git blob ids of installed files; each equals the blob of the same file at source_commit.",
+      "files": {
+        "specify_cli/__init__.py": "022d9a40eac2177517885e6384fcd49f2c83039b",
+        "specify_cli/command_init.py": "502c3041c8ae1d2b417acc932ff0156f99020770",
+        "specify_cli/core_pack/templates/spec-template.md": "ceb28776215a098e977650ac090c785dcbf53651",
+        "specify_cli/core_pack/templates/tasks-template.md": "7fff087cc5a3c51a889d865fd9126607a032d233",
+        "specify_cli/core_pack/scripts/bash/check-prerequisites.sh": "1eadd991b28980b5105dea14dc962a698e2ec45c",
+        "specify_cli/core_pack/commands/specify.md": "2dbad6d63db45d073c55b4831b7ebfb87c786697",
+        "specify_cli-1.5.1.dist-info/licenses/LICENSE": "28a50fa22639e32febe14e4ffc7a732b0ba8c90a"
+      }
+    },
+    "GOV-04": {
+      "kind": "npm",
+      "name": "GSD Core",
+      "url": "https://github.com/open-gsd/gsd-core",
+      "package": "@opengsd/gsd-core",
+      "version": "1.26.0",
+      "source_tag": "v1.26.0",
+      "source_commit": "c155d2a20a4fab25fece28eb36655259b918cd8d",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2026 Open GSD",
+      "integrity": "sha512-de8Ou9DbGFVUjfL2Jq6wA9RYPeD1DhthDyLUH8EgftJmcCPpmSKGkmxHv6bAqn5k4v/9rHijbd4xdvPz8Li7Yg==",
+      "runtime": "01-ai-governance/integrations/gsd-core/runtime",
+      "omit_optional": true,
+      "files": {
+        "package.json": "4b4cd79a66dcadc5b137a61884b6679033f5515bc601810929c2c0d68aaa014f",
+        "LICENSE": "3a160aec61eeb28e75e8017346ee190db07986a09c4bd72555cc706f1d99e27e",
+        "bin/install.js": "d6bf9006b5f64e6753aa3bab6b14e0abe85719a5ac457588ccb14c0cb89744b1",
+        "gsd-core/bin/gsd-tools.cjs": "c96fbdcbc91c7f74791c48f49dc20897744ae5730eab8db08f01d5cb09e78609",
+        "gsd-core/templates/state.md": "0dc9fb6ed2530e50ca5ca159d5f5bb16a721b3ca11171762a839e39f350090d5",
+        "hooks/gsd-check-update-worker.js": "45a747c5d8f8b44aa02d5cea510a2099b29edeeb99cced7508caac4bd99f8d13"
+      }
+    },
+    "GOV-06": {
+      "kind": "npm",
+      "name": "OpenSpec",
+      "url": "https://github.com/Fission-AI/OpenSpec",
+      "package": "@fission-ai/openspec",
+      "version": "2.4.2",
+      "source_tag": "v2.4.2",
+      "source_commit": "4f28a56a994ddbcdd647c1639036ab8c8b6d62a6",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2025 FISSION AI INC",
+      "integrity": "sha512-Ys5uQAjCtEnMUw7PD3EfFNTd666hKZB3Rowby/a1/O4aZe3ACiO2rlYXH88XFn5QBRDbBebT3p5wfkejXYGRTQ==",
+      "runtime": "01-ai-governance/integrations/openspec/runtime",
+      "files": {
+        "package.json": "2cdc8978fafe27932bad12f1824f3ae4d5e3c52febc51595bf49bc89df506732",
+        "LICENSE": "2351e1e9ba9604dfdd59e4fe588bbe98ee227057094ba72be40b94357d6fcbb2",
+        "bin/openspec.js": "ca136f0e9fd4951dcf93d8ed729ebc97b2d97d3980cd9dc9d42fc80e32e797c6",
+        "dist/cli/index.js": "b1ae74b02159c1ad6df4053a15d8a354ceed4d81f27ebbeb51c6bc43b65c5dce",
+        "dist/telemetry/index.js": "ab7d16cbd229e1c2affb632d2ad63c9a33440468b1a86c17a2859f298a771134",
+        "dist/core/version-check.js": "3760fd4217243e512eef804cdaa0f603887c6cb1e526ae2a3249366be1137302"
       }
     }
   }

@@ -153,10 +153,75 @@ class NpmRuntimeTests(Case):
         self.assertTrue(self.check(root, lock)[0].startswith("MISSING"))
 
 
+class PipRuntimeTests(Case):
+    """A fake repository and virtual environment shaped like the pinned Spec Kit runtime."""
+
+    HASH = "a" * 64
+
+    def make_runtime(self):
+        root = self.tmp / "repo"
+        (root / "runtime").mkdir(parents=True)
+        lock_text = f"# fixture\nspecify-cli==1.5.1 --hash=sha256:{self.HASH}\nclick==8.2.1 --hash=sha256:{self.HASH}\n"
+        (root / "runtime/requirements.lock").write_text(lock_text)
+        dest = self.cache / "GOV-02"
+        site = dest / "venv/lib/python3.99/site-packages"
+        for name in ("specify_cli-1.5.1", "click-8.2.1", "pip-25.0"):
+            (site / f"{name}.dist-info").mkdir(parents=True)
+        (site / "specify_cli").mkdir()
+        (site / "specify_cli/__init__.py").write_text("VERSION = '1.5.1'\n")
+        (dest / "requirements.lock").write_text(lock_text)
+        entry = {"kind": "pip", "name": "Fixture", "package": "specify-cli", "version": "1.5.1", "runtime": "runtime",
+                 "files": {"specify_cli/__init__.py": upstreams.git_blob(b"VERSION = '1.5.1'\n")}}
+        return root, {"upstreams": {"GOV-02": entry}}, site
+
+    def check(self, root, lock):
+        return upstreams.verify(self.cache, ["GOV-02"], lock, root)["GOV-02"]
+
+    def test_the_pinned_runtime_verifies_and_pip_itself_is_ignored(self):
+        root, lock, _site = self.make_runtime()
+        self.assertEqual(self.check(root, lock), [])
+
+    def test_an_altered_installed_file_fails(self):
+        root, lock, site = self.make_runtime()
+        (site / "specify_cli/__init__.py").write_text("VERSION = 'patched'\n")
+        self.assertIn("ALTERED: specify_cli/__init__.py", self.check(root, lock))
+
+    def test_a_dependency_at_another_version_fails(self):
+        root, lock, site = self.make_runtime()
+        (site / "click-8.2.1.dist-info").rename(site / "click-9.0.0.dist-info")
+        self.assertIn("WRONG_VERSION: click is 9.0.0, the lock says 8.2.1", self.check(root, lock))
+
+    def test_an_extra_installed_package_fails(self):
+        root, lock, site = self.make_runtime()
+        (site / "requests-2.0.dist-info").mkdir()
+        self.assertIn("WRONG_VERSION: requests is 2.0, the lock says None", self.check(root, lock))
+
+    def test_a_lock_line_without_a_hash_is_unusable(self):
+        root, lock, _site = self.make_runtime()
+        (root / "runtime/requirements.lock").write_text("specify-cli==1.5.1\n")
+        self.assertTrue(any(p.startswith("UNUSABLE") for p in self.check(root, lock)))
+
+    def test_a_cache_lock_that_differs_from_the_committed_one_fails(self):
+        root, lock, _site = self.make_runtime()
+        (self.cache / "GOV-02/requirements.lock").write_text("# changed\n")
+        self.assertTrue(any(p.startswith("ALTERED: requirements.lock") for p in self.check(root, lock)))
+
+    def test_a_runtime_that_was_never_installed_fails(self):
+        root, lock, _site = self.make_runtime()
+        shutil.rmtree(self.cache / "GOV-02/venv")
+        self.assertEqual(self.check(root, lock), ["MISSING: not fetched (run upstreams.py fetch)"])
+
+    def test_a_lock_that_no_longer_names_the_pin_fails(self):
+        root, lock, _site = self.make_runtime()
+        lock["upstreams"]["GOV-02"]["version"] = "1.5.2"
+        self.assertIn("WRONG_PIN: the committed lock does not name the pinned version", self.check(root, lock))
+
+
 class RealLockTests(unittest.TestCase):
     def test_the_lock_pins_exact_commits_and_versions(self):
         lock = upstreams.load_lock()
-        self.assertEqual(sorted(lock["upstreams"]), ["GOV-01", "GOV-03", "GOV-05"])
+        # Phase 1A pinned GOV-01, GOV-03 and GOV-05; Phase 1B, authorized 2026-12-27, adds the other three.
+        self.assertEqual(sorted(lock["upstreams"]), ["GOV-01", "GOV-02", "GOV-03", "GOV-04", "GOV-05", "GOV-06"])
         for upstream, entry in lock["upstreams"].items():
             with self.subTest(upstream=upstream):
                 commit = entry.get("commit") or entry.get("source_commit")

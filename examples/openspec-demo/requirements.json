@@ -1,0 +1,22 @@
+{
+  "source": "openspec/changes/handle-blank-names/specs/greeting/spec.md, produced with OpenSpec 2.4.2",
+  "requirements": {
+    "Greeting by name": {
+      "description": "Greet a non-blank name as 'Hello, <name>!' with surrounding whitespace removed.",
+      "required_tests": [
+        "test_greet.GreetingByNameTests.test_ordinary_name",
+        "test_greet.GreetingByNameTests.test_padded_name"
+      ],
+      "red_green": true
+    },
+    "Blank name fallback": {
+      "description": "Greet an empty or whitespace-only name as 'Hello, friend!'.",
+      "required_tests": [
+        "test_greet.BlankNameFallbackTests.test_empty_name",
+        "test_greet.BlankNameFallbackTests.test_whitespace_only_name"
+      ],
+      "red_green": true
+    }
+  },
+  "note": "test_greet.ExistingGreetingTests.test_greets_by_name predates the change and does not name a requirement; it still runs in every recorded run as a regression test."
+}

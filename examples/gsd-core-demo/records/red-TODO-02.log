@@ -1,0 +1,55 @@
+test_complete_marks_one_item (test_todo.TodoListTests.test_complete_marks_one_item)
+TODO-02: complete(position) marks only that item done. ... FAIL
+test_items_keep_their_order (test_todo.TodoListTests.test_items_keep_their_order)
+TODO-01: items come back in the order they were added, all open. ... FAIL
+test_unknown_position_is_rejected (test_todo.TodoListTests.test_unknown_position_is_rejected)
+TODO-02: a position outside the list raises IndexError. ... FAIL
+
+======================================================================
+FAIL: test_complete_marks_one_item (test_todo.TodoListTests.test_complete_marks_one_item)
+TODO-02: complete(position) marks only that item done.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_todo.py", line 21, in test_complete_marks_one_item
+    self.assertEqual(todos.items(), [("a", False), ("b", True)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('a', False), ('b', True)]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('a', False)
+
+- []
++ [('a', False), ('b', True)]
+
+======================================================================
+FAIL: test_items_keep_their_order (test_todo.TodoListTests.test_items_keep_their_order)
+TODO-01: items come back in the order they were added, all open.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_todo.py", line 13, in test_items_keep_their_order
+    self.assertEqual(todos.items(), [("write spec", False), ("write tests", False), ("write code", False)])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('write spec', False), ('write tests', False), ('write code', False)]
+
+Second list contains 3 additional elements.
+First extra element 0:
+('write spec', False)
+
+- []
++ [('write spec', False), ('write tests', False), ('write code', False)]
+
+======================================================================
+FAIL: test_unknown_position_is_rejected (test_todo.TodoListTests.test_unknown_position_is_rejected)
+TODO-02: a position outside the list raises IndexError.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<project>/test_todo.py", line 28, in test_unknown_position_is_rejected
+    with self.assertRaises(IndexError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: IndexError not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (failures=3)

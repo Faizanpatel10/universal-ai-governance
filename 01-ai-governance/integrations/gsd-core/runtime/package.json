@@ -1,0 +1,9 @@
+{
+  "name": "uag-gsd-core-runtime",
+  "private": true,
+  "description": "Pinned GSD Core for Universal AI Governance. Installed outside the repository by scripts/upstreams.py.",
+  "license": "MIT",
+  "dependencies": {
+    "@opengsd/gsd-core": "1.26.0"
+  }
+}

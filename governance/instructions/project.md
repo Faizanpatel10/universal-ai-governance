@@ -18,7 +18,7 @@ Universal AI Governance is a framework for reliable, verifiable AI-assisted deve
 
 ## Commands
 
-Python standard library only, plus Node.js for the optional Context7 runtime. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
+Python standard library only, plus Node.js 24 for the Context7, GSD Core and OpenSpec runtimes and util-linux `unshare` for running the workflow tools without network. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
 
 ```sh
 python3 scripts/validate_inventory.py                  # registry against the approved 21
@@ -27,11 +27,13 @@ python3 scripts/fault_inject.py                        # do the tests catch brok
 python3 scripts/agent_instructions.py check            # generated agent files current and unedited?
 python3 scripts/upstreams.py fetch --cache DIR         # fetch the pinned upstreams (network)
 python3 scripts/upstreams.py verify --cache DIR        # pinned upstreams present and unaltered?
-python3 scripts/verify_phase1a.py --cache DIR          # every Phase 1A criterion, writes evidence
-python3 scripts/verify_phase1a.py --check              # is the Phase 1A evidence still usable?
+python3 scripts/workflow_profile.py check --project P  # at most one specification workflow?
+python3 scripts/spec_trace.py check --project P        # every requirement traced to task, test, evidence?
+python3 scripts/verify_phase1b.py --cache DIR          # every Phase 1 criterion, writes evidence
+python3 scripts/verify_phase1b.py --check              # is the Phase 1B evidence still usable?
 ```
 
-Phase 0 evidence describes the Phase 0 merge, not later files, so `scripts/verify_phase0.py --check` reports it stale on this branch. `verify_phase1a.py` checks it in a clean clone of that merge.
+Phase 0 and Phase 1A evidence describe their own merges, not later files, so their `--check` reports them stale on a later branch. `verify_phase1b.py` checks each in a clean clone of its merge.
 
 ## Read only what the task needs
 

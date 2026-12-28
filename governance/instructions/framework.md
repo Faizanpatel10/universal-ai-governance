@@ -8,12 +8,23 @@ Superpowers is an optional third-party plugin, pinned to version 7.1.0. If it is
 
 | When | Skill |
 |---|---|
-| Before multi-step work | `superpowers:writing-plans`, then `superpowers:executing-plans` |
+| Before multi-step work, when no specification workflow is selected | `superpowers:writing-plans`, then `superpowers:executing-plans` |
 | Before writing implementation code | `superpowers:test-driven-development` |
 | On any bug, test failure or unexpected behaviour | `superpowers:systematic-debugging` |
 | Before saying work is complete, fixed or passing | `superpowers:verification-before-completion` |
 
 Skills that commit, merge, push, open pull requests or start subagents, such as `finishing-a-development-branch` and `subagent-driven-development`, need the owner's approval first.
+
+### Specification workflow
+
+A project may select one specification workflow in `uag-profile.json`: GitHub Spec Kit, GSD Core or OpenSpec. They are alternatives; selecting more than one is an error, and `scripts/workflow_profile.py check` rejects it. When one is selected:
+
+- Use its own steps for specification, planning, task tracking, implementation, workflow verification and session state, and do not also plan with Superpowers. With GSD Core, `/gsd-verify-work` verifies a phase.
+- Superpowers still applies for test-driven development and systematic debugging.
+- Each task names the requirement it implements, and each required test names it too. Before saying a requirement is done, `scripts/spec_trace.py check` must print TRACED, where the project has it.
+- Run the workflow's tools from the project, never with a global install, and keep their hosted calls off: for OpenSpec pass `--scope project` to `init` and set `OPENSPEC_TELEMETRY=0`.
+
+`python3 scripts/workflow_profile.py ownership --project DIR` prints who owns each step. The workflows' steps are instructions to you: only their results are checked.
 
 ### Completion claims
 

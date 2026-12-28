@@ -1,0 +1,38 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "TODO-03",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_todo",
+    "test_report"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-27T14:37:51.973895+00:00",
+  "finished_at": "2026-12-27T14:37:52.097204+00:00",
+  "project_digest": "aba5bf422b43ea587dcb091a5f71b9ca57819bfa3e158b7a306a32e6ca13b326",
+  "project_digest_after": "aba5bf422b43ea587dcb091a5f71b9ca57819bfa3e158b7a306a32e6ca13b326",
+  "log": "records/green-TODO-03.log",
+  "log_sha256": "daee936e2332cc43231ecbf93c12b0d0497a7ae6e0e201de5d78d0bdd5176792",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "OK",
+    "counts": {
+      "ran": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_todo.TodoListTests.test_complete_marks_one_item": "ok",
+      "test_todo.TodoListTests.test_items_keep_their_order": "ok",
+      "test_todo.TodoListTests.test_unknown_position_is_rejected": "ok",
+      "test_report.SummaryTests.test_counts_open_and_done": "ok",
+      "test_report.SummaryTests.test_empty_list": "ok"
+    }
+  }
+}

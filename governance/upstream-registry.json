@@ -14,10 +14,10 @@
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
       "evidence": [
-        "verification/evidence/phase-1a/registry/GOV-01-RESEARCHED.json",
-        "verification/evidence/phase-1a/registry/GOV-01-PLANNED.json",
-        "verification/evidence/phase-1a/registry/GOV-01-CONFIGURED.json",
-        "verification/evidence/phase-1a/registry/GOV-01-INTEGRATED.json"
+        "verification/evidence/phase-1b/registry/GOV-01-RESEARCHED.json",
+        "verification/evidence/phase-1b/registry/GOV-01-PLANNED.json",
+        "verification/evidence/phase-1b/registry/GOV-01-CONFIGURED.json",
+        "verification/evidence/phase-1b/registry/GOV-01-INTEGRATED.json"
       ],
       "version_pin": "v7.1.0 (commit 522986dabe61efd8bee711a6ffe30df679cf6195)",
       "risk_notes": [
@@ -33,10 +33,10 @@
         "free_and_paid_limits": "2026-12-26: free, MIT, no paid tier and no service. Always-on context cost about 706 tokens per session (claude plugin details).",
         "compatibility_requirements": "2026-12-26: Claude Code with plugin support; claude plugin validate passes on 2.1.358 with one warning (no icon). Other agents use separate upstream installers, not tested here.",
         "full_integration_risk_review": "2026-12-26: skills are instructions and nothing enforces them. Merge, push, pull request and subagent behaviour conflicts with H-01 and the owner's directives unless approved. The SessionStart hook runs a shell script, reviewed: no network. Mitigations: the conflict and approval rule are stated in AGENTS.md; completion claims are machine-checked by scripts/check_completion.py.",
-        "overlap": "2026-12-26: overlaps GSD Core (GOV-04) on planning and verification, and Spec Kit and OpenSpec on planning. Which tool owns each step is decided in Phase 1B.",
+        "overlap": "2026-12-27: overlaps GSD Core (GOV-04) on planning and verification, and Spec Kit and OpenSpec on planning. Decided in Phase 1B (scripts/workflow_profile.py): the selected specification workflow owns planning and workflow verification; Superpowers keeps test-driven-development and systematic-debugging, and plans only when no workflow is selected.",
         "integration_strategy": "2026-12-26: reference the pinned release, never vendor it; name the skill for each step in the generated AGENTS.md; enforce the checkable part of verification-before-completion and test-driven-development with scripts/check_completion.py. Details: 01-ai-governance/integrations/superpowers/README.md."
       },
-      "status_note": "Integrated in Phase 1A (2026-12-26). VERIFIED, and a verification result, wait for the Phase 1 verification, which needs Phase 1B and the owner's manual session check. The Phase 1A checks are in verification/evidence/phase-1a/record.json."
+      "status_note": "Integrated in Phase 1A (2026-12-26). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-1b/record.json. Phase 1A evidence is kept unchanged in verification/evidence/phase-1a/."
     },
     {
       "id": "GOV-02",
@@ -44,24 +44,35 @@
       "url": "https://github.com/github/spec-kit",
       "category": "01-ai-governance",
       "intended_capability": "Specification-driven development, project constitutions, requirements and acceptance criteria, traceability",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-1b/registry/GOV-02-RESEARCHED.json",
+        "verification/evidence/phase-1b/registry/GOV-02-PLANNED.json",
+        "verification/evidence/phase-1b/registry/GOV-02-CONFIGURED.json",
+        "verification/evidence/phase-1b/registry/GOV-02-INTEGRATED.json"
+      ],
+      "version_pin": "v1.5.1 (commit 76b80b5f439b7413978c2b28c752a09f92918b3e; PyPI specify-cli 1.5.1)",
+      "risk_notes": [
+        "2026-12-27: the constitution, specify, plan, tasks, implement, converge and analyze steps are prompts for the coding agent; nothing in Spec Kit checks that the agent followed them or that requirements trace to tests. UAG adds scripts/spec_trace.py and scripts/check_completion.py for the checkable part.",
+        "2026-12-27: the optional git extension creates branches and commits from hooks, which needs the owner's approval under H-01. It is not installed here.",
+        "2026-12-27: specify self check contacts api.github.com (observed with the planted-marker capture). Extension, preset and integration catalogs are fetched from GitHub only when those commands are used."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-27, upstream README and docs at v1.5.1 (https://github.com/github/spec-kit): uv tool install or pipx from the Git tag, or the specify-cli package on PyPI. Used here: the PyPI wheels, hash-locked (01-ai-governance/integrations/spec-kit/runtime/requirements.lock), in a virtual environment inside the cache; specify init --here per sample project.",
+        "supported_platforms_and_languages": "2026-12-27, wheel metadata at 1.5.1: Python 3.11 or later; project scripts in bash or PowerShell; artifacts are Markdown and language-independent. Tested here on Linux x86-64 with CPython 3.14 only.",
+        "supported_coding_agents": "2026-12-27, specify_cli/integrations at 1.5.1: about 45 integrations including Claude Code, Copilot, Gemini CLI, Codex, Cursor, OpenCode and Windsurf-family agents. Tested here: the Claude Code skills layout, run through Claude Code in this session.",
+        "external_service_requirements": "2026-12-27, code read and planted-marker capture at 1.5.1: none required. specify self check asks api.github.com for the latest release; catalogs come from GitHub when catalog commands run; GITHUB_TOKEN is optional. The workflow steps use the coding agent's own model service.",
+        "free_and_paid_limits": "2026-12-27: free, MIT, no paid tier and no hosted service. Cost is the coding agent's model usage for the prompt steps.",
+        "compatibility_requirements": "2026-12-27: Python 3.11+, bash (or PowerShell), git optional. specify init --here --force keeps an existing constitution.md and feature.json (tested). Its .specify/.gitignore excludes feature.json, so spec_trace.py falls back to the only specs/<feature>/.",
+        "full_integration_risk_review": "2026-12-27: prompt steps are unenforced instructions; the agent can skip tests or traceability. Init writes .specify/ and agent skill files into the project only; the home directory was unchanged in every run. specify integration uninstall removes the agent files and leaves .specify/ (documented in the integration README). Mitigations: workflow artifacts are re-checked by the upstream check-prerequisites.sh gate and by spec_trace.py and check_completion.py.",
+        "overlap": "2026-12-27: alternative to OpenSpec (GOV-06) and GSD Core (GOV-04) for specification and planning; overlaps Superpowers writing-plans and executing-plans. Decision: a project profile selects at most one specification workflow (scripts/workflow_profile.py); Superpowers keeps test-driven-development and systematic-debugging.",
+        "integration_strategy": "2026-12-27: reference the pinned release and never vendor it; regenerate the scaffold in throwaway copies; demonstrate on examples/spec-kit-demo; enforce traceability and completion with UAG scripts. Details: 01-ai-governance/integrations/spec-kit/README.md."
+      },
+      "status_note": "Integrated in Phase 1B (2026-12-27). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-1b/record.json."
     },
     {
       "id": "GOV-03",
@@ -74,10 +85,10 @@
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
       "evidence": [
-        "verification/evidence/phase-1a/registry/GOV-03-RESEARCHED.json",
-        "verification/evidence/phase-1a/registry/GOV-03-PLANNED.json",
-        "verification/evidence/phase-1a/registry/GOV-03-CONFIGURED.json",
-        "verification/evidence/phase-1a/registry/GOV-03-INTEGRATED.json"
+        "verification/evidence/phase-1b/registry/GOV-03-RESEARCHED.json",
+        "verification/evidence/phase-1b/registry/GOV-03-PLANNED.json",
+        "verification/evidence/phase-1b/registry/GOV-03-CONFIGURED.json",
+        "verification/evidence/phase-1b/registry/GOV-03-INTEGRATED.json"
       ],
       "version_pin": "@upstash/context7-mcp 4.9.20 (npm, sha512 integrity in 01-ai-governance/integrations/upstreams.lock.json; source commit 3925157a3b3e931f5e8fc8538d2c6ba73568f2b8)",
       "risk_notes": [
@@ -97,7 +108,7 @@
         "overlap": "2026-12-26: no overlap with the other five governance entries.",
         "integration_strategy": "2026-12-26: optional and off by default; pinned runtime installed outside the repository; a lookup client that reports GROUNDED or NOT_GROUNDED and flags unknown symbols; an MCP example for owners who opt in. Details: 01-ai-governance/integrations/context7/README.md."
       },
-      "status_note": "Integrated in Phase 1A (2026-12-26). VERIFIED, and a verification result, wait for the Phase 1 verification, which needs Phase 1B and the owner's manual session check. The Phase 1A checks are in verification/evidence/phase-1a/record.json."
+      "status_note": "Integrated in Phase 1A (2026-12-26). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-1b/record.json. Phase 1A evidence is kept unchanged in verification/evidence/phase-1a/."
     },
     {
       "id": "GOV-04",
@@ -105,27 +116,40 @@
       "url": "https://github.com/open-gsd/gsd-core",
       "category": "01-ai-governance",
       "intended_capability": "Persistent project context, phase-based implementation, fresh-session recovery, gap detection",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [
-        "The upstream quickstart runs the package at its @latest tag through npx, which is unpinned; pin an exact version before any use.",
-        "Successor to the archived gsd-build/get-shit-done repository; see gsd_lineage in the upstream snapshot."
+      "evidence": [
+        "verification/evidence/phase-1b/registry/GOV-04-RESEARCHED.json",
+        "verification/evidence/phase-1b/registry/GOV-04-PLANNED.json",
+        "verification/evidence/phase-1b/registry/GOV-04-CONFIGURED.json",
+        "verification/evidence/phase-1b/registry/GOV-04-INTEGRATED.json"
       ],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "version_pin": "v1.26.0 (commit c155d2a20a4fab25fece28eb36655259b918cd8d; npm @opengsd/gsd-core 1.26.0)",
+      "risk_notes": [
+        "2026-12-27: the upstream quickstart runs npx @opengsd/gsd-core@latest, which is unpinned; UAG installs 1.26.0 from a lock file with install scripts disabled and optional platform packages left out.",
+        "2026-12-27: the installer writes about 900 files into the project's .claude/ and adds SessionStart, PreToolUse and other hooks to its settings; the SessionStart hook runs npm view @opengsd/gsd-core version in the background (observed with the capture).",
+        "2026-12-27: required runtime dependency @anthropic-ai/claude-agent-sdk is not open source: its LICENSE.md reads 'All rights reserved. Use is subject to the Legal Agreements' of Anthropic, and its README names the Commercial Terms and says usage data is collected. npm always fetches it with GSD Core; only the optional MCP server loads it, which UAG does not use.",
+        "2026-12-27: the SessionStart update check (npm view, a GET to registry.npmjs.org) has no option to turn it off in 1.26.0 and is registered by every install; it sends the package name, not project content.",
+        "2026-12-27: workflows commit planning files by default (planning.commit_docs, git.create_tag); the sample sets both off because commits need the owner's approval under H-01.",
+        "2026-12-27: --uninstall leaves .claude/settings.local.json with worktree.baseRef and empty .claude/agents and .claude/commands, although the upstream architecture document says it removes all GSD settings.",
+        "Successor to the archived gsd-build/get-shit-done repository; see gsd_lineage in the upstream snapshot.",
+        "2026-12-28, owner decision: the 1.26.0 npm update check is accepted as a documented exception to roadmap criterion 12; its hook is not removed. Reassess when upgrading GSD Core."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-27, upstream README at v1.26.0 (https://github.com/open-gsd/gsd-core): npx @opengsd/gsd-core with --global or --local per runtime. Used here: npm package 1.26.0 from a lock file into the cache (install scripts disabled, optional packages omitted), then bin/install.js --claude --local in throwaway copies with a throwaway home.",
+        "supported_platforms_and_languages": "2026-12-27, package.json at 1.26.0: Node.js 24 or later and npm 10 or later; workflows are Markdown prompts and the CommonJS gsd-tools CLI; projects of any language. Tested here on Linux x86-64 with Node 24 only.",
+        "supported_coding_agents": "2026-12-27, installer help at 1.26.0: Claude Code, OpenCode, Kilo, Codex, Copilot, Antigravity, Cursor, Windsurf, Augment, Trae, Qwen Code, Hermes, Cline, CodeBuddy, ZCode, Pi and Kimi. Tested here: the Claude Code local install and gsd-tools.",
+        "external_service_requirements": "2026-12-27, code read and capture at 1.26.0: none required. The SessionStart hook asks the npm registry for the latest version; the optional MCP server uses the Claude Agent SDK. Workflow steps use the coding agent's model service.",
+        "free_and_paid_limits": "2026-12-27: free, MIT, no hosted service. The Claude Agent SDK dependency carries Anthropic's commercial terms. Cost is the coding agent's model usage.",
+        "compatibility_requirements": "2026-12-27: Node 24+, git; a Claude Code version with skills and hooks. validate health reports healthy after a local install in the sample (tested).",
+        "full_integration_risk_review": "2026-12-27: workflows are prompts and nothing enforces them; hooks run on every session and tool call once installed; default config commits and tags. Installation stayed inside the project and the throwaway home was unchanged; uninstall leftovers are documented. Mitigations: commit_docs and create_tag off in the sample; gsd-tools verification gates re-run by the UAG verifier; completion through check_completion.py.",
+        "overlap": "2026-12-27: alternative to Spec Kit (GOV-02) and OpenSpec (GOV-06); overlaps Superpowers on planning (writing-plans) and verification (verification-before-completion). Decision: when GSD Core is selected it owns planning, phase verification (/gsd-verify-work) and session state; Superpowers keeps test-driven-development and systematic-debugging; UAG check_completion.py owns completion claims.",
+        "integration_strategy": "2026-12-27: reference the pinned package and never vendor it; demonstrate on examples/gsd-core-demo with a paused-session fixture for recovery; re-run gsd-tools gates in the verifier. Details: 01-ai-governance/integrations/gsd-core/README.md."
+      },
+      "status_note": "Integrated in Phase 1B (2026-12-27). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-1b/record.json."
     },
     {
       "id": "GOV-05",
@@ -138,10 +162,10 @@
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
       "evidence": [
-        "verification/evidence/phase-1a/registry/GOV-05-RESEARCHED.json",
-        "verification/evidence/phase-1a/registry/GOV-05-PLANNED.json",
-        "verification/evidence/phase-1a/registry/GOV-05-CONFIGURED.json",
-        "verification/evidence/phase-1a/registry/GOV-05-INTEGRATED.json"
+        "verification/evidence/phase-1b/registry/GOV-05-RESEARCHED.json",
+        "verification/evidence/phase-1b/registry/GOV-05-PLANNED.json",
+        "verification/evidence/phase-1b/registry/GOV-05-CONFIGURED.json",
+        "verification/evidence/phase-1b/registry/GOV-05-INTEGRATED.json"
       ],
       "version_pin": "commit d001185d792eb6402a58e4cbef1c228b309ec25d (main; the format has no releases)",
       "risk_notes": [
@@ -157,10 +181,10 @@
         "free_and_paid_limits": "2026-12-26: free, MIT. Size limits from vendor documentation: Codex 32 KiB by default, Antigravity 24 KB per rule file.",
         "compatibility_requirements": "2026-12-26, vendor documentation: Claude Code and Gemini CLI support @ imports; Antigravity inlines only @[label](path); Codex does not import. Hence one adapter per agent: CLAUDE.md, GEMINI.md, opencode.json and .agents/rules.",
         "full_integration_risk_review": "2026-12-26: loading is not compliance; stale or hand-edited generated files (detected); nested files overriding the root file in some agents; overwriting files when installing into an existing project (prevented: any conflict writes nothing).",
-        "overlap": "2026-12-26: none among the governance entries; Spec Kit and GSD Core write their own agent files, to be reconciled in Phase 1B.",
+        "overlap": "2026-12-27: none among the governance entries. Spec Kit, GSD Core and OpenSpec install their own skills, commands and hooks under .claude/ and .agents/ and, in the installs measured in Phase 1B, wrote no CLAUDE.md, AGENTS.md or GEMINI.md; the specification workflow rules are part of the generated AGENTS.md.",
         "integration_strategy": "2026-12-26: one canonical source, per-agent adapters generated with a hash lock, merging into existing projects only between markers. Details: 01-ai-governance/integrations/agents-md/README.md."
       },
-      "status_note": "Integrated in Phase 1A (2026-12-26). VERIFIED, and a verification result, wait for the Phase 1 verification, which needs Phase 1B and the owner's manual session check. The Phase 1A checks are in verification/evidence/phase-1a/record.json."
+      "status_note": "Integrated in Phase 1A (2026-12-26). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-1b/record.json. Phase 1A evidence is kept unchanged in verification/evidence/phase-1a/."
     },
     {
       "id": "GOV-06",
@@ -168,24 +192,36 @@
       "url": "https://github.com/Fission-AI/OpenSpec",
       "category": "01-ai-governance",
       "intended_capability": "Structured change proposals for existing projects, specification management, change tracking",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-1b/registry/GOV-06-RESEARCHED.json",
+        "verification/evidence/phase-1b/registry/GOV-06-PLANNED.json",
+        "verification/evidence/phase-1b/registry/GOV-06-CONFIGURED.json",
+        "verification/evidence/phase-1b/registry/GOV-06-INTEGRATED.json"
+      ],
+      "version_pin": "v2.4.2 (commit 4f28a56a994ddbcdd647c1639036ab8c8b6d62a6; npm @fission-ai/openspec 2.4.2)",
+      "risk_notes": [
+        "2026-12-27: telemetry is on by default and posts the command name, version and an anonymous id to edge.openspec.dev (PostHog) after the first-run notice; observed with the capture, with no project content. OPENSPEC_TELEMETRY=0 or DO_NOT_TRACK=1 turns it off per run; openspec config set telemetry.enabled false turns it off globally, a global change that needs the owner.",
+        "2026-12-27: openspec init --tools claude installs skills globally in ~/.agents/skills unless --scope project (or OPENSPEC_SKILLS_SCOPE=project) is given; UAG always passes --scope project.",
+        "2026-12-27: init always writes ~/.local/share/openspec/projects.json with the project's absolute path. The upstream removal guide does not mention it, and following that guide leaves the .claude/skills/openspec link and the .agents/skills files (documented in the integration README).",
+        "2026-12-27: there is no uninstall command; removal is manual."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-27, upstream docs/installation.md at v2.4.2 (https://github.com/Fission-AI/OpenSpec): standalone installer, npm, pnpm, yarn, bun, deno, Nix or Homebrew, all global. Used here: npm package 2.4.2 from a lock file into the cache with install scripts disabled; no global install.",
+        "supported_platforms_and_languages": "2026-12-27, package.json at 2.4.2: Node.js 22.20 or later; specs are Markdown; projects of any language. Tested here on Linux x86-64 with Node 24 only.",
+        "supported_coding_agents": "2026-12-27, docs/supported-tools.md at 2.4.2: Claude Code, Cursor, Codex, Gemini CLI, OpenCode, Copilot, Windsurf and many others through skill and command files. Tested here: Claude Code skills with --scope project.",
+        "external_service_requirements": "2026-12-27, code read and capture at 2.4.2: none required. Telemetry to edge.openspec.dev by default; an npm registry version check for openspec update. Workflow steps use the coding agent's model service.",
+        "free_and_paid_limits": "2026-12-27: free, MIT, no paid tier for the CLI. Cost is the coding agent's model usage.",
+        "compatibility_requirements": "2026-12-27: Node 22.20+; init leaves an existing openspec/ directory unchanged (tested); validate, status, instructions and archive run offline.",
+        "full_integration_risk_review": "2026-12-27: global skill scope by default, telemetry by default and a global projects.json write; propose and apply are prompts that nothing enforces. Mitigations: UAG runs it with --scope project and the telemetry opt-outs, documents the global write and the full removal, and re-checks changes with validate --strict, archive and spec_trace.py.",
+        "overlap": "2026-12-27: alternative to Spec Kit (GOV-02) and GSD Core (GOV-04); overlaps Superpowers writing-plans. Decision: one specification workflow per profile; when OpenSpec is selected it owns proposals, spec deltas, design, tasks and archive.",
+        "integration_strategy": "2026-12-27: reference the pinned package and never vendor it; demonstrate an actual change to the existing project in examples/openspec-demo; re-run validate and archive in the verifier. Details: 01-ai-governance/integrations/openspec/README.md."
+      },
+      "status_note": "Integrated in Phase 1B (2026-12-27). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-1b/record.json."
     },
     {
       "id": "TEST-07",

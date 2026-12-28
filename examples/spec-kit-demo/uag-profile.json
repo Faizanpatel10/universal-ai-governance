@@ -1,0 +1,5 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": ["spec-kit"],
+  "superpowers": true
+}

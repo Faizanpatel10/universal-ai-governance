@@ -1,0 +1,38 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "FR-002",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_tempconv"
+  ],
+  "exit_code": 1,
+  "started_at": "2026-12-27T14:07:18.543586+00:00",
+  "finished_at": "2026-12-27T14:07:18.685626+00:00",
+  "project_digest": "d1ade16b6f9376bf2979b7cbb24c3e878d12ee18acab71b06aab02dbddb45518",
+  "project_digest_after": "d1ade16b6f9376bf2979b7cbb24c3e878d12ee18acab71b06aab02dbddb45518",
+  "log": "records/red-FR-002.log",
+  "log_sha256": "f87449df38f7ab56f4aeb6cba335457c551b99b3686dba0f886823b2a0dde62a",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "FAILED",
+    "counts": {
+      "ran": 6,
+      "failures": 6,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_tempconv.AbsoluteZeroTests.test_absolute_zero_is_accepted": "FAIL",
+      "test_tempconv.AbsoluteZeroTests.test_below_absolute_zero_is_rejected": "FAIL",
+      "test_tempconv.ConvertAllTests.test_empty_sequence": "FAIL",
+      "test_tempconv.ConvertAllTests.test_one_invalid_reading_rejects_all": "FAIL",
+      "test_tempconv.ConvertAllTests.test_order_is_kept": "FAIL",
+      "test_tempconv.ToFahrenheitTests.test_reference_points": "FAIL"
+    }
+  }
+}

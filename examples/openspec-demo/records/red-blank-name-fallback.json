@@ -1,0 +1,37 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "Blank name fallback",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_greet"
+  ],
+  "exit_code": 1,
+  "started_at": "2026-12-27T14:10:41.691824+00:00",
+  "finished_at": "2026-12-27T14:10:41.817910+00:00",
+  "project_digest": "54214121a8a9ff5a44c50f729dae28a08303635601e2a88bd15100bb61dde9c3",
+  "project_digest_after": "54214121a8a9ff5a44c50f729dae28a08303635601e2a88bd15100bb61dde9c3",
+  "log": "records/red-blank-name-fallback.log",
+  "log_sha256": "8df2559a676e932c3f0cc6c0abac1e0c03e5045eb51a38f1ed2cd3d7f8dde09f",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "FAILED",
+    "counts": {
+      "ran": 5,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_greet.BlankNameFallbackTests.test_empty_name": "FAIL",
+      "test_greet.BlankNameFallbackTests.test_whitespace_only_name": "FAIL",
+      "test_greet.ExistingGreetingTests.test_greets_by_name": "ok",
+      "test_greet.GreetingByNameTests.test_ordinary_name": "ok",
+      "test_greet.GreetingByNameTests.test_padded_name": "FAIL"
+    }
+  }
+}

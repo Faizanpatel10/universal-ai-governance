@@ -1,6 +1,6 @@
 # GOV-01 Superpowers
 
-**Status:** `INTEGRATED` in Phase 1A. `VERIFIED` waits for the Phase 1 verification, which needs Phase 1B. Each check's current result is in `verification/evidence/phase-1a/record.json`.
+**Status:** `INTEGRATED` in Phase 1A. Phase 1 was closed out on 2026-12-28 with the machine verdict `PARTIAL`; marking it `VERIFIED` is a separate owner decision. Each check's current result is in `verification/evidence/phase-1b/record.json`; the Phase 1A record is kept unchanged in `verification/evidence/phase-1a/`.
 
 | | |
 |---|---|
@@ -40,7 +40,7 @@ The gate checks records and `unittest` output. A hand-written record with a matc
 | `writing-plans` asks for frequent commits | H-01 | Same |
 | `subagent-driven-development` and `dispatching-parallel-agents` start subagents | Owner directives that forbid subagents | Same |
 
-Superpowers and GSD Core (GOV-04) overlap on planning and verification. Which one owns each step is decided in Phase 1B.
+Superpowers overlaps GSD Core (GOV-04) on planning and verification, and Spec Kit (GOV-02) and OpenSpec (GOV-06) on planning. Decided in Phase 1B and recorded in `scripts/workflow_profile.py`: when a project's `uag-profile.json` selects a specification workflow, that workflow owns specification, planning, task tracking and workflow verification, so `writing-plans` and `executing-plans` are not used and, with GSD Core, `/gsd-verify-work` rather than Superpowers verifies a phase. Superpowers keeps `test-driven-development` and `systematic-debugging` in every case; completion claims stay with `scripts/check_completion.py`. With no workflow selected, Superpowers plans as before. `python3 scripts/workflow_profile.py ownership --project DIR` prints the split for a project.
 
 ## Installing it yourself
 
@@ -53,12 +53,17 @@ The upstream README also documents installation for Codex, Cursor, Gemini CLI, O
 
 ## Uninstalling
 
-`claude plugin uninstall superpowers@superpowers-dev`, then `claude plugin marketplace remove superpowers-dev`. Observed once on 2026-12-27 with Claude Code 2.1.358 in a throwaway configuration, outside the evidence record. Afterwards the plugin and marketplace were no longer registered, but these remained:
+`claude plugin uninstall superpowers@superpowers-dev`, then `claude plugin marketplace remove superpowers-dev`. Afterwards the plugin and marketplace are no longer registered. `scripts/verify_phase1b.py` (criterion `install_uninstall`) installs and removes the plugin in a throwaway configuration, compares the configuration before and after, and fails unless what is left is exactly this list. Claude Code's own `.claude.json` and `backups/`, which any `claude` command writes, are not counted.
 
-- a full copy of the plugin under `plugins/cache/superpowers-dev/` in the Claude Code configuration directory, marked with an `.orphaned_at` file;
-- `settings.json`, `plugins/installed_plugins.json` and `plugins/known_marketplaces.json`, with empty entries.
+### Left after removal
 
-Delete the cached copy by hand if you want it gone. The verifier checks only that the plugin is no longer listed.
+- `home:.claude/plugins/cache/superpowers-dev/**`: a full copy of the plugin, marked with an `.orphaned_at` file.
+- `home:.claude/settings.json`: `enabledPlugins` and `extraKnownMarketplaces`, left as empty objects.
+- `home:.claude/plugins/installed_plugins.json`: an empty `plugins` object.
+- `home:.claude/plugins/known_marketplaces.json`: an empty object.
+- `home:.claude/plugins/marketplaces`: an empty directory.
+
+None of the files outside the cached copy still names the plugin. Delete `plugins/cache/superpowers-dev/` in your Claude Code configuration directory by hand if you want the copy gone.
 
 ## Reviewed behaviour
 

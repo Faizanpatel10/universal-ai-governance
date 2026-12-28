@@ -1,6 +1,6 @@
 # GOV-05 AGENTS.md
 
-**Status:** `INTEGRATED` in Phase 1A. `VERIFIED` waits for the Phase 1 verification, which needs Phase 1B and the manual session check below. Each check's current result is in `verification/evidence/phase-1a/record.json`.
+**Status:** `INTEGRATED` in Phase 1A. Phase 1 was closed out on 2026-12-28 with the machine verdict `PARTIAL`; marking it `VERIFIED` is a separate owner decision. Each check's current result is in `verification/evidence/phase-1b/record.json`; the Phase 1A record is kept unchanged in `verification/evidence/phase-1a/`.
 
 | | |
 |---|---|

@@ -51,16 +51,27 @@ Sources and dates are in the registry risk notes and the upstream snapshot.
 
 ## Workflow selection
 
-Proposed, to be tested in Phase 1B. Use at most one specification workflow per project.
+Implemented in Phase 1B. A project's `uag-profile.json` selects at most one specification workflow; `scripts/workflow_profile.py check` rejects two or more, an unknown name, and files of a workflow that is not selected.
 
-| Situation | Candidate |
+| Situation | Workflow | Sample |
+|---|---|---|
+| New project that needs a constitution and requirement traceability | GitHub Spec Kit | `examples/spec-kit-demo/` |
+| Existing codebase evolving through discrete change proposals | OpenSpec | `examples/openspec-demo/` |
+| Long multi-phase work that must survive context resets | GSD Core | `examples/gsd-core-demo/` |
+| Small or one-off change | None; the canonical rules are enough | |
+
+Ownership, recorded in `scripts/workflow_profile.py` and printed by its `ownership` command:
+
+| Step | Owner |
 |---|---|
-| New project that needs a constitution and requirement traceability | GitHub Spec Kit |
-| Existing codebase evolving through discrete change proposals | OpenSpec |
-| Long multi-phase work that must survive context resets | GSD Core |
-| Small or one-off change | None; the canonical rules are enough |
+| Specification, planning, task tracking, implementation, workflow verification, session state | The selected workflow; with none selected, Superpowers `writing-plans` and `executing-plans` |
+| Phase verification where Superpowers and GSD Core overlap | GSD Core `/gsd-verify-work`, not Superpowers |
+| Test-first development, debugging | Superpowers `test-driven-development`, `systematic-debugging` |
+| Completion claims | UAG `scripts/check_completion.py` |
+| Requirement traceability | UAG `scripts/spec_trace.py`: each requirement to a done task, a test that names it and accepted evidence |
+| Verification of this framework | UAG phase verifiers, whatever the selection |
 
-Superpowers overlaps with GSD Core on planning and verification. Phase 1B must decide which one owns each step before both are enabled.
+The workflows' steps are prompts for the agent. UAG checks their results with the upstream tools' own gates and with `spec_trace.py`; it does not check that an agent followed the prompts.
 
 ## Agent compatibility
 
@@ -73,7 +84,7 @@ Superpowers overlaps with GSD Core on planning and verification. Phase 1B must d
 
 Mechanisms, limits and official sources are in `01-ai-governance/integrations/agents-md/README.md`. Loading is not compliance: no test shows that an agent follows the rules.
 
-Nothing is installed globally. The Superpowers plugin is tested only in a throwaway Claude Code configuration.
+Nothing is installed globally. The Superpowers plugin is tested only in a throwaway Claude Code configuration; Spec Kit, GSD Core and OpenSpec run only from the cache, in throwaway projects and homes, inside a namespace with no network.
 
 ## Evidence
 

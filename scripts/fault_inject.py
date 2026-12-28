@@ -36,6 +36,9 @@ A = ("scripts/agent_instructions.py", "test_agent_instructions")
 U = ("scripts/upstreams.py", "test_upstreams")
 K = ("scripts/context7_lookup.py", "test_context7_lookup")
 W = ("scripts/verify_phase1a.py", "test_verify_phase1a")
+P = ("scripts/workflow_profile.py", "test_workflow_profile")
+T = ("scripts/spec_trace.py", "test_spec_trace")
+B = ("scripts/verify_phase1b.py", "test_verify_phase1b")
 
 # (description, target, exact original text, replacement)
 FAULTS = [
@@ -188,6 +191,40 @@ FAULTS = [
     ("Phase 1B claim accepted", W, "        if label in INTEGRATED:\n            steps.need(claim", "        if label not in INTEGRATED:\n            continue\n        if True:\n            steps.need(claim"),
     ("unapproved Phase 1A commit accepted", W, "steps.need(not beyond,", "steps.need(True,"),
     ("problems in a check ignored", W, "        if not ok:\n", "        if False:\n"),
+    # Phase 1B: workflow selection
+    ("two workflows accepted", P, "    if len(selected) > 1:", "    if False:"),
+    ("unknown workflow accepted", P, "        if name not in WORKFLOWS:", "        if False:"),
+    ("unselected workflow files accepted", P, 'if found:\n                problems.append(("E_UNSELECTED_PRESENT"',
+     'if False:\n                problems.append(("E_UNSELECTED_PRESENT"'),
+    ("Superpowers verifies a GSD Core phase", P, '"GSD Core /gsd-verify-work (VERIFICATION.md), not Superpowers"',
+     '"Superpowers verification-before-completion"'),
+    # Phase 1B: requirement traceability
+    ("untraced requirement accepted", T, '            problems.append(("E_UNTRACED",', '            str(("E_UNTRACED",'),
+    ("open task accepted", T, "for done, line in own if not done]", "for done, line in own if False]"),
+    ("unlinked test accepted", T, "            elif not names(code, requirement):", "            elif False:"),
+    ("rejected claim counted as evidence", T, '            if verdict == "ACCEPTED":', "            if True:"),
+    ("missing claim accepted", T, "        if not verdicts:\n", "        if False:\n"),
+    ("feature outside the project accepted", T, "        if not feature.is_relative_to(project.resolve()):", "        if False:"),
+    # Phase 1B: pinned Python runtime
+    ("pip dependency drift accepted", U, "        if wheels.get(name) != installed.get(name):", "        if False:"),
+    ("altered pip file accepted", U, "        elif blob != git_blob(path.read_bytes()):", "        elif False:"),
+    ("unhashed pip lock accepted", U, ' --hash=sha256:([0-9a-f]{64})$")', '(?: --hash=sha256:([0-9a-f]{64}))?$")'),
+    # Phase 1B: the verifier and its record
+    ("undocumented leftover accepted", B, "    steps.need(not unexplained,", "    steps.need(True,"),
+    ("documented leftover not required", B, "    steps.need(not unused,", "    steps.need(True,"),
+    ("deleted file after removal accepted", B, "    lost = sorted(p for p in before if p not in after)", "    lost = []"),
+    ("Phase 1 VERIFIED accepted", B, 'steps.need(claim == ("INTEGRATED", "NOT_RUN"), f"{label}: Phase 1 may',
+     'steps.need(True, f"{label}: Phase 1 may'),
+    ("other evidence cited for Phase 1", B, 'steps.need(entry["evidence"] ==', 'steps.need(True or entry["evidence"] =='),
+    ("undated Phase 1B finding accepted", B, r'            steps.need(re.match(r"\d{4}-\d\d-\d\d[,: ].{10,}"',
+     r'            steps.need(True or re.match(r"\d{4}-\d\d-\d\d[,: ].{10,}"'),
+    ("manual Phase 1B check recorded as passed", B, 'return [] if result["status"] == "NOT_RUN" else', "return [] if True else"),
+    ("stale Phase 1B record accepted", B, 'if record.get("tree_digest") != tree_digest(root):', "if False:"),
+    ("unapproved Phase 1B commit accepted", B, "steps.need(not beyond,", "steps.need(True,"),
+    ("npm call hidden by the capture", B, 'return f"spawn {entry[\'command\']}" if entry["command"].startswith("npm ") else None',
+     "return None"),
+    ("default write locations not compared", B, '(".agents", ".config/openspec", ".local/share/openspec",', '(".config/openspec",'),
+    ("failed Phase 1B check supports a status", B, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
 ]
 
 

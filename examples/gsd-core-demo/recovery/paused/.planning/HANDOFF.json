@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-27T14:14:52.481Z",
+  "session_id": null,
+  "role": null,
+  "role_id": null,
+  "phase": "2",
+  "phase_name": "reporting",
+  "phase_dir": ".planning/phases/02-reporting",
+  "plan": 1,
+  "task": 2,
+  "total_tasks": 2,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "Write failing tests for TODO-03", "status": "done", "commit": null}
+  ],
+  "remaining_tasks": [
+    {"id": 2, "name": "Implement summary", "status": "not_started"}
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [],
+  "decisions": [
+    {"decision": "report.py only reads TodoList.items(); phase 1 files stay unchanged", "rationale": "keeps phase 1 verification valid", "phase": "2"}
+  ],
+  "uncommitted_files": ["?? .planning/", "?? records/", "?? report.py", "?? requirements.json", "?? test_report.py", "?? test_todo.py", "?? todo.py", "?? uag-profile.json"],
+  "next_action": "Implement summary() in report.py (plan 02-01 task 2), then run python3 -m unittest -v test_todo test_report",
+  "context_notes": "Red run for TODO-03 is recorded in records/red-TODO-03.json. No commits: the demo commits nothing."
+}
