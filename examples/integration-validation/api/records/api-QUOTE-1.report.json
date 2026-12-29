@@ -1,0 +1,203 @@
+{
+ "schema": "uag-api-report/1",
+ "tool": "schemathesis",
+ "tool_version": "4.36.5",
+ "network": "loopback only",
+ "tool_exit_code": 0,
+ "app": {
+  "app": "ready",
+  "app_exit_code": null,
+  "app_running_after": true,
+  "tool_exit_code": 0
+ },
+ "seed": 0,
+ "declared_operations": [
+  "POST /quotes",
+  "GET /quotes/{quote_id}"
+ ],
+ "tool_report": {
+  "schemathesis_version": "4.36.5",
+  "command": "<unknown entrypoint>",
+  "seed": 0,
+  "started_at": "2026-12-28T13:02:25.574658+00:00",
+  "running_time": 14.778438835999623,
+  "stop_reason": "completed",
+  "complete": true,
+  "exit_code": 0,
+  "operations": {
+   "total": 2,
+   "selected": 2,
+   "tested": 2,
+   "errored": 0,
+   "skipped": 0,
+   "skip_reasons": []
+  },
+  "phases": {
+   "examples": {
+    "status": "skip",
+    "skip_reason": null
+   },
+   "coverage": {
+    "status": "success",
+    "skip_reason": null
+   },
+   "fuzzing": {
+    "status": "success",
+    "skip_reason": null
+   },
+   "stateful": {
+    "status": "success",
+    "skip_reason": null
+   }
+  },
+  "test_cases": {
+   "generated": 260,
+   "with_failures": 0,
+   "unique_failures": 0,
+   "without_checks": 0,
+   "errored": 0
+  },
+  "failures": [],
+  "errors": [],
+  "baseline": null,
+  "filtered": 0,
+  "warnings": {
+   "missing_auth": [],
+   "base_url_mismatch": [],
+   "missing_test_data": [],
+   "validation_mismatch": [],
+   "missing_deserializer": [],
+   "unused_openapi_auth": [],
+   "unsupported_regex": [],
+   "method_not_allowed": [],
+   "constants_extraction": [],
+   "unmatched_filter": [],
+   "unresolvable_reference": [],
+   "unsupported_field": [],
+   "low_valid_rate": [],
+   "rate_limited": [],
+   "not_served": [],
+   "dictionary_mismatch": []
+  },
+  "valid_rates": {
+   "POST /quotes": {
+    "coverage": {
+     "accepted": 6,
+     "unreachable": 0,
+     "conflicts": 0,
+     "rejected": 0
+    },
+    "fuzzing": {
+     "accepted": 16,
+     "unreachable": 0,
+     "conflicts": 0,
+     "rejected": 0
+    }
+   },
+   "GET /quotes/{quote_id}": {
+    "coverage": {
+     "accepted": 1,
+     "unreachable": 0,
+     "conflicts": 0,
+     "rejected": 0
+    },
+    "fuzzing": {
+     "accepted": 21,
+     "unreachable": 3,
+     "conflicts": 0,
+     "rejected": 0
+    }
+   }
+  },
+  "auth": {
+   "reauth_count": 0,
+   "reauth_broke": false
+  }
+ },
+ "operations": {
+  "POST /quotes": {
+   "positive": {
+    "201": 79
+   },
+   "negative": {
+    "415": 4,
+    "405": 7,
+    "400": 42,
+    "201": 2
+   }
+  },
+  "GET /quotes/{quote_id}": {
+   "positive": {
+    "200": 100,
+    "404": 8
+   },
+   "negative": {
+    "405": 7,
+    "404": 7,
+    "200": 4
+   }
+  }
+ },
+ "checks": {
+  "not_a_server_error": {
+   "success": 260
+  },
+  "status_code_conformance": {
+   "success": 237
+  },
+  "content_type_conformance": {
+   "success": 237
+  },
+  "response_headers_conformance": {
+   "success": 237
+  },
+  "response_schema_conformance": {
+   "success": 237
+  },
+  "negative_data_rejection": {
+   "success": 237
+  },
+  "positive_data_acceptance": {
+   "success": 237
+  },
+  "missing_required_header": {
+   "success": 260
+  },
+  "unsupported_method": {
+   "success": 260
+  },
+  "allow_header_conformance": {
+   "success": 260
+  },
+  "use_after_free": {
+   "success": 237
+  },
+  "ensure_resource_availability": {
+   "success": 237
+  },
+  "ignored_auth": {
+   "success": 237
+  },
+  "object_level_authorization": {
+   "success": 260
+  }
+ },
+ "scenarios": {
+  "valid_object": 5,
+  "missing_parameter": 1,
+  "unspecified_http_method": 14,
+  "incorrect_type": 21,
+  "value_above_maximum": 1,
+  "value_below_minimum": 1,
+  "object_unexpected_properties": 1,
+  "object_missing_required_property": 1,
+  "object_only_required": 1,
+  "unsatisfiable_accept": 2,
+  "malformed_accept": 2,
+  "unsupported_content_type": 1,
+  "malformed_content_type": 4,
+  "default_positive_test": 1,
+  "invalid_pattern": 1
+ },
+ "failures": []
+}

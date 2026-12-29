@@ -1,0 +1,9 @@
+{
+  "name": "uag-playwright-runtime",
+  "description": "Pins the Playwright test runner that scripts/live_validation.py runs. Installed outside the repository by scripts/upstreams.py.",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

@@ -16,7 +16,8 @@ It cannot guarantee zero hallucinations or defect-free software.
 | Local checks | Scripts that fail on specific violations | Exist for this repository's Phases 0 and 1A, plus a completion-claim check that a project can call |
 | Documentation grounding | Version-specific lookups through Context7 | Exists, optional and off by default |
 | Workflows | Specification workflows | Exist for three workflows, one per project |
-| Test integrity | Mutation and property-based testing, judged results | Exists for C#, Python, JavaScript and TypeScript; see below. Browser, real-service and API testing planned, Phase 2B |
+| Test integrity | Mutation and property-based testing, judged results | Exists for C#, Python, JavaScript and TypeScript; see below |
+| Running applications | Browser, real-service and API contract tests, judged results | Exists for a web page, a .NET service with a container, and an HTTP API with an OpenAPI file; see below |
 | Independent enforcement | CI and policy outside the agent's control | Planned, Phase 3 |
 | Human approval | Owner authorizes commits, pushes, phases and requirement changes | Procedure only |
 
@@ -86,6 +87,19 @@ Implemented in Phase 2A. A passing test suite says little if it would also pass 
 
 Commands, policy and limits: [the integrations README](../02-testing-and-validation/integrations/README.md).
 
+## Running applications
+
+Implemented in Phase 2B. Unit tests and mutation testing say nothing about whether the assembled software works. A project declares what it is (`web-ui`, `service-integration`, `http-api`), and only the tool for that may be selected; none is mandatory.
+
+| Part | Role |
+|---|---|
+| `scripts/live_validation.py` | Runs Playwright, a Testcontainers test project or Schemathesis on a throwaway copy. Asks the Docker daemon itself which containers existed, and removes what tests leave behind |
+| `scripts/playwright_capture.cjs`, `scripts/serve_and_run.py` | Record which tests opened a page; start and stop an API for one run |
+| `scripts/live_results.py` | Judges the reports. A defect is `FAIL`, missing infrastructure `BLOCKED`, a flaky result `INCONCLUSIVE`, another kind of project `NOT_APPLICABLE`. Approved exclusions are counted apart |
+| `scripts/check_completion.py` | Keeps those reports as evidence and judges them again for a completion claim |
+
+Browser and API runs have no network but loopback. Container runs cannot be isolated that way, and their tests control the local Docker daemon: [safety](../02-testing-and-validation/integrations/testcontainers/README.md#safety).
+
 ## Agent compatibility
 
 | Agent | Project-level mechanism | Status |
@@ -107,7 +121,7 @@ The record format and its limits are in [verification/README.md](../verification
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0, 1 and 2A run |
+| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0, 1 and 2 run |
 | Other Python versions, other Linux architectures, macOS, Windows | Unverified |
 
 ## Failure modes

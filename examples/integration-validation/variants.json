@@ -1,0 +1,98 @@
+{
+  "note": "Deliberate defects. Nothing here is correct. scripts/verify_phase2b.py makes one edit at a time in a throwaway copy of a sample, and the real tool must reject the result for the reason given in 'code'.",
+  "api": {
+    "server error at the heaviest weight": {
+      "file": "server.py",
+      "old": "(HEAVIEST, 1600)",
+      "new": "(HEAVIEST - 1, 1600)",
+      "code": "E_SERVER_ERROR"
+    },
+    "price sent as text": {
+      "file": "server.py",
+      "old": "\"price_cents\": price(weight, express)}",
+      "new": "\"price_cents\": str(price(weight, express))}",
+      "code": "E_CONTRACT"
+    },
+    "undocumented status": {
+      "file": "server.py",
+      "old": "return 201, quote",
+      "new": "return 202, quote",
+      "code": "E_CONTRACT"
+    },
+    "weightless delivery accepted": {
+      "file": "server.py",
+      "old": "not LIGHTEST <= weight <= HEAVIEST",
+      "new": "weight > HEAVIEST",
+      "code": "E_CONTRACT"
+    },
+    "does not start": {
+      "file": "server.py",
+      "old": "    ThreadingHTTPServer((",
+      "new": "    sys.exit(3)\n    ThreadingHTTPServer((",
+      "code": "E_APP_NOT_STARTED"
+    }
+  },
+  "web": {
+    "number on the page not updated": {
+      "file": "index.html",
+      "old": "      show(answer.left);\n",
+      "new": "",
+      "code": "E_TEST_FAILED"
+    },
+    "seats sold twice": {
+      "file": "server.mjs",
+      "old": "if (seats > free)",
+      "new": "if (seats > SEATS)",
+      "code": "E_TEST_FAILED"
+    },
+    "does not start": {
+      "file": "server.mjs",
+      "old": "createServer(handle)",
+      "new": "process.exit(3);\ncreateServer(handle)",
+      "code": "E_APP_NOT_STARTED"
+    },
+    "no tests": {
+      "file": "playwright.config.mjs",
+      "old": "testDir: 'tests'",
+      "new": "testDir: 'tests', testMatch: 'none'",
+      "code": "E_TESTS_NOT_RUN"
+    },
+    "a test skipped": {
+      "file": "tests/seats.spec.mjs",
+      "old": "test('SEATS-1 the form closes",
+      "new": "test.skip('SEATS-1 the form closes",
+      "code": "E_TESTS_NOT_RUN"
+    },
+    "a test that opens no page": {
+      "file": "tests/seats.spec.mjs",
+      "old": "  await open(page, 'shows');\n  await expect(page).toHaveTitle('Seat reservation');\n  await expect(page.getByRole('heading', { name: 'Seat reservation' })).toBeVisible();\n  await expect(left(page)).toHaveText('6 seats left');\n",
+      "new": "  expect(6).toBe(6);\n",
+      "code": "E_NO_BROWSER_USED"
+    }
+  },
+  "service": {
+    "sells more than there is": {
+      "file": "StockLedger/Ledger.cs",
+      "old": " AND quantity >= @quantity\"",
+      "new": "\"",
+      "code": "E_TEST_FAILED"
+    },
+    "connects to the wrong port": {
+      "file": "StockLedger.Tests/Database.cs",
+      "old": "        Port = PublishedPort,",
+      "new": "        Port = 1,",
+      "code": "E_TEST_FAILED"
+    },
+    "container left behind": {
+      "file": "StockLedger.Tests/Database.cs",
+      "old": "DisposeAsync() => container.DisposeAsync().AsTask();",
+      "new": "DisposeAsync() => Task.CompletedTask;",
+      "code": "E_LEFT_OVER"
+    },
+    "no container used": {
+      "file": "StockLedger.Tests/LedgerTests.cs",
+      "content": "using Xunit;\n\nnamespace StockLedger.Tests;\n\npublic sealed class LedgerTests\n{\n    [Fact]\n    public void A_dictionary_is_not_a_database()\n    {\n        var stock = new Dictionary<string, int> { [\"bolts\"] = 5 };\n        Assert.Equal(5, stock[\"bolts\"]);\n    }\n}\n",
+      "code": "E_NO_CONTAINER"
+    }
+  }
+}

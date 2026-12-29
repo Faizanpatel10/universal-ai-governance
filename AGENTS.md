@@ -20,7 +20,7 @@ Universal AI Governance is a framework for reliable, verifiable AI-assisted deve
 
 ## Commands
 
-Python standard library only, plus Node.js 24 for the Context7, GSD Core, OpenSpec and StrykerJS runtimes and util-linux `unshare` for running the workflow and test tools without network. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
+Python standard library only, plus Node.js 24 for the Context7, GSD Core, OpenSpec, StrykerJS and Playwright runtimes, util-linux `unshare` for running the workflow and test tools without network, and a local Docker daemon for the Testcontainers sample. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
 
 ```sh
 python3 scripts/validate_inventory.py                  # registry against the approved 21
@@ -31,12 +31,13 @@ python3 scripts/upstreams.py fetch --cache DIR         # fetch the pinned upstre
 python3 scripts/upstreams.py verify --cache DIR        # pinned upstreams present and unaltered?
 python3 scripts/workflow_profile.py check --project P  # at most one specification workflow?
 python3 scripts/spec_trace.py check --project P        # every requirement traced to task, test, evidence?
-python3 scripts/test_integrity.py profile --project P  # do the selected test tools fit the language?
-python3 scripts/verify_phase2a.py --cache DIR          # every Phase 2A criterion, writes evidence
-python3 scripts/verify_phase2a.py --check              # is the Phase 2A evidence still usable?
+python3 scripts/test_integrity.py profile --project P  # do the selected test tools fit the project?
+python3 scripts/live_validation.py browser --project P --report records/R.json --cache DIR  # or: containers, api
+python3 scripts/verify_phase2b.py --cache DIR          # every Phase 2B criterion, writes evidence
+python3 scripts/verify_phase2b.py --check              # is the Phase 2B evidence still usable?
 ```
 
-The evidence of Phases 0, 1A and 1B describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase2a.py` checks each in a clean clone of its merge.
+The evidence of Phases 0 to 2A describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase2b.py` checks each in a clean clone of its merge.
 
 ## Read only what the task needs
 

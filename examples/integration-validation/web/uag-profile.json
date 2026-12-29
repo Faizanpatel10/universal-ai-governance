@@ -1,0 +1,23 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "testing": {
+    "languages": [
+      "javascript"
+    ],
+    "capabilities": [
+      "web-ui"
+    ],
+    "tools": [
+      "playwright"
+    ],
+    "browser": {
+      "browsers": [
+        "chromium"
+      ],
+      "min_tests": 5,
+      "excluded": []
+    }
+  }
+}

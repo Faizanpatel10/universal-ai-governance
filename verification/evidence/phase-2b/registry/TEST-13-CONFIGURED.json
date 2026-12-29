@@ -1,0 +1,19 @@
+{
+  "subject": "TEST-13",
+  "supports": "CONFIGURED",
+  "command": "python3 scripts/verify_phase2b.py --cache DIR --only upstream_pins",
+  "commit": "1f4c11416b773b83fbad04f1f7dd12e7751c5519",
+  "tree_digest": "49464aa785e03336340c6cbfd68bfb4568aa1d2888bf015d5ffbafe32c728b23",
+  "timestamp": "2026-12-29T12:25:51+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "version": [
+    "4.36.5",
+    "f4fa60971962d6e25fb2e7d90812718e2cd1e582"
+  ],
+  "checks": {
+    "P2B-AC05": "PASS"
+  },
+  "scope": "The files with this tree digest, built on this commit. Details are in verification/evidence/phase-2b/record.json.",
+  "limitations": "Written by the verifier in this repository, which shares an author with the code."
+}

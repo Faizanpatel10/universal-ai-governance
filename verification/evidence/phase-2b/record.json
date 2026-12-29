@@ -1,0 +1,1244 @@
+{
+  "schema_version": 1,
+  "phase": "2B",
+  "generator": "scripts/verify_phase2b.py",
+  "started_at": "2026-12-29T12:24:24+00:00",
+  "finished_at": "2026-12-29T12:32:28+00:00",
+  "state": "pre-commit",
+  "commit": "1f4c11416b773b83fbad04f1f7dd12e7751c5519",
+  "tree_digest": "49464aa785e03336340c6cbfd68bfb4568aa1d2888bf015d5ffbafe32c728b23",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "tools": {
+    "python": "3.14.10",
+    "git": "2.53.0",
+    "node": "v24.22.3",
+    "npm": "11.19.1"
+  },
+  "results": [
+    {
+      "requirement_id": "P2B-AC01",
+      "task_id": "2B.1",
+      "check": "repository_state",
+      "description": "Before an approved commit: the branch is the Phase 2B branch at the approved Phase 2A merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved.",
+      "started_at": "2026-12-29T12:24:25+00:00",
+      "status": "PASS",
+      "command": "git ls-remote origin; git rev-list --all HEAD --not <Phase 2A merge>",
+      "exit_code": 0,
+      "details": {
+        "state": "pre-commit",
+        "branch": "phase-2b/integration-validation",
+        "head": "1f4c11416b773b83fbad04f1f7dd12e7751c5519",
+        "remote_refs": {
+          "HEAD": "1f4c11416b773b83fbad04f1f7dd12e7751c5519",
+          "refs/heads/main": "1f4c11416b773b83fbad04f1f7dd12e7751c5519",
+          "refs/heads/phase-0/repository-foundation": "656ac02ea5312a8e7969a16daafbdb06963b3eb3",
+          "refs/heads/phase-1a/core-ai-governance": "8ead1db77e2e71755caa22d5939fc8424d14c9e6",
+          "refs/heads/phase-1b/specification-governance": "a26bc1e107d1495b3309779f579bc20dfdb08914",
+          "refs/heads/phase-2a/test-integrity": "6daa44ed72e198c0c9f28245049b759e179a59ab"
+        },
+        "commits_beyond_phase2a": 0
+      },
+      "finished_at": "2026-12-29T12:24:28+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC02",
+      "task_id": "2B.1",
+      "check": "earlier_phases",
+      "description": "In clean clones of their merges the stored Phase 0, 1A, 1B and 2A evidence is accepted by its own verifier, with the known manual checks open, and every unit test of the Phase 2A merge passes. The verifiers, criteria, evidence and upstream locks of those phases are unchanged here.",
+      "started_at": "2026-12-29T12:24:25+00:00",
+      "status": "PASS",
+      "command": "verify each earlier merge in a clean clone; compare its verifiers and evidence",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/verify_phase0.py --check (clean clone of the merge 3bffb7e)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/verify_phase1a.py --check (clean clone of the merge 5790ccb)",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "python3 scripts/verify_phase2a.py --check (clean clone of the merge 1f4c114)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/verify_phase1b.py --check (clean clone of the merge b245f1b)",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "git diff --quiet <Phase 2A merge> -- verifiers, criteria, evidence, samples and locks of earlier phases",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "phase2a_tests": {
+          "ran": 400,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 400,
+          "modules": 15,
+          "defined": 400
+        }
+      },
+      "finished_at": "2026-12-29T12:25:26+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC03",
+      "task_id": "2B.1",
+      "check": "phase2a_regression",
+      "description": "The Phase 2A checks that still apply, among them its own Phase 1 regression, pass unmodified on the current files. Those that do not apply are listed with the reason.",
+      "started_at": "2026-12-29T12:25:51+00:00",
+      "status": "PASS",
+      "command": "the unmodified checks of verify_phase2a.py on the current files",
+      "exit_code": 0,
+      "details": {
+        "checks": {
+          "phase1_regression": "PASS",
+          "research_recorded": "PASS",
+          "upstream_pins": "PASS",
+          "stryker_net": "PASS",
+          "mutmut": "PASS",
+          "stryker_js": "PASS",
+          "hypothesis": "PASS",
+          "completion_claims": "PASS",
+          "testing_profile": "PASS",
+          "unavailable_tool": "PASS",
+          "licensing": "PASS"
+        },
+        "not_applicable": {
+          "repository_state": "names the Phase 2A branch; replaced by this phase's own",
+          "earlier_phases": "part of this phase's own",
+          "registry_accurate": "allows no Phase 2B integration; replaced by this phase's own",
+          "unit_tests": "a criterion of its own",
+          "fault_injection": "a criterion of its own",
+          "global_config_unchanged": "a criterion of its own"
+        }
+      },
+      "finished_at": "2026-12-29T12:27:10+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC04",
+      "task_id": "2B.2",
+      "check": "research_recorded",
+      "description": "For each of the three upstreams the registry records a dated finding for every assessment field, and the integration README states source, version, commit, license, holder, platform and network use as pinned.",
+      "started_at": "2026-12-29T12:24:25+00:00",
+      "status": "PASS",
+      "command": "compare the registry findings and integration READMEs with upstreams-2b.lock.json",
+      "exit_code": 0,
+      "details": {
+        "fields": 9,
+        "entries": [
+          "TEST-11",
+          "TEST-12",
+          "TEST-13"
+        ]
+      },
+      "finished_at": "2026-12-29T12:24:25+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC05",
+      "task_id": "2B.2",
+      "check": "upstream_pins",
+      "description": "Each tool and every dependency is pinned to an exact version with a hash, the browser by the hash of its archive and the service image by digest. No locked npm package has an install script, the cache holds the pinned files, and removing or altering a tool is reported.",
+      "started_at": "2026-12-29T12:24:25+00:00",
+      "status": "PASS",
+      "command": "upstreams.py verify on the real cache, then on removed and altered copies of each",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py verify --cache <cache> TEST-11 TEST-12 TEST-13",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "pins": {
+          "TEST-11": [
+            "1.66.1",
+            "4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd"
+          ],
+          "TEST-12": [
+            "4.17.0",
+            "5edbe99a009d1d3bafaeec4ff4f45b85745b291f"
+          ],
+          "TEST-13": [
+            "4.36.5",
+            "f4fa60971962d6e25fb2e7d90812718e2cd1e582"
+          ]
+        },
+        "images": [
+          "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+        ],
+        "browser": "161.0.8219.4",
+        "wheels": 28,
+        "npm_packages": 3,
+        "nuget_packages": 26,
+        "negatives": {
+          "TEST-11": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: @playwright/test/cli.js"
+            ]
+          },
+          "TEST-12": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: packages/testcontainers/4.17.0/lib/net10.0/Testcontainers.dll"
+            ]
+          },
+          "TEST-13": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: schemathesis/checks.py"
+            ]
+          }
+        }
+      },
+      "finished_at": "2026-12-29T12:24:28+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC06",
+      "task_id": "2B.3",
+      "check": "playwright",
+      "description": "Real Playwright drives a real browser against the locally served sample page: rendering, form submission, state changes, and the HTTP request and answer. The suite passes with exit 0. A page that shows a stale number, a server that sells seats twice, an application that does not start, no tests, a skipped test and a test that opens no page each exit 1 for that reason.",
+      "started_at": "2026-12-29T12:24:25+00:00",
+      "status": "PASS",
+      "command": "scripts/live_validation.py browser on examples/integration-validation/web and with each defect of variants.json",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-good --cache <cache> --report records/report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-number-on-the-page-not-updated --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-seats-sold-twice --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-does-not-start --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-no-tests --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-a-test-skipped --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-a-test-that-opens-no-page --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "browser": "chromium 161.0.8219.4 (headless shell)",
+        "results": {
+          "good": {
+            "verdict": "PASS",
+            "codes": [],
+            "counts": {
+              "ran": 5,
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "excluded": 0,
+              "browsers": [
+                "chromium"
+              ]
+            },
+            "tool_exit_code": 0
+          },
+          "number on the page not updated": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_TEST_FAILED"
+            ],
+            "counts": {
+              "ran": 5,
+              "passed": 2,
+              "failed": 3,
+              "skipped": 0,
+              "excluded": 0,
+              "browsers": [
+                "chromium"
+              ]
+            },
+            "tool_exit_code": 1
+          },
+          "seats sold twice": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_TEST_FAILED"
+            ],
+            "counts": {
+              "ran": 5,
+              "passed": 4,
+              "failed": 1,
+              "skipped": 0,
+              "excluded": 0,
+              "browsers": [
+                "chromium"
+              ]
+            },
+            "tool_exit_code": 1
+          },
+          "does not start": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_APP_NOT_STARTED"
+            ],
+            "counts": {
+              "ran": 0,
+              "passed": 0,
+              "failed": 0,
+              "skipped": 0,
+              "excluded": 0,
+              "browsers": []
+            },
+            "tool_exit_code": 1
+          },
+          "no tests": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_TESTS_NOT_RUN"
+            ],
+            "counts": {
+              "ran": 0,
+              "passed": 0,
+              "failed": 0,
+              "skipped": 0,
+              "excluded": 0,
+              "browsers": []
+            },
+            "tool_exit_code": 1
+          },
+          "a test skipped": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_TESTS_NOT_RUN"
+            ],
+            "counts": {
+              "ran": 4,
+              "passed": 4,
+              "failed": 0,
+              "skipped": 1,
+              "excluded": 0,
+              "browsers": [
+                "chromium"
+              ]
+            },
+            "tool_exit_code": 0
+          },
+          "a test that opens no page": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_NO_BROWSER_USED"
+            ],
+            "counts": {
+              "ran": 5,
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "excluded": 0,
+              "browsers": [
+                "chromium"
+              ]
+            },
+            "tool_exit_code": 0
+          }
+        }
+      },
+      "finished_at": "2026-12-29T12:25:02+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC07",
+      "task_id": "2B.4",
+      "check": "testcontainers",
+      "description": "Real Testcontainers starts PostgreSQL containers that Docker itself reports: the pinned image, not privileged, no host directory, ports on loopback only, readiness checked, all removed. The suite writes and reads through a port found at run time and passes with exit 0. Code that oversells, a wrong port, a container left behind and tests without a container each exit 1 for that reason.",
+      "started_at": "2026-12-29T12:24:28+00:00",
+      "status": "PASS",
+      "command": "scripts/live_validation.py containers on examples/integration-validation/service and with each defect of variants.json",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-sells-more-than-there-is --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <cache> --report records/report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-connects-to-the-wrong-port --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-container-left-behind --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-no-container-used --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "docker": "28.5.2+dfsg4",
+        "containers": [
+          {
+            "image": "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+            "library": "4.17.0+5edbe99a009d1d3bafaeec4ff4f45b85745b291f",
+            "started": true,
+            "readiness_checks": 4,
+            "removed": true,
+            "left_over": false,
+            "published_on": [
+              "127.0.0.1"
+            ],
+            "unsafe": []
+          },
+          {
+            "image": "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+            "library": "4.17.0+5edbe99a009d1d3bafaeec4ff4f45b85745b291f",
+            "started": true,
+            "readiness_checks": 3,
+            "removed": true,
+            "left_over": false,
+            "published_on": [
+              "127.0.0.1"
+            ],
+            "unsafe": []
+          }
+        ],
+        "results": {
+          "good": {
+            "verdict": "PASS",
+            "codes": [],
+            "counts": {
+              "ran": 5,
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "excluded": 0,
+              "containers": 2,
+              "removed": 2,
+              "left_over": 0
+            },
+            "tool_exit_code": 0
+          },
+          "sells more than there is": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_TEST_FAILED"
+            ],
+            "counts": {
+              "ran": 5,
+              "passed": 3,
+              "failed": 2,
+              "skipped": 0,
+              "excluded": 0,
+              "containers": 2,
+              "removed": 2,
+              "left_over": 0
+            },
+            "tool_exit_code": 1
+          },
+          "connects to the wrong port": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_TEST_FAILED"
+            ],
+            "counts": {
+              "ran": 5,
+              "passed": 1,
+              "failed": 4,
+              "skipped": 0,
+              "excluded": 0,
+              "containers": 2,
+              "removed": 2,
+              "left_over": 0
+            },
+            "tool_exit_code": 1
+          },
+          "container left behind": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_LEFT_OVER"
+            ],
+            "counts": {
+              "ran": 5,
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "excluded": 0,
+              "containers": 2,
+              "removed": 1,
+              "left_over": 1
+            },
+            "tool_exit_code": 0
+          },
+          "no container used": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_NO_CONTAINER",
+              "E_TESTS_NOT_RUN"
+            ],
+            "counts": {
+              "ran": 1,
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "excluded": 0,
+              "containers": 0,
+              "removed": 0,
+              "left_over": 0
+            },
+            "tool_exit_code": 0
+          }
+        }
+      },
+      "finished_at": "2026-12-29T12:25:42+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC08",
+      "task_id": "2B.5",
+      "check": "schemathesis",
+      "description": "Real Schemathesis generates requests from the OpenAPI file for every operation, valid and invalid, and the sample passes with exit 0 while refusing invalid requests. A server error, a wrong response schema, an undocumented status, accepted invalid input and a server that does not start each exit 1 for that reason. The same seed finds the same failures, and a recorded curl command fails on the broken server and not on the good one.",
+      "started_at": "2026-12-29T12:24:28+00:00",
+      "status": "PASS",
+      "command": "scripts/live_validation.py api on examples/integration-validation/api and with each defect of variants.json; a recorded curl command on the broken and the good server",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-price-sent-as-text --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-server-error-at-the-heaviest-weight --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-good --cache <cache> --report records/report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-does-not-start --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-undocumented-status --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-weightless-delivery-accepted --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-server-error-at-the-heaviest-weight --cache <cache> --report records/again.json --seed 0",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-server-error-at-the-heaviest-weight --cache <cache> --report records/seed-1.json --seed 1",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "results": {
+          "good": {
+            "verdict": "PASS",
+            "codes": [],
+            "counts": {
+              "operations": 2,
+              "cases": 260,
+              "accepted": 185,
+              "refused": 75,
+              "server_errors": 0,
+              "failures": 0,
+              "excluded": 0
+            },
+            "tool_exit_code": 0
+          },
+          "server error at the heaviest weight": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_CONTRACT",
+              "E_SERVER_ERROR"
+            ],
+            "counts": {
+              "operations": 2,
+              "cases": 253,
+              "accepted": 179,
+              "refused": 73,
+              "server_errors": 1,
+              "failures": 2,
+              "excluded": 0
+            },
+            "tool_exit_code": 1
+          },
+          "price sent as text": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_CONTRACT"
+            ],
+            "counts": {
+              "operations": 2,
+              "cases": 169,
+              "accepted": 154,
+              "refused": 15,
+              "server_errors": 0,
+              "failures": 2,
+              "excluded": 0
+            },
+            "tool_exit_code": 1
+          },
+          "undocumented status": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_CONTRACT"
+            ],
+            "counts": {
+              "operations": 2,
+              "cases": 181,
+              "accepted": 122,
+              "refused": 59,
+              "server_errors": 0,
+              "failures": 1,
+              "excluded": 0
+            },
+            "tool_exit_code": 1
+          },
+          "weightless delivery accepted": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_CONTRACT"
+            ],
+            "counts": {
+              "operations": 2,
+              "cases": 291,
+              "accepted": 243,
+              "refused": 48,
+              "server_errors": 0,
+              "failures": 3,
+              "excluded": 0
+            },
+            "tool_exit_code": 1
+          },
+          "does not start": {
+            "verdict": "FAIL",
+            "codes": [
+              "E_APP_NOT_STARTED"
+            ],
+            "counts": {
+              "operations": 0,
+              "cases": 0,
+              "accepted": 0,
+              "refused": 0,
+              "server_errors": 0,
+              "failures": 0,
+              "excluded": 0
+            },
+            "tool_exit_code": null
+          }
+        },
+        "scenarios": {
+          "valid_object": 5,
+          "missing_parameter": 1,
+          "unspecified_http_method": 14,
+          "incorrect_type": 21,
+          "value_above_maximum": 1,
+          "value_below_minimum": 1,
+          "object_unexpected_properties": 1,
+          "object_missing_required_property": 1,
+          "object_only_required": 1,
+          "unsatisfiable_accept": 2,
+          "malformed_accept": 2,
+          "unsupported_content_type": 1,
+          "malformed_content_type": 4,
+          "default_positive_test": 1,
+          "invalid_pattern": 1
+        },
+        "reproduce": "curl -X POST -H 'Content-Type: application/json' --data-binary '{\"express\": false, \"weight_grams\": 30000}' \"$URL\"/quotes",
+        "replayed": {
+          "broken": "500",
+          "good": "201"
+        },
+        "seed_1": [
+          "POST /quotes: Server error",
+          "POST /quotes: Undocumented status code"
+        ],
+        "failures": {
+          "good": [],
+          "server error at the heaviest weight": [
+            "POST /quotes: Server error; curl -X POST -H 'Content-Type: application/json' --data-binary '{\"express\": false, \"weight_grams\": 30000}' \"$URL\"/quotes",
+            "POST /quotes: Undocumented status code; curl -X POST -H 'Content-Type: application/json' --data-binary '{\"express\": false, \"weight_grams\": 30000}' \"$URL\"/quotes"
+          ],
+          "price sent as text": [
+            "GET /quotes/{quote_id}: Response violates schema; curl -X GET \"$URL\"/quotes/q1",
+            "POST /quotes: Response violates schema; curl -X POST -H 'Content-Type: application/json' --data-binary '{\"weight_grams\": 1}' \"$URL\"/quotes"
+          ],
+          "undocumented status": [
+            "POST /quotes: Undocumented status code; curl -X POST -H 'Content-Type: application/json' --data-binary '{\"weight_grams\": 1}' \"$URL\"/quotes"
+          ],
+          "weightless delivery accepted": [
+            "POST /quotes: Schema-violating request accepted; curl -X POST -H 'Content-Type: application/json' --data-binary '{\"weight_grams\": 0}' \"$URL\"/quotes",
+            "GET /quotes/{quote_id}: Response violates schema; curl -X GET \"$URL\"/quotes/q2",
+            "POST /quotes: Response violates schema; curl -X POST -H 'Content-Type: application/json' --data-binary '{\"weight_grams\": 0}' \"$URL\"/quotes"
+          ],
+          "does not start": []
+        }
+      },
+      "finished_at": "2026-12-29T12:25:13+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC09",
+      "task_id": "2B.6",
+      "check": "infrastructure_failures",
+      "description": "An absent or altered tool, a missing browser, a browser that cannot start, an unreachable or remote Docker daemon and a service image that is not there each give BLOCKED with the reason and exit 2, never a result.",
+      "started_at": "2026-12-29T12:25:02+00:00",
+      "status": "PASS",
+      "command": "scripts/live_validation.py without each part of the infrastructure",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-good --cache <tmp>/absent-TEST-11 --report records/case-0.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <tmp>/absent-TEST-12 --report records/case-2.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <tmp>/altered-TEST-12 --report records/case-3.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-good --cache <tmp>/absent-TEST-13 --report records/case-4.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-good --cache <tmp>/altered-TEST-13 --report records/case-5.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-good --cache <tmp>/no-browser --report records/case-6.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "DOCKER_HOST=unix:///nonexistent/docker.sock python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <cache> --report records/case-8.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "DOCKER_HOST=tcp://192.0.2.1:2375 python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <cache> --report records/case-9.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-good --cache <tmp>/altered-TEST-11 --report records/case-1.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-another-image --cache <cache> --report records/case-10.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-good --cache <tmp>/broken-browser --report records/case-7.json",
+            "exit_code": 2,
+            "expected": 2
+          }
+        ],
+        "blocked": "{\"TEST-11 absent\": \"TEST-11 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-12 absent\": \"TEST-12 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-12 altered\": \"TEST-12 is unavailable: ALTERED: packages/testcontainers/4.17.0/lib/net10.0/Testcontainers.dll\", \"TEST-13 absent\": \"TEST-13 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-13 altered\": \"TEST-13 is unavailable: ALTERED: schemathesis/checks.py\", \"browser missing\": \"TEST-11 is unavailable: MISSING: the browser chromium 161.0.8219.4 (run upstreams.py fetch)\", \"Docker unreachable\": \"the Docker daemon cannot be used: Cannot connect to the Docker daemon at unix:///nonexistent/docker.sock. Is the docker daemon running?\", \"Docker elsewhere\": \"no local Docker socket is in use; a remote daemon is not accepted\", \"TEST-11 altered\": \"TEST-11 is unavailable: ALTERED: @playwright/test/cli.js\", \"service image missing\": \"the image postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000 is not on this machine\", \"browser cannot start\": \"every test failed at browserType.launch\"}"
+      },
+      "finished_at": "2026-12-29T12:25:15+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC10",
+      "task_id": "2B.6",
+      "check": "result_semantics",
+      "description": "With the real tools: an approved exclusion is counted as excluded and never as passed, one that matches nothing fails, and a check for a capability the project does not declare is NOT_APPLICABLE with exit 4. The gate accepts neither an excluded nor an inapplicable check for a requirement that needs it.",
+      "started_at": "2026-12-29T12:25:13+00:00",
+      "status": "PASS",
+      "command": "scripts/live_validation.py and check_completion.py with exclusions and an inapplicable check",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-excluded-test --cache <cache> --report records/report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/api-excluded-operation <tmp>/api-excluded-operation/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-no-web-page --cache <cache> --report records/report.json",
+            "exit_code": 4,
+            "expected": 4
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/web-no-web-page <tmp>/web-no-web-page/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-unmatched-exclusion --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "shown": {
+          "excluded test": "4 passed, 1 excluded",
+          "excluded operation": {
+            "counts": {
+              "operations": 1,
+              "cases": 64,
+              "accepted": 24,
+              "refused": 40,
+              "server_errors": 0,
+              "failures": 0,
+              "excluded": 1
+            },
+            "claim": [
+              "E_TESTS_NOT_RUN"
+            ]
+          },
+          "not applicable": [
+            "E_NOT_APPLICABLE",
+            "E_TESTS_NOT_RUN"
+          ],
+          "unmatched exclusion": "E_EXCLUSION"
+        }
+      },
+      "finished_at": "2026-12-29T12:25:28+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC11",
+      "task_id": "2B.6",
+      "check": "completion_claims",
+      "description": "The completion gate accepts the recorded claims of the three samples and a claim from a fresh real run. It rejects claims from real runs with broken software, from runs without the infrastructure and from before a change of the code, each for that reason.",
+      "started_at": "2026-12-29T12:25:15+00:00",
+      "status": "PASS",
+      "command": "scripts/check_completion.py on the recorded claims, then on claims from fresh real runs",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/integration-validation/web <repo>/examples/integration-validation/web/claims/SEATS-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/integration-validation/service <repo>/examples/integration-validation/service/claims/STOCK-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/integration-validation/api <repo>/examples/integration-validation/api/claims/QUOTE-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/web-good-page <tmp>/web-good-page/claims/new.json --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/web-good-page <tmp>/web-good-page/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/api-API-with-a-server-error <tmp>/api-API-with-a-server-error/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/web-page-with-a-stale-number <tmp>/web-page-with-a-stale-number/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/service-Docker-unreachable <tmp>/service-Docker-unreachable/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/service-ledger-that-oversells <tmp>/service-ledger-that-oversells/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "rejected": {
+          "good page": [],
+          "good page, changed afterwards": [
+            "E_STALE"
+          ],
+          "API with a server error": [
+            "E_COMMAND_FAILED",
+            "E_CONTRACT",
+            "E_SERVER_ERROR",
+            "E_TESTS_NOT_RUN"
+          ],
+          "page with a stale number": [
+            "E_COMMAND_FAILED",
+            "E_TESTS_NOT_RUN",
+            "E_TEST_FAILED"
+          ],
+          "Docker unreachable": [
+            "E_CHECK_MISSING",
+            "E_TESTS_NOT_RUN",
+            "E_TOOL_UNAVAILABLE"
+          ],
+          "ledger that oversells": [
+            "E_COMMAND_FAILED",
+            "E_TESTS_NOT_RUN",
+            "E_TEST_FAILED"
+          ]
+        }
+      },
+      "finished_at": "2026-12-29T12:25:51+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC12",
+      "task_id": "2B.6",
+      "check": "testing_profile",
+      "description": "Each sample's profile selects only the tool of its declared capability. A tool without its capability, a capability the project lacks, an unknown one, an image without a digest and a tool that is not installed are rejected.",
+      "started_at": "2026-12-29T12:25:26+00:00",
+      "status": "PASS",
+      "command": "scripts/test_integrity.py profile on the samples and on unsuitable selections",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <repo>/examples/integration-validation/web --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <repo>/examples/integration-validation/service --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <repo>/examples/integration-validation/api --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/api-Playwright-for-an-API",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/web-Schemathesis-for-a-page",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/api-Testcontainers-for-NET-in-Python",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/api-a-page-the-project-lacks",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/web-an-unknown-capability",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/service-an-image-without-a-digest",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/web-a-tool-that-is-not-installed --cache <tmp>/empty-cache",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/test_integrity.py profile --project <tmp>/web-no-tool",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "rejected": {
+          "Playwright for an API": "E_INCOMPATIBLE_TOOL",
+          "Schemathesis for a page": "E_INCOMPATIBLE_TOOL",
+          "Testcontainers for .NET in Python": "E_INCOMPATIBLE_TOOL",
+          "a page the project lacks": "E_CAPABILITY_ABSENT",
+          "an unknown capability": "E_UNKNOWN_CAPABILITY",
+          "an image without a digest": "E_CAPABILITY_ABSENT",
+          "a tool that is not installed": "E_MISSING_DEPENDENCY"
+        }
+      },
+      "finished_at": "2026-12-29T12:25:30+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC13",
+      "task_id": "2B.7",
+      "check": "licensing",
+      "description": "Each license file is the recorded one, the notices name version and holder, the declared licenses of the locked packages are all reviewed ones, no upstream file is copied into the repository, and a planted copy is reported.",
+      "started_at": "2026-12-29T12:25:28+00:00",
+      "status": "PASS",
+      "command": "compare licenses and notices with the pins; upstreams.py vendored",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py vendored --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "npm": {
+          "node_modules/@playwright/test": "Apache-2.0",
+          "node_modules/playwright": "Apache-2.0",
+          "node_modules/playwright-core": "Apache-2.0"
+        },
+        "nuget": {
+          "MIT": 17,
+          "Apache-2.0": 7,
+          "PostgreSQL": 1,
+          "None": 1
+        },
+        "wheels": {
+          "None": 10,
+          "MPL-2.0": 1,
+          "MIT": 11,
+          "BSD-3-Clause": 4,
+          "BSD-2-Clause": 1,
+          "Apache-2.0 OR BSD-2-Clause": 1,
+          "PSF-2.0": 1
+        },
+        "without_expression": [
+          "PyYAML",
+          "certifi",
+          "charset-normalizer",
+          "jsonschema_rs",
+          "markdown-it-py",
+          "mdurl",
+          "pluggy",
+          "requests",
+          "rich",
+          "sortedcontainers"
+        ],
+        "planted_copy": [
+          "COPIED: checks.py is TEST-13 venv/lib/python3.14/site-packages/schemathesis/checks.py, with no entry under copied_into_repository"
+        ]
+      },
+      "finished_at": "2026-12-29T12:25:41+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC14",
+      "task_id": "2B.7",
+      "check": "registry_accurate",
+      "description": "The registry is valid. The three integrations claim INTEGRATED and NOT_RUN with this phase's evidence for every step, and every other entry is unchanged since the Phase 2A merge.",
+      "started_at": "2026-12-29T12:25:51+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/validate_inventory.py; compare the entries with the Phase 2B scope",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/validate_inventory.py",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "statuses": {
+          "INTEGRATED": 13,
+          "INVENTORIED": 8
+        }
+      },
+      "finished_at": "2026-12-29T12:25:51+00:00"
+    },
+    {
+      "requirement_id": "P2B-AC15",
+      "task_id": "2B.8",
+      "check": "unit_tests",
+      "description": "Every defined unit test runs and passes. Each test module has a clean summary of its own, and none is skipped.",
+      "started_at": "2026-12-29T12:27:10+00:00",
+      "status": "PASS",
+      "command": "python3 -m unittest -v MODULE, for every module in tests/",
+      "exit_code": 0,
+      "details": {
+        "counts": {
+          "ran": 492,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 492,
+          "modules": 18,
+          "defined": 492
+        }
+      },
+      "finished_at": "2026-12-29T12:27:31+00:00",
+      "artifact": "verification/evidence/phase-2b/logs/unit_tests.log"
+    },
+    {
+      "requirement_id": "P2B-AC16",
+      "task_id": "2B.8",
+      "check": "fault_injection",
+      "description": "For every listed fault, which disables one check, the tests fail by assertion. This covers the listed faults only.",
+      "started_at": "2026-12-29T12:27:31+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/fault_inject.py",
+      "exit_code": 0,
+      "details": {
+        "detected": "230",
+        "injected": "230"
+      },
+      "finished_at": "2026-12-29T12:32:27+00:00",
+      "artifact": "verification/evidence/phase-2b/logs/fault_injection.log"
+    },
+    {
+      "requirement_id": "P2B-AC17",
+      "task_id": "2B.8",
+      "check": "global_config_unchanged",
+      "description": "The configuration outside the repository that is compared, including Docker's settings, containers, volumes and networks and the places the three tools write to by default, is the same before and after the run, and no container of these tests is left.",
+      "started_at": "2026-12-29T12:32:27+00:00",
+      "status": "PASS",
+      "command": "compare configuration outside the repository before and after this run",
+      "exit_code": 0,
+      "details": {
+        "compared": [
+          "Docker containers",
+          "Docker images",
+          "Docker networks",
+          "Docker volumes",
+          "global npm packages",
+          "~/.agents",
+          "~/.cache/ms-playwright",
+          "~/.cache/ms-playwright-go",
+          "~/.cache/schemathesis",
+          "~/.claude.json MCP servers",
+          "~/.claude/agents",
+          "~/.claude/commands",
+          "~/.claude/gsd-core",
+          "~/.claude/hooks",
+          "~/.claude/plugins/installed_plugins.json",
+          "~/.claude/plugins/known_marketplaces.json",
+          "~/.claude/settings.json",
+          "~/.claude/skills",
+          "~/.codex/config.toml",
+          "~/.config/NuGet",
+          "~/.config/opencode/opencode.json",
+          "~/.config/openspec",
+          "~/.config/schemathesis",
+          "~/.config/specify",
+          "~/.cursor/mcp.json",
+          "~/.docker/config.json",
+          "~/.docker/daemon.json",
+          "~/.dotnet",
+          "~/.gemini/settings.json",
+          "~/.gitconfig",
+          "~/.hypothesis",
+          "~/.local/bin",
+          "~/.local/share/NuGet",
+          "~/.local/share/openspec",
+          "~/.npmrc",
+          "~/.nuget",
+          "~/.nuget/packages",
+          "~/.schemathesis",
+          "~/.schemathesis.toml",
+          "~/.specify",
+          "~/.stryker-tmp",
+          "~/.templateengine",
+          "~/.testcontainers.properties"
+        ]
+      },
+      "finished_at": "2026-12-29T12:32:27+00:00"
+    }
+  ],
+  "artifacts": {
+    "verification/evidence/phase-2b/logs/fault_injection.log": "1ac80e1e9793291f726a15f1ff1947e5671ce9ea66f4cfe0be73db798163299a",
+    "verification/evidence/phase-2b/logs/unit_tests.log": "de1f06ad54b08c1fcccd8e0d1078eda730487fd974c4751ce07f9bae55d4fe9d",
+    "verification/evidence/phase-2b/registry/TEST-11-CONFIGURED.json": "358ffa07f4f79f3d7bc82c14790ef9a75b0dafe3a4d321352b04d837b4c2f4d9",
+    "verification/evidence/phase-2b/registry/TEST-11-INTEGRATED.json": "b027d61b1aaf13b40b148f6f5117b854e089b041b1105bd59a090c9376a8e712",
+    "verification/evidence/phase-2b/registry/TEST-11-PLANNED.json": "c6d9bd2eca4bcf5cd31f194f32455a10a196ddd076fba4e784c0932e4f581f7b",
+    "verification/evidence/phase-2b/registry/TEST-11-RESEARCHED.json": "d629f6764dcd176f9ae3da664a166eb2cd84efdc81649683755b193f4f6361b8",
+    "verification/evidence/phase-2b/registry/TEST-12-CONFIGURED.json": "3c17734ff3b536bdbdea716c9c0d95cb06db32bafd3c33646c262b09f59b5697",
+    "verification/evidence/phase-2b/registry/TEST-12-INTEGRATED.json": "71dbb04f8ae79ce04d77520009f0426fb09e1d539a934c189d30f1cd1c70a630",
+    "verification/evidence/phase-2b/registry/TEST-12-PLANNED.json": "9028c1b2a9f70fab651fabaf23f676e2218cc138ca18aedd943434203d12d819",
+    "verification/evidence/phase-2b/registry/TEST-12-RESEARCHED.json": "a62be697fb984d954125507967de637f948ea719cdffc2e05ac8e5d2cd471924",
+    "verification/evidence/phase-2b/registry/TEST-13-CONFIGURED.json": "d09101d3c0b64adbbdc2e67e11e7783af15e0fb290f18bd79d241c2a7a81063a",
+    "verification/evidence/phase-2b/registry/TEST-13-INTEGRATED.json": "b190742576a4735b910fb7f611b0526493f305a475a76068641ff5e417a150d2",
+    "verification/evidence/phase-2b/registry/TEST-13-PLANNED.json": "75ffd130360f4c5ee37b998810b69f1a7acd2838e43c9a437abc3b4ce7b37fef",
+    "verification/evidence/phase-2b/registry/TEST-13-RESEARCHED.json": "6846e0fa7f670ad96c7548be5869f7fa1192baba4326623da70c1d918173267b"
+  },
+  "summary": {
+    "PASS": 17
+  },
+  "verdict": "VERIFIED_PASS",
+  "scope": "TEST-11 to TEST-13, and the guarantees of Phases 0, 1 and 2A that still apply.",
+  "limitations": [
+    "Verifier, adapters and samples share an author; this is not independent verification.",
+    "Evidence is not tamper-proof.",
+    "The samples are minimal: one page, one table, two API operations.",
+    "One browser build was tested, Chromium's headless shell. Firefox, WebKit and branded browsers were not.",
+    "Container runs are not isolated from the network, because Docker publishes ports on the host.",
+    "Schemathesis finds contract violations its generated requests reach; a pass does not prove there are none.",
+    "Secret scanning is not comprehensive.",
+    "Only the platform named here was tested."
+  ],
+  "human_approval": null
+}

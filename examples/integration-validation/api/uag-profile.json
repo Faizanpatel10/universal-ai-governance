@@ -1,0 +1,29 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "testing": {
+    "languages": [
+      "python"
+    ],
+    "capabilities": [
+      "http-api"
+    ],
+    "tools": [
+      "schemathesis"
+    ],
+    "api": {
+      "schema": "openapi.json",
+      "start": [
+        "python3",
+        "server.py",
+        "{port}"
+      ],
+      "ready": "/",
+      "startup_seconds": 10,
+      "min_cases": 100,
+      "max_examples": 25,
+      "excluded": []
+    }
+  }
+}
