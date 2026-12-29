@@ -1,0 +1,18 @@
+{
+  "note": "Approved requirements of this sample. required_tests must have passed and required_checks must be PASS before a completion claim is accepted.",
+  "requirements": {
+    "STOCK-1": {
+      "text": "Stock is kept in a PostgreSQL database. What was added is there for every connection. An order for more than there is changes nothing, also when many orders arrive at once.",
+      "required_tests": [
+        "StockLedger.Tests.LedgerTests.The_service_is_a_real_server_at_a_port_chosen_at_run_time",
+        "StockLedger.Tests.LedgerTests.Stock_that_was_added_is_read_back_over_another_connection",
+        "StockLedger.Tests.LedgerTests.An_order_beyond_the_stock_is_refused_and_changes_nothing",
+        "StockLedger.Tests.LedgerTests.Simultaneous_orders_sell_each_item_once",
+        "StockLedger.Tests.LedgerTests.A_service_that_never_becomes_ready_is_given_up_within_the_limit"
+      ],
+      "required_checks": [
+        "containers"
+      ]
+    }
+  }
+}

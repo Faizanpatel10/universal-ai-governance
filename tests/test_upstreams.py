@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from contextlib import redirect_stderr
 from pathlib import Path
 from unittest import mock
@@ -274,6 +275,81 @@ class DotnetRuntimeTests(Case):
         self.assertEqual(list((self.cache / "TEST-07").iterdir()), [])
 
 
+class BrowserTests(Case):
+    """A stand-in archive in the layout of the pinned browser build."""
+
+    def setUp(self):
+        super().setUp()
+        archive = self.tmp / "browser.zip"
+        with zipfile.ZipFile(archive, "w") as bundle:
+            item = zipfile.ZipInfo("shell/browser")
+            item.external_attr = 0o755 << 16
+            bundle.writestr(item, "fixture")
+        self.dest = self.cache / "TEST-11"
+        self.entry = {"name": "b", "version": "1", "url": archive.as_uri(), "directory": "browsers/b-1",
+                      "sha512": hashlib.sha512(archive.read_bytes()).hexdigest(),
+                      "files": {"shell/browser": hashlib.sha256(b"fixture").hexdigest()}}
+
+    def test_the_pinned_archive_is_unpacked_with_its_executable_bit(self):
+        self.assertEqual(upstreams.verify_browser(self.entry, self.dest), ["MISSING: the browser b 1 (run upstreams.py fetch)"])
+        self.assertEqual(upstreams.fetch_browser(self.entry, self.dest), [])
+        self.assertEqual(upstreams.verify_browser(self.entry, self.dest), [])
+        self.assertTrue((self.dest / "browsers/b-1/shell/browser").stat().st_mode & 0o100)
+        self.assertEqual([p.name for p in self.dest.iterdir()], ["browsers"])
+
+    def test_another_archive_is_refused_and_an_altered_browser_reported(self):
+        self.assertIn("SHA-512 differs", str(upstreams.fetch_browser({**self.entry, "sha512": "0" * 128}, self.dest)))
+        self.assertFalse((self.dest / "browsers").exists())
+        upstreams.fetch_browser(self.entry, self.dest)
+        (self.dest / "browsers/b-1/shell/browser").write_text("tampered")
+        self.assertEqual(upstreams.verify_browser(self.entry, self.dest), ["ALTERED: shell/browser"])
+
+
+class NugetPackageTests(Case):
+    """A fake repository and cache shaped like the pinned Testcontainers entry. Nothing here is .NET or Docker."""
+
+    def setUp(self):
+        super().setUp()
+        self.root, self.dest = self.tmp / "repo", self.cache / "TEST-12"
+        (self.root / "sample/Tests").mkdir(parents=True)
+        self.lock_file = self.root / "sample/Tests/packages.lock.json"
+        self.lock_file.write_text(json.dumps({"dependencies": {"net10.0": {"Lib": {"type": "Direct", "resolved": "1.0.0", "contentHash": "hash"}}}}))
+        package = self.dest / "packages/lib/1.0.0"
+        package.mkdir(parents=True)
+        (package / ".nupkg.metadata").write_text(json.dumps({"contentHash": "hash"}))
+        (package / "Lib.dll").write_bytes(b"fixture")
+        self.sdk = self.cache / "TEST-07/sdk/dotnet"
+        self.sdk.parent.mkdir(parents=True)
+        self.sdk.write_text("")
+        self.entry = {"kind": "nuget", "package": "Lib", "version": "1.0.0", "content_hash": "hash", "sdk": "TEST-07",
+                      "restore": "sample", "restore_project": "Tests", "images": ["db@sha256:0"],
+                      "files": {"packages/lib/1.0.0/Lib.dll": hashlib.sha256(b"fixture").hexdigest()}}
+
+    def check(self, present=True):
+        with mock.patch.object(upstreams, "has_image", return_value=present):
+            return upstreams.verify(self.cache, ["TEST-12"], {"upstreams": {"TEST-12": self.entry}}, self.root)["TEST-12"]
+
+    def test_the_pinned_package_sdk_and_image_verify(self):
+        self.assertEqual(self.check(), [])
+        self.assertEqual(self.check(present=False), ["MISSING_IMAGE: db@sha256:0"])
+
+    def test_altered_drifted_and_absent_parts_fail(self):
+        library = self.dest / "packages/lib/1.0.0/Lib.dll"
+        library.write_bytes(b"tampered")
+        self.assertEqual(self.check(), ["ALTERED: packages/lib/1.0.0/Lib.dll"])
+        library.write_bytes(b"fixture")
+        self.entry["content_hash"] = "another"
+        self.assertIn("WRONG_PIN", str(self.check()))
+        self.lock_file.write_text("{}")
+        self.assertNotEqual(self.check(), [])
+        self.sdk.unlink()
+        self.assertEqual(self.check(), ["MISSING: the .NET SDK of TEST-07 (run upstreams.py fetch)"])
+
+    def test_nothing_is_restored_without_the_pinned_sdk(self):
+        self.sdk.unlink()
+        self.assertEqual(upstreams.fetch_nuget(self.entry, self.dest, self.root), ["needs the .NET SDK of TEST-07; fetch that first"])
+
+
 class RealLockTests(unittest.TestCase):
     def test_the_testing_lock_pins_the_four_phase_2a_tools(self):
         lock = upstreams.load_lock(group="testing")
@@ -285,7 +361,20 @@ class RealLockTests(unittest.TestCase):
                 self.assertRegex(entry["version"], r"^\d+\.\d+\.\d+$")
                 self.assertTrue(entry["files"])
         self.assertEqual(sorted(upstreams.load_all()["upstreams"]),
-                         [f"GOV-{n:02d}" for n in range(1, 7)] + [f"TEST-{n:02d}" for n in range(7, 11)])
+                         [f"GOV-{n:02d}" for n in range(1, 7)] + [f"TEST-{n:02d}" for n in range(7, 14)])
+
+    def test_the_live_lock_pins_the_three_phase_2b_tools_and_what_they_run(self):
+        lock = upstreams.load_lock(group="live")["upstreams"]
+        self.assertEqual({k: v["license"] for k, v in lock.items()}, {"TEST-11": "Apache-2.0", "TEST-12": "MIT", "TEST-13": "MIT"})
+        for upstream, entry in lock.items():
+            with self.subTest(upstream=upstream):
+                self.assertRegex(entry["source_commit"], r"^[0-9a-f]{40}$")
+                self.assertRegex(entry["version"], r"^\d+\.\d+\.\d+$")
+                self.assertTrue(entry["files"])
+        self.assertRegex(lock["TEST-11"]["browser"]["sha512"], r"^[0-9a-f]{128}$")
+        self.assertTrue(lock["TEST-12"]["images"])
+        for image in lock["TEST-12"]["images"]:
+            self.assertRegex(image, r"^[a-z]+@sha256:[0-9a-f]{64}$")
 
     def test_the_lock_pins_exact_commits_and_versions(self):
         lock = upstreams.load_lock()

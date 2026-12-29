@@ -17,6 +17,14 @@ The project's uag-profile.json selects languages and tools:
   python       mutmut, hypothesis  pytest
   javascript   stryker-js          mocha (JavaScript, and TypeScript that Node.js can run directly)
 
+Tools that test a running application are selected by what the project is, not by its language; run
+them with live_validation.py. A project declares only the capabilities it has:
+
+  capability           tool            what shows that the project has it
+  web-ui               playwright      a playwright.config file
+  http-api             schemathesis    the OpenAPI file (JSON) named in "api"
+  service-integration  testcontainers  a C# test project that references Testcontainers
+
 No tool is required. A tool for a language the project does not declare is rejected, and so is a
 declared language without files or a selected tool that is missing or altered.
 
@@ -57,12 +65,22 @@ LANGUAGES = {
     "javascript": {"files": ("*.js", "*.mjs", "*.cjs", "*.ts", "*.mts"), "tools": ("stryker-js",),
                    "mutation": "stryker-js", "tests": "mocha-json"},
 }
-TOOLS = {"stryker-net": "TEST-07", "mutmut": "TEST-08", "stryker-js": "TEST-09", "hypothesis": "TEST-10"}
+CAPABILITIES = {
+    "web-ui": {"tool": "playwright", "check": "browser"},
+    "service-integration": {"tool": "testcontainers", "check": "containers"},
+    "http-api": {"tool": "schemathesis", "check": "api"},
+}
+TOOLS = {"stryker-net": "TEST-07", "mutmut": "TEST-08", "stryker-js": "TEST-09", "hypothesis": "TEST-10",
+         "playwright": "TEST-11", "testcontainers": "TEST-12", "schemathesis": "TEST-13"}
 # The plain test run uses the runner that ships with the language's tool.
 RUNNERS = {"dotnet": "TEST-07", "python": "TEST-10", "javascript": "TEST-09"}
 LEFT_OUT = ("node_modules", ".venv", ".git", "bin", "obj", "mutants", "reports", "records", "claims", "__pycache__",
             ".pytest_cache", ".hypothesis", ".stryker-tmp", "StrykerOutput", "TestResults")
 MUTATION_KEYS, PROPERTY_KEYS = {"files", "min_mutants", "reviewed"}, {"min_examples", "required"}
+SECTIONS = {"mutation": MUTATION_KEYS, "properties": PROPERTY_KEYS,
+            "browser": {"browsers", "min_tests", "excluded"}, "containers": {"images", "min_tests", "excluded"},
+            "api": {"schema", "start", "ready", "startup_seconds", "min_cases", "max_examples", "excluded"}}
+PINNED_IMAGE = re.compile(r"[\w./:-]+@sha256:[0-9a-f]{64}")
 SUPPRESSION = re.compile(r"#.*pragma:.*no.?mutate", re.I)
 TIMEOUT = 900
 
@@ -83,7 +101,7 @@ def load_testing(project):
         isinstance(testing.get(k), list) and all(isinstance(v, str) for v in testing[k]) for k in ("languages", "tools"))
     if not lists:
         return None, problems + [("E_PROFILE", "'testing' must have the lists 'languages' and 'tools'")]
-    for section, known in (("mutation", MUTATION_KEYS), ("properties", PROPERTY_KEYS)):
+    for section, known in SECTIONS.items():
         value = testing.get(section, {})
         if not isinstance(value, dict) or set(value) - known:
             problems.append(("E_PROFILE", f"'{section}' may have only {', '.join(sorted(known))}"))
@@ -96,6 +114,48 @@ def files_of(project, language):
                for pattern in LANGUAGES[language]["files"] for path in Path(project).rglob(pattern))
 
 
+def api_operations(path):
+    """["METHOD /path"] declared by an OpenAPI file in JSON, or ValueError."""
+    try:
+        paths = json.loads(Path(path).read_text(encoding="utf-8"))["paths"]
+        return [f"{method.upper()} {name}" for name, item in paths.items() for method in item
+                if method in ("get", "put", "post", "delete", "options", "head", "patch", "trace")]
+    except (OSError, ValueError, KeyError, AttributeError, TypeError) as exc:
+        raise ValueError(f"no OpenAPI file in JSON ({type(exc).__name__})") from exc
+
+
+def applies(project, check):
+    """Whether a check is one for this project. Only the checks of a running application can be inapplicable."""
+    testing, _ = load_testing(project)
+    needed = [name for name, meta in CAPABILITIES.items() if meta["check"] == check]
+    return testing is None or not needed or needed[0] in testing.get("capabilities", [])
+
+
+def is_list_of_text(value):
+    return isinstance(value, list) and bool(value) and all(isinstance(v, str) for v in value)
+
+
+def capability_problem(project, testing, name):
+    """Why the project does not have a capability it declares, or None."""
+    policy, project = testing.get(CAPABILITIES[name]["check"], {}), Path(project)
+    if name == "web-ui":
+        return None if any(project.glob("playwright.config.*")) else "there is no playwright.config file"
+    if name == "http-api":
+        if not is_list_of_text(policy.get("start")) or not isinstance(policy.get("schema"), str):
+            return "'api' must give 'schema' and the command 'start'"
+        try:
+            return None if api_operations(project / policy["schema"]) else f"{policy['schema']} declares no operation"
+        except ValueError as exc:
+            return f"{policy['schema']}: {exc}"
+    images = policy.get("images")
+    if not is_list_of_text(images) or not all(PINNED_IMAGE.fullmatch(image) for image in images):
+        return "'containers' must list 'images', each pinned as name@sha256:digest"
+    projects = [p for p in project.rglob("*.csproj") if not set(p.relative_to(project).parts) & set(LEFT_OUT)]
+    if "dotnet" not in testing["languages"] or not any('"Testcontainers' in p.read_text(encoding="utf-8") for p in projects):
+        return "no C# test project references Testcontainers"
+    return None
+
+
 def check_profile(project, cache=None):
     """(testing section, problems). With a cache, a selected tool must also be present and unaltered."""
     testing, problems = load_testing(project)
@@ -105,10 +165,22 @@ def check_profile(project, cache=None):
     problems += [("E_UNKNOWN_LANGUAGE", f"{name!r} is not one of {', '.join(LANGUAGES)}")
                  for name in testing["languages"] if name not in LANGUAGES]
     problems += [("E_LANGUAGE_ABSENT", f"the project has no {name} files") for name in known if not files_of(project, name)]
+    declared = testing.get("capabilities", [])
+    if not isinstance(declared, list) or not all(isinstance(name, str) for name in declared):
+        return None, problems + [("E_PROFILE", "'capabilities' must be a list of names")]
+    live = {meta["tool"]: name for name, meta in CAPABILITIES.items()}
+    for name in declared:
+        absent = capability_problem(project, testing, name) if name in CAPABILITIES else None
+        if name not in CAPABILITIES:
+            problems.append(("E_UNKNOWN_CAPABILITY", f"{name!r} is not one of {', '.join(CAPABILITIES)}"))
+        elif absent:
+            problems.append(("E_CAPABILITY_ABSENT", f"{name}: {absent}"))
     for tool in testing["tools"]:
         if tool not in TOOLS:
             problems.append(("E_UNKNOWN_TOOL", f"{tool!r} is not one of {', '.join(TOOLS)}"))
-        elif not any(tool in LANGUAGES[name]["tools"] for name in known):
+        elif tool in live and live[tool] not in declared:
+            problems.append(("E_INCOMPATIBLE_TOOL", f"{tool} applies only to a project with the capability {live[tool]}"))
+        elif tool not in live and not any(tool in LANGUAGES[name]["tools"] for name in known):
             problems.append(("E_INCOMPATIBLE_TOOL", f"{tool} does not apply to {', '.join(testing['languages']) or 'no language'}"))
         elif cache is not None:
             problems += [("E_MISSING_DEPENDENCY", f"{tool}: {p}") for p in missing(cache, TOOLS[tool])]
@@ -117,8 +189,8 @@ def check_profile(project, cache=None):
 
 def missing(cache, upstream):
     """Why the pinned upstream cannot be used from the cache; empty when it can."""
-    lock = upstreams.load_lock(group="testing")
-    needed = {"TEST-09": "node"}.get(upstream)
+    lock = upstreams.load_all()
+    needed = {"TEST-09": "node", "TEST-11": "node", "TEST-12": "docker"}.get(upstream)
     if needed and shutil.which(needed) is None:
         return [f"{needed} is not installed"]
     return upstreams.verify(cache, [upstream], lock)[upstream]
@@ -193,7 +265,7 @@ def python_env(run, upstream):
     return run.cache / upstream / "venv/bin/python"
 
 
-def node_env(run):
+def node_env(run, upstream="TEST-09"):
     """node_modules with the pinned packages, and the project's own ones that are not pinned."""
     node = shutil.which("node")
     if node is None:
@@ -201,7 +273,7 @@ def node_env(run):
     run.env["PATH"] = f"{Path(node).parent}:{run.env['PATH']}"
     target = run.work / "node_modules"
     target.mkdir()
-    for modules in (run.cache / "TEST-09/node_modules", run.source / "node_modules"):
+    for modules in (run.cache / upstream / "node_modules", run.source / "node_modules"):
         for package in sorted(modules.glob("*")):
             scoped = sorted(package.iterdir()) if package.name.startswith("@") else [package]
             for entry in scoped:
@@ -212,11 +284,11 @@ def node_env(run):
     return target
 
 
-def dotnet_env(run):
+def dotnet_env(run, upstream="TEST-07"):
     """The pinned SDK, telemetry off, and packages already on disk. Returns the test project's directory."""
     sdk = run.cache / "TEST-07/sdk"
     run.env.update(PATH=f"{sdk}:{run.env['PATH']}", DOTNET_ROOT=str(sdk), DOTNET_CLI_HOME=str(run.tmp / "home"),
-                   NUGET_PACKAGES=os.environ.get("NUGET_PACKAGES") or str(run.cache / "TEST-07/packages"),
+                   NUGET_PACKAGES=os.environ.get("NUGET_PACKAGES") or str(run.cache / upstream / "packages"),
                    DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                    DOTNET_GENERATE_ASPNET_CERTIFICATE="false", DOTNET_CLI_UI_LANGUAGE="en", NuGetAudit="false",
                    MSBUILDDISABLENODEREUSE="1", UseSharedCompilation="false",

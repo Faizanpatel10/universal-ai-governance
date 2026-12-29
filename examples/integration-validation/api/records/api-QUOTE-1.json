@@ -1,0 +1,24 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "QUOTE-1",
+  "command": [
+    "python3",
+    "../../../scripts/live_validation.py",
+    "api",
+    "--report",
+    "records/api-QUOTE-1.report.json"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-28T13:02:22.628448+00:00",
+  "finished_at": "2026-12-28T13:02:41.437667+00:00",
+  "project_digest": "bb8faa3fb56f2cf0ab4a74e74b83dc93842a2256ef82eb6cdb510451f3500ad0",
+  "project_digest_after": "bb8faa3fb56f2cf0ab4a74e74b83dc93842a2256ef82eb6cdb510451f3500ad0",
+  "log": "records/api-QUOTE-1.log",
+  "log_sha256": "7707f1859e70acecbe86ec7fb3e7c1fabe6f02fc6818d8beca8772a4af538cea",
+  "tests": null,
+  "results": {
+    "format": "api",
+    "file": "records/api-QUOTE-1.report.json",
+    "sha256": "7ad60b0467ea28d6c0714b7238d3aceaf27d3a0959a4ec8be01333c4a012c779"
+  }
+}

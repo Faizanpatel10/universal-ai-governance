@@ -1,0 +1,18 @@
+{
+  "note": "Approved requirements of this sample. required_tests must have passed and required_checks must be PASS before a completion claim is accepted.",
+  "requirements": {
+    "SEATS-1": {
+      "text": "The page shows how many of the six seats are left. A visitor reserves one to four of them; the page confirms it and shows the new number. More than are left are refused, and the form closes when none is.",
+      "required_tests": [
+        "[chromium] › seats.spec.mjs › SEATS-1 the page shows how many seats are left",
+        "[chromium] › seats.spec.mjs › SEATS-1 a reservation is confirmed and lowers the number shown",
+        "[chromium] › seats.spec.mjs › SEATS-1 the form sends the seats and the server answers with what is left",
+        "[chromium] › seats.spec.mjs › SEATS-1 more seats than are left are refused",
+        "[chromium] › seats.spec.mjs › SEATS-1 the form closes when the last seat is taken"
+      ],
+      "required_checks": [
+        "browser"
+      ]
+    }
+  }
+}

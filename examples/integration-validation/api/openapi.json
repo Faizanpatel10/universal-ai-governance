@@ -1,0 +1,77 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Delivery quotes", "version": "1.0.0", "description": "Sample API of Universal AI Governance. Not a real service."},
+  "paths": {
+    "/quotes": {
+      "post": {
+        "operationId": "createQuote",
+        "summary": "Price a delivery by weight",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Request"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "The quote was made",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}},
+            "links": {"read": {"operationId": "readQuote", "parameters": {"quote_id": "$response.body#/id"}}}
+          },
+          "400": {"$ref": "#/components/responses/Refused"},
+          "415": {"$ref": "#/components/responses/Refused"}
+        }
+      }
+    },
+    "/quotes/{quote_id}": {
+      "get": {
+        "operationId": "readQuote",
+        "summary": "Read an earlier quote",
+        "parameters": [
+          {"name": "quote_id", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^q[1-9][0-9]{0,8}$"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "The quote",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}}
+          },
+          "404": {"$ref": "#/components/responses/Refused"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Request": {
+        "type": "object",
+        "required": ["weight_grams"],
+        "additionalProperties": false,
+        "properties": {
+          "weight_grams": {"type": "integer", "minimum": 1, "maximum": 30000},
+          "express": {"type": "boolean"}
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "required": ["id", "weight_grams", "express", "price_cents"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^q[1-9][0-9]{0,8}$"},
+          "weight_grams": {"type": "integer", "minimum": 1, "maximum": 30000},
+          "express": {"type": "boolean"},
+          "price_cents": {"type": "integer", "minimum": 1}
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": ["error"],
+        "additionalProperties": false,
+        "properties": {"error": {"type": "string", "minLength": 1}}
+      }
+    },
+    "responses": {
+      "Refused": {
+        "description": "The request was refused",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}
+      }
+    }
+  }
+}

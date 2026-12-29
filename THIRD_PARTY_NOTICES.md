@@ -32,7 +32,7 @@ Semgrep's registry rules are separate from the engine and use Semgrep Rules Lice
 
 ## Versions used
 
-Phases 1A, 1B and 2A fetch these into a cache outside the repository and run or read them there. The license file of each was read at the version named. Hashes are in the `upstreams.lock.json` of `01-ai-governance/integrations/` and `02-testing-and-validation/integrations/`.
+Phases 1A to 2B fetch these into a cache outside the repository and run or read them there. The license file of each was read at the version named. Hashes are in the `upstreams.lock.json` of `01-ai-governance/integrations/` and `02-testing-and-validation/integrations/`, and for Phase 2B in `upstreams-2b.lock.json` of the latter.
 
 | Upstream | Version | License holder |
 |---|---|---|
@@ -47,6 +47,11 @@ Phases 1A, 1B and 2A fetch these into a cache outside the repository and run or 
 | Mutmut | PyPI `mutmut` 3.10.0, source commit `b533ee208f1c6e84e39f240e41c4d0d6b02ba002` | Copyright (c) 2016, Anders Hovmöller |
 | StrykerJS | npm `@stryker-mutator/core` 10.3.0, source commit `5e55519553f447357b271a80fb38133e25a99b27` | Package author: Simon de Lang |
 | Hypothesis | PyPI `hypothesis` 6.179.0, source commit `fc3219318476d7782c13184865b0cbaedc9274fc` | Copyright (c) 2013, David R. MacIver |
+| Playwright | npm `@playwright/test` 1.66.1, source commit `4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd` | Portions Copyright (c) Microsoft Corporation; Portions Copyright 2017 Google Inc. |
+| Chrome Headless Shell, used by Playwright | 161.0.8219.4, BSD-3-Clause and others | The Chromium Authors |
+| Testcontainers for .NET | NuGet `Testcontainers` 4.17.0, source commit `5edbe99a009d1d3bafaeec4ff4f45b85745b291f` | Copyright (c) 2019 - 2026 Andre Hofmeister and other authors |
+| PostgreSQL container image, used by the Testcontainers sample | `postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325`, PostgreSQL License | The PostgreSQL Global Development Group; Alpine Linux packages have their own licenses |
+| Schemathesis | PyPI `schemathesis` 4.36.5, source commit `f4fa60971962d6e25fb2e7d90812718e2cd1e582` | Copyright (c) 2020-2026 Dmitry Dygalo & Schemathesis.io |
 
 - The generated agent files are this project's own text. No upstream template or skill text is copied into them.
 - `01-ai-governance/integrations/context7/runtime/package-lock.json` lists the names, versions and hashes of Context7's npm dependencies. The packages are not included, and their licenses have not been reviewed one by one.
@@ -54,6 +59,9 @@ Phases 1A, 1B and 2A fetch these into a cache outside the repository and run or 
 - The lock files under `01-ai-governance/integrations/{spec-kit,gsd-core,openspec}/runtime/` list names, versions and hashes of the dependencies. The packages are not included. One GSD Core dependency, `@anthropic-ai/claude-agent-sdk`, is under Anthropic's commercial terms ("SEE LICENSE IN README.md"), not an open-source license; the others' licenses were not reviewed one by one.
 - `examples/spec-kit-demo/`, `examples/gsd-core-demo/` and `examples/openspec-demo/` contain files that follow the structure of the MIT-licensed templates of Spec Kit, GSD Core and OpenSpec, rewritten for each sample. Each sample's README names the template's license and holder. The scaffolds those tools generate are not committed; the verifier regenerates them in throwaway copies.
 - The lock files under `02-testing-and-validation/integrations/` and `examples/test-integrity/dotnet/` list names, versions and hashes of the test tools' dependencies, which are not included. Reviewed by declared license only: permissive ones, plus MPL-2.0 (Hypothesis) and CC-BY-4.0 (`caniuse-lite`, data used by StrykerJS). The Apache-2.0 texts of Stryker.NET and StrykerJS name no copyright holder, so the package authors are given above. `xunit.abstractions` declares its license by a link only.
+- Playwright also carries a NOTICE file: it contains code derived from Puppeteer, under Apache-2.0. The file must be kept if Playwright is redistributed, which this repository does not do.
+- The lock files under `02-testing-and-validation/integrations/{playwright,schemathesis}/runtime/` and `examples/integration-validation/service/` list names, versions and hashes of dependencies, which are not included. Reviewed by declared license only: permissive ones, the PostgreSQL License (Npgsql), and MPL-2.0 (Hypothesis, certifi). These Python packages declare theirs without a license expression, in older metadata fields: certifi (MPL-2.0), charset-normalizer, jsonschema_rs, markdown-it-py, mdurl, pluggy, PyYAML and rich (MIT), requests and sortedcontainers (Apache-2.0).
+- `examples/integration-validation/` is this project's own code. It uses the tools' public interfaces and contains none of their files.
 - `examples/test-integrity/` is this project's own code. It uses the tools' public interfaces and contains none of their files.
 - OpenSpec's telemetry service (PostHog at edge.openspec.dev) has its own terms; UAG runs OpenSpec with telemetry off.
 

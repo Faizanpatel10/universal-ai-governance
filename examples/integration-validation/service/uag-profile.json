@@ -1,0 +1,23 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "testing": {
+    "languages": [
+      "dotnet"
+    ],
+    "capabilities": [
+      "service-integration"
+    ],
+    "tools": [
+      "testcontainers"
+    ],
+    "containers": {
+      "images": [
+        "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+      ],
+      "min_tests": 5,
+      "excluded": []
+    }
+  }
+}

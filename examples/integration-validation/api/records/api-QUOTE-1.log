@@ -1,0 +1,56 @@
+Schemathesis v4.36.5
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from openapi.json (in 0.84s)
+
+     Base URL:         http://127.0.0.1:60521
+     Specification:    Open API 3.0.3
+     Operations:       2 selected / 2 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✓
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ⏭   Examples (in 0.01s)
+
+     ⏭  2 skipped
+
+ ✅  Coverage (in 8.69s)
+
+     ✅ 2 passed
+
+ ✅  Fuzzing (in 2.21s)
+
+     ✅ 2 passed
+
+ ✅  Stateful (in 3.65s)
+
+     Scenarios:    31
+     API Links:    1 covered / 1 selected / 1 total
+
+     ✅ 31 passed
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 2/2
+  Tested: 2
+
+Test Phases:
+  ⏭  Examples
+  ✅ Coverage
+  ✅ Fuzzing
+  ✅ Stateful
+
+Test cases:
+  260 generated, 260 passed
+
+Reports:
+  - NDJSON: [tmp]/schemathesis.ndjson
+  - JSON: [tmp]/schemathesis.json
+
+Seed: 0
+
+========================== No issues found in 14.78s ===========================
+PASS api: operations=2, cases=260, accepted=185, refused=75, server_errors=0, failures=0, excluded=0

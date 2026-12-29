@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Seat reservation</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <h1>Seat reservation</h1>
+  <p id="left" role="status" aria-label="Seats left">Loading</p>
+  <form>
+    <label>Seats <input name="seats" type="number" value="1" required></label>
+    <button>Reserve</button>
+  </form>
+  <p id="message" role="alert"></p>
+  <script type="module">
+    const url = `/events/${new URLSearchParams(location.search).get('event') ?? 'today'}`;
+    const [form, left, message] = ['form', '#left', '#message'].map((name) => document.querySelector(name));
+
+    function show(seats) {
+      left.textContent = seats === 0 ? 'Sold out' : `${seats} seats left`;
+      form.querySelector('button').disabled = seats === 0;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const response = await fetch(url, { method: 'POST', body: JSON.stringify({ seats: form.seats.valueAsNumber }) });
+      const answer = await response.json();
+      message.textContent = response.ok ? `Reserved ${answer.reserved}.` : answer.error;
+      show(answer.left);
+    });
+
+    show((await (await fetch(url)).json()).left);
+  </script>
+</body>
+</html>

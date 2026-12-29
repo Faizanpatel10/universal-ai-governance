@@ -42,6 +42,10 @@ B = ("scripts/verify_phase1b.py", "test_verify_phase1b")
 R = ("scripts/test_results.py", "test_result_formats")
 I = ("scripts/test_integrity.py", "test_integrity_tools")
 D = ("scripts/verify_phase2a.py", "test_verify_phase2a")
+L = ("scripts/live_results.py", "test_live_results")
+Y = ("scripts/live_validation.py", "test_live_validation")
+S = ("scripts/serve_and_run.py", "test_live_validation.SupervisorTests")
+M = ("scripts/verify_phase2b.py", "test_verify_phase2b")
 
 # (description, target, exact original text, replacement)
 FAULTS = [
@@ -245,13 +249,13 @@ FAULTS = [
     ("required property that did not run accepted", R, 'for name in policy.get("required", []) if name not in found]',
      'for name in policy.get("required", []) if False]'),
     # Phase 2A: running the tools
-    ("tool of another language accepted", I, '        elif not any(tool in LANGUAGES[name]["tools"] for name in known):', "        elif False:"),
+    ("tool of another language accepted", I, '        elif tool not in live and not any(tool in LANGUAGES[name]["tools"] for name in known):', "        elif False:"),
     ("unavailable tool accepted", I, "            problems += [(\"E_MISSING_DEPENDENCY\"", "            str() or [(\"E_MISSING_DEPENDENCY\""),
     ("runner exit code ignored", I, 'if (parsed["verdict"] == "OK") != (code == 0):', "if False:"),
     ("verdict lost in the exit code", I, "    return results.EXIT_CODES[verdict]", "    return 0"),
     ("tools write to the shared temporary directory", I, '"TMPDIR": str(self.tmp / "temp"),', '"TMPDIR": "/tmp",'),
     # Phase 2A: machine-readable evidence for completion claims
-    ("missing mutation evidence accepted", G, "for form in sorted(wanted - set(reported))]", "for form in []]"),
+    ("missing mutation evidence accepted", G, "    for form in sorted(wanted - set(reported)):", "    for form in []:"),
     ("result file of an earlier run accepted", G, "        result_file.unlink(missing_ok=True)", "        str(result_file)"),
     ("altered result file accepted", G, '    if sha256(text.encode("utf-8")) != kept.get("sha256"):', "    if False:"),
     ("report that contradicts the exit code accepted", G,
@@ -270,6 +274,62 @@ FAULTS = [
     ("unapproved Phase 2A commit accepted", D, "steps.need(not beyond,", "steps.need(True,"),
     ("unit test log not judged", D, "        return [] if supported else", "        return [] if True else"),
     ("failed Phase 2A check supports a status", D, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
+    # Phase 2B: judging a running application
+    ("failed live test accepted", L, 'if result in ("FAIL", "ERROR")]', "if False]"),
+    ("unapproved skip accepted", L, "for name in sorted(skipped - set(excluded))]", "for name in []]"),
+    ("run of no live tests accepted", L, "    if len(outcomes) == len(skipped):", "    if False:"),
+    ("too few live tests accepted", L, '    elif passed < policy.get("min_tests", 1) and not problems:', "    elif False:"),
+    ("exclusion without a reason accepted", L, 'if str(entry.get("reason") or "").strip():', "if True:"),
+    ("exclusion of a test that ran accepted", L, "for name in sorted(set(excluded) - skipped)]", "for name in []]"),
+    ("excluded test counted as passed", L, 'passed = sum(result == "ok" for', 'passed = sum(result in ("ok", "skipped") for'),
+    ("browser that did not start is a test failure", L, 'elif test["status"] == "unexpected" and LAUNCH.search(message):', "elif False:"),
+    ("infrastructure failure hides a test failure", L, "    if codes - set(INFRASTRUCTURE) - set(UNCLEAR):", "    if codes and not codes & set(INFRASTRUCTURE + UNCLEAR):"),
+    ("flaky browser test accepted", L, 'if result == "flaky"]', "if False]"),
+    ("browser test without a page accepted", L, 'if result == "ok" and not opened.get(name)]', "if False]"),
+    ("untested browser claimed", L, 'for name in policy.get("browsers", ["chromium"]) if name not in used]', "for name in []]"),
+    ("contradictory Playwright summary accepted", L, "for name, value in listed.items() if stats.get(name) != value]",
+     "for name, value in listed.items() if False]"),
+    ("Playwright exit code ignored", L, '    if (code == 0) != (not raw["errors"] and not listed["unexpected"]):', "    if False:"),
+    ("run without a container accepted", L, "    if not started:", "    if False:"),
+    ("image without a pin accepted", L, 'if c["image"] not in policy["images"]:', "if False:"),
+    ("unsafe container accepted", L, '        if c["unsafe"]:', "        if False:"),
+    ("container left behind accepted", L, '        if c["left_over"]:', "        if False:"),
+    ("application that died accepted", L, '    if not app["app_running_after"]:', "    if False:"),
+    ("incomplete API run accepted", L, 'if raw is None or not raw["complete"] or raw["stop_reason"] != "completed":', "if raw is None:"),
+    ("API operation without requests accepted", L, '        elif not modes.get("positive"):', "        elif False:"),
+    ("API check that did not run accepted", L, "        if name not in unchecked and not checks.get(name):", "        if False:"),
+    ("server error counted as a contract violation", L, 'kind = "E_SERVER_ERROR" if failure["type"] == "ServerError" else "E_CONTRACT"', 'kind = "E_CONTRACT"'),
+    ("server error that nothing reports accepted", L, 'if answers[5] and "not_a_server_error" not in unchecked and not any(', "if False and not any("),
+    ("Schemathesis exit code ignored", L, 'if code != raw["exit_code"] or', "if False and"),
+    # Phase 2B: running the tools
+    ("tool without its capability accepted", ("scripts/test_integrity.py", "test_live_validation"),
+     "        elif tool in live and live[tool] not in declared:", "        elif False:"),
+    ("capability the project lacks accepted", ("scripts/test_integrity.py", "test_live_validation"), "        elif absent:", "        elif False:"),
+    ("inapplicable check run", Y, 'applicable = testing is not None and meta["capability"] in testing.get("capabilities", [])', "applicable = True"),
+    ("verdict of a live run lost in the exit code", Y, "    return results.EXIT_CODES[verdict]", "    return 0"),
+    ("earlier live report kept", Y, "    path.unlink(missing_ok=True)", "    str(path)"),
+    ("privileged container not noticed", Y, '("privileged", host.get("Privileged"))', '("privileged", False)'),
+    ("mounted host directory not noticed", Y, 'if m["Type"] == "bind"]', "if False]"),
+    ("container left behind not reported", Y, '            self.seen.get(key, {})["left_over"] = True', "            str()"),
+    ("container left behind not removed", Y, '            docker("rm", "--force", "--volumes", key)', "            str()"),
+    ("volume of another project removed", Y, "for name in names if name not in self.earlier]", "for name in names]"),
+    ("volume of another project not noticed", Y, "for name in names if name in self.earlier]", "for name in []]"),
+    ("remote Docker daemon accepted", Y, '    if code != 0 or not text.startswith("unix://"):', "    if code != 0:"),
+    ("recorded command not quoted", Y, 'return f"{shlex.join(words)} \\"$URL\\"{shlex.quote(path)}"', 'return f"{\' \'.join(words)} \\"$URL\\"{path}"'),
+    ("tool run against a foreign application", S, "        if answers(url):\n            status", "        if False:\n            status"),
+    ("application left running", S, "        process.terminate()", "        return"),
+    # Phase 2B: evidence for completion claims, and the pins
+    ("inapplicable report supports a claim", G, '("not_applicable", "E_NOT_APPLICABLE")', '("never", "E_NOT_APPLICABLE")'),
+    ("excluded required operation accepted", G, "    if missing:\n        problems", "    if False:\n        problems"),
+    ("altered browser accepted", U, 'return altered_files(dest / browser["directory"], browser["files"])', "return []"),
+    ("missing service image accepted", U, 'for image in entry["images"] if not has_image(image)]', "for image in []]"),
+    # Phase 2B: the verifier
+    ("Phase 2B VERIFIED accepted", M, 'steps.need(claim == ("INTEGRATED", "NOT_RUN"),', "steps.need(True,"),
+    ("entry outside Phase 2B changed", M, "steps.need(entry == merged[label],", "steps.need(True,"),
+    ("unapproved Phase 2B commit accepted", M, "steps.need(not beyond,", "steps.need(True,"),
+    ("failed Phase 2B check supports a status", M, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
+    ("leftover test containers accepted", M, 'steps.need((code, text) == (0, ""),', "steps.need(True,"),
+    ("changed Docker state accepted", M, "steps.need(after.get(name) == ctx.global_before.get(name),", "steps.need(True,"),
 ]
 
 

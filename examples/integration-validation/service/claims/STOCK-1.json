@@ -1,0 +1,16 @@
+{
+  "requirement": "STOCK-1",
+  "status": "complete",
+  "statement": "Stock in a real PostgreSQL server is never sold twice.",
+  "evidence": [
+    "records/containers-STOCK-1.json"
+  ],
+  "containers": {
+    "ran": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "containers": 2,
+    "left_over": 0
+  }
+}

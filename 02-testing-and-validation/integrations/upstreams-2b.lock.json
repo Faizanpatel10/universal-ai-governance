@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "observed": "2026-12-28",
+  "note": "Exact upstream versions used by Phase 2B. Nothing listed here is copied into this repository; scripts/upstreams.py fetches it into a cache outside the repository and verifies these hashes. A file of its own, so that upstreams.lock.json stays as Phase 2A was merged.",
+  "copied_into_repository": {},
+  "upstreams": {
+    "TEST-11": {
+      "kind": "npm",
+      "name": "Playwright",
+      "url": "https://github.com/microsoft/playwright",
+      "package": "@playwright/test",
+      "version": "1.66.1",
+      "source_tag": "v1.66.1",
+      "source_commit": "4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd",
+      "license": "Apache-2.0",
+      "license_holder": "Microsoft Corporation",
+      "integrity": "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==",
+      "runtime": "02-testing-and-validation/integrations/playwright/runtime",
+      "omit_optional": true,
+      "files_note": "SHA-256 of installed files, relative to node_modules/@playwright/test.",
+      "files": {
+        "package.json": "cf16f20479dbf56ae0527d71e1154cb3fe3c57e02df05e54246339d44eb7b952",
+        "cli.js": "79e23e6a249176295b8490567daa7717448a75866d6ea6f6b296ff3d23305c69",
+        "LICENSE": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+        "../../playwright/cli.js": "5e79302a6aad7d835d92d5ae6b4244c91cf61b28e94d7917279090e6c231f7a1",
+        "../../playwright/lib/index.js": "7cb83154dd9d52bdd54f61a387bff52f504819933fa82d45f933a473b07c7039",
+        "../../playwright/NOTICE": "6d602191187b35b9b01d2cffa01c8469c2c8d9de8a96f1bf868e0f264f51c81d",
+        "../../playwright-core/browsers.json": "d70d76f8d6962534df5511563dc88340e0e88d47482d525e2dbee2430f9a403a"
+      },
+      "browser": {
+        "name": "chromium",
+        "version": "161.0.8219.4",
+        "build": "Chrome for Testing, headless shell, linux64",
+        "playwright_revision": "1260",
+        "url": "https://storage.googleapis.com/chrome-for-testing-public/161.0.8219.4/linux64/chrome-headless-shell-linux64.zip",
+        "url_note": "Where cdn.playwright.dev redirects for this build. Its MD5 equalled the one Google's storage publishes on 2026-12-28.",
+        "sha512": "91ca9a630ea9cde8c5c283a83cf95d890f15c55954955ce17c785cfcf0b92db5762722b5025d1ff95a907ef33cb410af4efc49523a34d24f1ecfa6b6c81d22a3",
+        "license": "BSD-3-Clause and others",
+        "license_holder": "The Chromium Authors",
+        "directory": "browsers/chromium_headless_shell-1260",
+        "files": {
+          "chrome-headless-shell-linux64/chrome-headless-shell": "f97d08df3502f909fdcaec1d608ae12b3e0e9b461aa9414e6335a43aa1c764ad",
+          "chrome-headless-shell-linux64/v8_context_snapshot.bin": "583473e646663ab57e4e15f9524f12b7d984f960e36fbc036fe7c56a82029817",
+          "chrome-headless-shell-linux64/LICENSE.headless_shell": "ce00e00f869a24305c3b2d269cefc1bdcc876dd76ea66b2a92860a3d0542fb85"
+        }
+      }
+    },
+    "TEST-12": {
+      "kind": "nuget",
+      "name": "Testcontainers for .NET",
+      "url": "https://github.com/testcontainers/testcontainers-dotnet",
+      "package": "Testcontainers",
+      "version": "4.17.0",
+      "source_tag": "4.17.0",
+      "source_commit": "5edbe99a009d1d3bafaeec4ff4f45b85745b291f",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2019 - 2026 Andre Hofmeister and other authors",
+      "content_hash": "yXAdoZ3dcrg84Iy05X10qRfz8EO35tpSmI1kK91Qe32MNz0DyPuSbiCi33i5AvSbYMET9HxBw32UuHJHSSK49A==",
+      "sdk": "TEST-07",
+      "restore": "examples/integration-validation/service",
+      "restore_project": "StockLedger.Tests",
+      "images": [
+        "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+      ],
+      "images_note": "PostgreSQL 17.12 on Alpine 3.25 (Docker Official Image postgres:17-alpine on 2026-12-28), by the digest of its multi-platform index.",
+      "files_note": "SHA-256 of files in the cache entry.",
+      "files": {
+        "packages/testcontainers/4.17.0/LICENSE": "defe81b29379cd310c24132e904947a6e9083a41a51e2ae79e43c63393dced3d",
+        "packages/testcontainers/4.17.0/testcontainers.nuspec": "5ddd9a1e07ecdd4aa5a01f6a5185f08fb7099bcb6e776d74bc0f21331c45b884",
+        "packages/testcontainers/4.17.0/lib/net10.0/Testcontainers.dll": "f8a3913e6faf92ed93259a8a6eccc4d2e3d582b588b1c2743ba921e5303f1310"
+      }
+    },
+    "TEST-13": {
+      "kind": "pip",
+      "name": "Schemathesis",
+      "url": "https://github.com/schemathesis/schemathesis",
+      "package": "schemathesis",
+      "version": "4.36.5",
+      "source_tag": "v4.36.5",
+      "source_commit": "f4fa60971962d6e25fb2e7d90812718e2cd1e582",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2020-2026 Dmitry Dygalo & Schemathesis.io",
+      "runtime": "02-testing-and-validation/integrations/schemathesis/runtime",
+      "files_note": "Git blob ids of installed files; each equals the blob of the same file under src/ at source_commit.",
+      "files": {
+        "schemathesis/checks.py": "efbb2ba149601bdf831a6e5332d7c372833ba9bd",
+        "schemathesis/engine/core.py": "bf6a081eb1929c6b0c42b1fa86a39082b545f36d",
+        "schemathesis/openapi/checks.py": "beae172bf06774ba7ddaf9234bba654910f9ee1d",
+        "schemathesis/specs/openapi/checks.py": "23376169afba860dfc4edcd822037b47322eae7f",
+        "schemathesis/cli/json_report.py": "7c7ea0d8192b6bd1f5d473227b5cb51b7b4f2843"
+      }
+    }
+  }
+}

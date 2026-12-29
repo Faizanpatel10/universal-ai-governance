@@ -1,0 +1,17 @@
+{
+  "requirement": "SEATS-1",
+  "status": "complete",
+  "statement": "Seats can be reserved in the browser until none is left.",
+  "evidence": [
+    "records/browser-SEATS-1.json"
+  ],
+  "browser": {
+    "ran": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "browsers": [
+      "chromium"
+    ]
+  }
+}

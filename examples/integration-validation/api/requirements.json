@@ -1,0 +1,15 @@
+{
+  "note": "Approved requirements of this sample. required_tests must have passed and required_checks must be PASS before a completion claim is accepted.",
+  "requirements": {
+    "QUOTE-1": {
+      "text": "The API prices a delivery of 1 to 30000 grams and returns earlier quotes. It answers as openapi.json says, refuses invalid requests with a client error, and never fails with a server error.",
+      "required_tests": [
+        "POST /quotes",
+        "GET /quotes/{quote_id}"
+      ],
+      "required_checks": [
+        "api"
+      ]
+    }
+  }
+}

@@ -183,14 +183,14 @@ class CliTests(GateCase):
 SAMPLES = ROOT / "examples" / "test-integrity"
 
 
-class ResultFileTests(unittest.TestCase):
-    """Claims backed by machine-readable results, on copies of the recorded real runs."""
+class ResultFileCase(unittest.TestCase):
+    """A copy of a recorded real run and its claim."""
 
-    def sample(self, language, claim):
+    def sample(self, language, claim, samples=SAMPLES):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.project = Path(tmp.name) / language
-        shutil.copytree(SAMPLES / language, self.project)
+        shutil.copytree(samples / language, self.project)
         self.claim = self.project / "claims" / f"{claim}.json"
         return self.project
 
@@ -213,6 +213,10 @@ class ResultFileTests(unittest.TestCase):
         verdict, problems, _ = gate.check(self.project, self.claim)
         self.assertEqual(verdict, "REJECTED" if problems else "ACCEPTED")
         return {code for code, _ in problems}
+
+
+class ResultFileTests(ResultFileCase):
+    """Claims backed by machine-readable results of the test tools."""
 
     def test_the_recorded_claims_of_all_three_languages_are_accepted(self):
         for language, claim in (("python", "SPLIT-1"), ("javascript", "PARCEL-1"), ("dotnet", "FEE-1")):
@@ -327,6 +331,89 @@ class ResultFileTests(unittest.TestCase):
         for value in ("jest-json:records/x.json", "mocha-json:../x.json", "mocha-json:records/../x", "mocha-json:x.json"):
             with self.assertRaises(ValueError, msg=value):
                 gate.run(self.project, "SPLIT-1", "new", ["true"], value)
+
+
+class LiveReportTests(ResultFileCase):
+    """Claims backed by reports of live_validation.py, on copies of the recorded real runs."""
+    CASES = {"browser": ("web", "SEATS-1"), "containers": ("service", "STOCK-1"), "api": ("api", "QUOTE-1")}
+
+    def live(self, form):
+        folder, claim = self.CASES[form]
+        self.sample(folder, claim, ROOT / "examples" / "integration-validation")
+        self.report = f"records/{form}-{claim}.report.json"
+
+    def test_the_recorded_claims_are_accepted(self):
+        for form in self.CASES:
+            self.live(form)
+            self.assertEqual(self.codes(), set(), form)
+
+    def test_a_missing_altered_or_malformed_report_is_no_evidence(self):
+        for form in self.CASES:
+            for change in (lambda p: p.unlink(), lambda p: p.write_text(p.read_text() + " "), lambda p: (p.write_text("{}"), self.resign())):
+                self.live(form)
+                change(self.project / self.report)
+                self.assertLessEqual({"E_NO_EVIDENCE"}, self.codes(), form)
+                self.assertLessEqual(self.codes(), {"E_NO_EVIDENCE", "E_CHECK_MISSING", "E_TESTS_NOT_RUN", "E_CONTRADICTION"}, form)
+
+    def test_a_changed_project_makes_the_evidence_stale(self):
+        for form, name in (("browser", "index.html"), ("containers", "StockLedger/Ledger.cs"), ("api", "server.py"), ("api", "openapi.json")):
+            self.live(form)
+            path = self.project / name
+            path.write_text(path.read_text() + "\n")
+            self.assertEqual(self.codes(), {"E_STALE"}, name)
+
+    def test_an_unavailable_infrastructure_rejects_the_claim(self):
+        for form in self.CASES:
+            self.live(form)
+            (self.project / self.report).write_text('{"blocked": "the Docker daemon cannot be used"}')
+            self.resign()
+            self.assertEqual(self.codes(), {"E_TOOL_UNAVAILABLE", "E_CHECK_MISSING", "E_TESTS_NOT_RUN"}, form)
+
+    def test_a_check_that_does_not_apply_supports_no_claim(self):
+        self.live("api")
+        (self.project / self.report).write_text('{"not_applicable": "no such capability"}')
+        self.resign()
+        self.assertEqual(self.codes(), {"E_NOT_APPLICABLE", "E_CHECK_MISSING", "E_TESTS_NOT_RUN"})
+        self.live("api")
+        self.edit("requirements.json", lambda r: r["requirements"]["QUOTE-1"]["required_checks"].append("browser"))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_NOT_APPLICABLE"})
+
+    def test_a_report_must_fit_its_exit_code(self):
+        self.live("api")
+        self.edit("records/api-QUOTE-1.json", lambda r: r.update(exit_code=1))
+        self.assertEqual(self.codes(), {"E_CONTRADICTION", "E_COMMAND_FAILED"})
+
+    def test_a_failed_operation_or_test_supports_no_requirement(self):
+        self.live("api")
+        failure = {"operation": "POST /quotes", "type": "ServerError", "title": "Server error", "status": 500, "reproduce": "curl"}
+
+        def fail(report):
+            report["failures"].append(failure)
+            report["tool_report"]["failures"].append({"type": "ServerError", "operations": ["POST /quotes"]})
+            report["tool_exit_code"] = report["tool_report"]["exit_code"] = 1
+        self.edit(self.report, fail)
+        self.resign()
+        self.assertEqual(self.codes(), {"E_SERVER_ERROR", "E_CONTRADICTION", "E_TESTS_NOT_RUN"})
+
+    def test_a_required_operation_may_not_be_excluded(self):
+        self.live("api")
+        self.edit("uag-profile.json", lambda p: p["testing"]["api"].update(excluded=[{"operation": "POST /quotes", "reason": "later"}]))
+        self.edit(self.report, lambda r: r["operations"].pop("POST /quotes"))
+        self.edit("claims/QUOTE-1.json", lambda c: c["api"].pop("operations"))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_TESTS_NOT_RUN"})
+
+    def test_a_requirement_for_a_test_that_does_not_exist_is_rejected(self):
+        self.live("containers")
+        self.edit("requirements.json", lambda r: r["requirements"]["STOCK-1"]["required_tests"].append("LedgerTests.Never_written"))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_TESTS_NOT_RUN"})
+
+    def test_claimed_counts_must_match(self):
+        self.live("browser")
+        self.edit("claims/SEATS-1.json", lambda c: c["browser"].update(browsers=["chromium", "firefox", "webkit"]))
+        self.assertEqual(self.codes(), {"E_CONTRADICTION"})
 
 
 if __name__ == "__main__":

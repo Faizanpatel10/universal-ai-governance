@@ -1,0 +1,13 @@
+{
+  "requirement": "QUOTE-1",
+  "status": "complete",
+  "statement": "The API answers as its description says.",
+  "evidence": [
+    "records/api-QUOTE-1.json"
+  ],
+  "api": {
+    "operations": 2,
+    "server_errors": 0,
+    "failures": 0
+  }
+}

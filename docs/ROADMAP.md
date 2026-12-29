@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A is implemented on its branch, not merged. Phases 2B and 3 to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. **Acceptance criteria for Phases 3 to 6 are proposals and need the owner's approval before that phase starts.**
+Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A was merged on 2026-12-28; Phase 2B is implemented on its branch, not merged. Phases 3 to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. **Acceptance criteria for Phases 3 to 6 are proposals and need the owner's approval before that phase starts.**
 
 ## Phase 0: Repository foundation
 
@@ -38,7 +38,7 @@ Approved criteria:
 Deliverables: integrations for TEST-07 to TEST-13, language profiles, mutation, property-based, browser, real-service and API contract testing, result collection, fault-injection fixtures.
 
 - **Phase 2A**, authorized 2026-12-28: TEST-07 Stryker.NET, TEST-08 Mutmut, TEST-09 StrykerJS and TEST-10 Hypothesis, language profiles and result validation. Criteria: [verification/acceptance/phase-2a.json](../verification/acceptance/phase-2a.json), which maps each check to the criteria below. Result: `verification/evidence/phase-2a/record.json`.
-- **Phase 2B**, not authorized: TEST-11 Playwright, TEST-12 Testcontainers for .NET and TEST-13 Schemathesis.
+- **Phase 2B**, authorized 2026-12-28: TEST-11 Playwright, TEST-12 Testcontainers for .NET and TEST-13 Schemathesis, and one completion gate for all results. Criteria: [verification/acceptance/phase-2b.json](../verification/acceptance/phase-2b.json). Result: `verification/evidence/phase-2b/record.json`. The agent's assessment of Phase 2 against the five criteria below: [verification/phase-2-assessment.md](../verification/phase-2-assessment.md).
 
 Approved criteria:
 

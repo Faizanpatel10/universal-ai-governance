@@ -371,25 +371,35 @@
       "url": "https://github.com/microsoft/playwright",
       "category": "02-testing-and-validation",
       "intended_capability": "Browser-based functional and end-to-end testing",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "Apache-2.0",
-      "license_note": "The repository also carries a NOTICE file that must be preserved if redistributed.",
+      "license_note": "The repository also carries a NOTICE file that must be preserved if redistributed. The browser has its own license file (BSD-3-Clause and others).",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-2b/registry/TEST-11-RESEARCHED.json",
+        "verification/evidence/phase-2b/registry/TEST-11-PLANNED.json",
+        "verification/evidence/phase-2b/registry/TEST-11-CONFIGURED.json",
+        "verification/evidence/phase-2b/registry/TEST-11-INTEGRATED.json"
+      ],
+      "version_pin": "v1.66.1 (commit 4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd; npm @playwright/test 1.66.1; browser Chrome Headless Shell 161.0.8219.4)",
+      "risk_notes": [
+        "2026-12-28: Playwright exits 0 when tests are skipped, and a browser that does not start looks like failed tests. The adapter tells them apart.",
+        "2026-12-28: Playwright's browser download checks no hash. The adapter's fetcher checks the archive against a pinned SHA-512."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-28, npm: npm install @playwright/test, then npx playwright install for the browsers. Used here: 3 locked packages (02-testing-and-validation/integrations/playwright/runtime/package-lock.json) and one browser archive, both in the cache.",
+        "supported_platforms_and_languages": "2026-12-28, upstream documentation and package metadata at 1.66.1: Node.js on Windows, macOS and Linux; Chromium, Firefox and WebKit; also Python, .NET and Java editions, which are other packages. Tested here on Linux x86-64 with Node.js 24 and one Chromium build.",
+        "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-28: none for a run, which has loopback only. Browser downloads come from Microsoft's CDN, which redirects to Google's storage for this build.",
+        "free_and_paid_limits": "2026-12-28: free, Apache-2.0, no account. The Microsoft-hosted browser service is separate and not used.",
+        "compatibility_requirements": "2026-12-28: each Playwright version expects its own browser revision, here 1260. The project needs a playwright.config that starts the application on the port in PORT.",
+        "full_integration_risk_review": "2026-12-28: runs the project's own JavaScript and a full browser engine; here both run on a copy with a private home and no network. The pinned browser ages, so use it for local test pages only. An earlier advisory about browser downloads (GHSA-7mvr-c777-76hp) is fixed since 1.55.1. No known advisory for the locked packages on 2026-12-28 (npm audit, OSV).",
+        "overlap": "2026-12-28: none in the inventory. Testcontainers (TEST-12) and Schemathesis (TEST-13) test other layers of an application.",
+        "integration_strategy": "2026-12-28: reference the pinned release, never vendor it; adapter in scripts/live_validation.py with scripts/playwright_capture.cjs; sample in examples/integration-validation/web. Details: 02-testing-and-validation/integrations/playwright/README.md."
+      },
+      "status_note": "Integrated in Phase 2B (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2b/record.json."
     },
     {
       "id": "TEST-12",
@@ -397,24 +407,34 @@
       "url": "https://github.com/testcontainers/testcontainers-dotnet",
       "category": "02-testing-and-validation",
       "intended_capability": "Integration testing against real containerized services",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-2b/registry/TEST-12-RESEARCHED.json",
+        "verification/evidence/phase-2b/registry/TEST-12-PLANNED.json",
+        "verification/evidence/phase-2b/registry/TEST-12-CONFIGURED.json",
+        "verification/evidence/phase-2b/registry/TEST-12-INTEGRATED.json"
+      ],
+      "version_pin": "4.17.0 (commit 5edbe99a009d1d3bafaeec4ff4f45b85745b291f; NuGet Testcontainers 4.17.0)",
+      "risk_notes": [
+        "2026-12-28: access to the Docker socket amounts to root on the machine, and the tests get it. By default the library also starts Ryuk, a container that mounts that socket; the adapter disables it and cleans up itself.",
+        "2026-12-28: by default the library publishes ports on every network interface. The sample binds them to 127.0.0.1."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-28, NuGet: dotnet add package Testcontainers. Used here: a committed packages.lock.json restored in locked mode into the cache, with the .NET SDK pinned for TEST-07.",
+        "supported_platforms_and_languages": "2026-12-28, package metadata at 4.17.0: .NET 8, 9 and 10 and .NET Standard 2.0 and 2.1, with a Docker-compatible daemon. Tested here on Linux x86-64 with .NET 10 and a local Docker Engine.",
+        "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-28: a Docker daemon, and a registry for images that are not there yet. Here the image is pulled once by digest and tests never pull.",
+        "free_and_paid_limits": "2026-12-28: free, MIT, no account. Testcontainers Cloud is a separate paid service and is not used. Docker Hub limits anonymous pulls.",
+        "compatibility_requirements": "2026-12-28: a local Docker daemon the user may use, and tests that set the label uag.run. Podman, rootless Docker and Docker Desktop were not tried.",
+        "full_integration_risk_review": "2026-12-28: the tests control the local Docker daemon. Privileged containers, host mounts, unpinned images and leftovers fail the run, after the fact. Runs are not isolated from the network. No known advisory for the locked packages on 2026-12-28 (NuGet audit, OSV); the service image was not scanned.",
+        "overlap": "2026-12-28: complements Stryker.NET (TEST-07), whose SDK it shares: real services against test quality.",
+        "integration_strategy": "2026-12-28: reference the pinned release, never vendor it; adapter in scripts/live_validation.py, which confirms the containers with docker events and docker inspect; sample in examples/integration-validation/service. Details: 02-testing-and-validation/integrations/testcontainers/README.md."
+      },
+      "status_note": "Integrated in Phase 2B (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2b/record.json."
     },
     {
       "id": "TEST-13",
@@ -422,24 +442,34 @@
       "url": "https://github.com/schemathesis/schemathesis",
       "category": "02-testing-and-validation",
       "intended_capability": "API contract testing and schema-generated API test cases",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-2b/registry/TEST-13-RESEARCHED.json",
+        "verification/evidence/phase-2b/registry/TEST-13-PLANNED.json",
+        "verification/evidence/phase-2b/registry/TEST-13-CONFIGURED.json",
+        "verification/evidence/phase-2b/registry/TEST-13-INTEGRATED.json"
+      ],
+      "version_pin": "v4.36.5 (commit f4fa60971962d6e25fb2e7d90812718e2cd1e582; PyPI schemathesis 4.36.5)",
+      "risk_notes": [
+        "2026-12-28: it sends many generated requests, also invalid ones, to every operation. Never point it at a production service; the adapter only tests an application it starts itself, on loopback.",
+        "2026-12-28: a pass means that the generated requests found no violation. A wrong value that fits its schema is not noticed."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-28, PyPI: pip install schemathesis, or a container image. Used here: 28 hash-locked wheels (02-testing-and-validation/integrations/schemathesis/runtime/requirements.lock) in a virtual environment inside the cache.",
+        "supported_platforms_and_languages": "2026-12-28, package metadata at 4.36.5: Python 3.11 or later; tests an API in any language through HTTP, from OpenAPI or GraphQL descriptions. Tested here on Linux x86-64 with CPython 3.14 and OpenAPI 3.0 in JSON.",
+        "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-28: none by default. Schemathesis.io is a separate hosted service and is not used; a run has loopback only.",
+        "free_and_paid_limits": "2026-12-28: free, MIT, no account.",
+        "compatibility_requirements": "2026-12-28: the application must start from one command, answer on a given port and have an OpenAPI file in JSON. Results repeat only with the same seed, version and application state.",
+        "full_integration_risk_review": "2026-12-28: generated requests can create, change or delete data; the adapter runs a copy with a private home and no network. Its dependency Hypothesis is also TEST-10, pinned separately. No known advisory for the locked packages on 2026-12-28 (OSV).",
+        "overlap": "2026-12-28: builds on Hypothesis (TEST-10), which tests functions; this tests HTTP operations against a description. It does not replace Playwright (TEST-11).",
+        "integration_strategy": "2026-12-28: reference the pinned release, never vendor it; adapter in scripts/live_validation.py with scripts/serve_and_run.py; sample in examples/integration-validation/api. Details: 02-testing-and-validation/integrations/schemathesis/README.md."
+      },
+      "status_note": "Integrated in Phase 2B (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2b/record.json."
     },
     {
       "id": "ENF-14",

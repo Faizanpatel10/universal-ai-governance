@@ -6,7 +6,8 @@
     upstreams.py vendored --cache DIR            is any repository file a verbatim upstream file?
 
 The pins are in the upstreams.lock.json of each group: 01-ai-governance/integrations/ (Phase 1) and
-02-testing-and-validation/integrations/ (Phase 2A). Git upstreams are cloned
+02-testing-and-validation/integrations/ (Phase 2A in upstreams.lock.json, Phase 2B in
+upstreams-2b.lock.json). Git upstreams are cloned
 and checked out at their pinned commit; the pinned files are compared by Git blob id. npm
 packages (Context7, GSD Core, OpenSpec) are installed from a committed package-lock.json with
 install scripts disabled, an empty npm user configuration and a cache inside DIR; an entry with
@@ -14,7 +15,10 @@ omit_optional leaves out optional packages such as platform binaries. pip packag
 are installed into a virtual environment inside DIR from a committed requirements.lock, wheels
 only, every file checked against its SHA-256, with pip's own configuration ignored. The dotnet entry
 (Stryker.NET) is the official SDK archive and the tool's NuGet package, both checked against a SHA-512
-before they are unpacked, and the packages of a committed packages.lock.json. Nothing is written inside this repository, to global configuration, to the global npm prefix or to the
+before they are unpacked, and the packages of a committed packages.lock.json. A browser (Playwright) is
+the official archive, checked against a SHA-512. The nuget entry (Testcontainers) is restored from a
+committed packages.lock.json with the SDK of the dotnet entry, and its service images are pulled by
+digest, which moves no tag. Nothing is written inside this repository, to global configuration, to the global npm prefix or to the
 user's Python site.
 
 Exit codes: 0 all verified (vendored: nothing copied without a notice), 1 a problem,
@@ -39,7 +43,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = "01-ai-governance/integrations/upstreams.lock.json"
-LOCKS = {"governance": LOCK, "testing": "02-testing-and-validation/integrations/upstreams.lock.json"}
+LOCKS = {"governance": LOCK, "testing": "02-testing-and-validation/integrations/upstreams.lock.json",
+         "live": "02-testing-and-validation/integrations/upstreams-2b.lock.json"}
 SMALL = 64  # files shorter than this are too generic to count as copied material
 
 
@@ -82,6 +87,9 @@ def fetch(cache, ids, lock, root=ROOT):
         if entry["kind"] == "dotnet":
             results[upstream] = fetch_dotnet(entry, dest, root)
             continue
+        if entry["kind"] == "nuget":
+            results[upstream] = fetch_nuget(entry, dest, root)
+            continue
         if entry["kind"] == "git":
             steps = [] if (dest / ".git").is_dir() else [
                 ("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", entry["url"], str(dest))]
@@ -108,6 +116,8 @@ def fetch(cache, ids, lock, root=ROOT):
             if done.returncode != 0:
                 problems.append(f"{Path(step[0]).name} {step[3] if step[0] == 'git' else step[1:3]} exited {done.returncode}")
                 break
+        if entry.get("browser") and not problems:
+            problems += fetch_browser(entry["browser"], dest)
         results[upstream] = problems
     return results
 
@@ -155,12 +165,89 @@ def fetch_dotnet(entry, dest, root):
                     bundle.extractall(unpacked)
             unpacked.rename(dest / part)
             archive.unlink()
+    return restore(entry, dest, root, dest / "sdk")
+
+
+def restore(entry, dest, root, sdk):
+    """The packages of the committed packages.lock.json, into the cache, with the pinned SDK."""
     with tempfile.TemporaryDirectory(prefix="uag-restore-") as tmp:
         shutil.copytree(Path(root) / entry["restore"], Path(tmp) / "restore",
                         ignore=shutil.ignore_patterns("bin", "obj", "records"))
-        done = subprocess.run([str(dest / "sdk/dotnet"), "restore", "--locked-mode", entry["restore_project"]],
-                              cwd=Path(tmp) / "restore", env=dotnet_env(dest, tmp), capture_output=True, text=True, timeout=600)
+        done = subprocess.run([str(sdk / "dotnet"), "restore", "--locked-mode", entry["restore_project"]],
+                              cwd=Path(tmp) / "restore", env={**dotnet_env(dest, tmp), "DOTNET_ROOT": str(sdk)}, capture_output=True, text=True, timeout=600)
     return [] if done.returncode == 0 else [f"dotnet restore --locked-mode exited {done.returncode}"]
+
+
+def fetch_nuget(entry, dest, root):
+    sdk = dest.parent / entry["sdk"] / "sdk"
+    if not (sdk / "dotnet").is_file():
+        return [f"needs the .NET SDK of {entry['sdk']}; fetch that first"]
+    dest.mkdir(parents=True, exist_ok=True)
+    problems = restore(entry, dest, root, sdk)
+    for image in entry["images"]:
+        if not has_image(image) and run("docker", "pull", "--quiet", image).returncode != 0:
+            problems.append(f"docker pull {image} failed")
+    return problems
+
+
+def has_image(image):
+    try:
+        return run("docker", "image", "inspect", image).returncode == 0
+    except OSError:
+        return False
+
+
+def fetch_browser(browser, dest):
+    """Unpack the pinned archive where Playwright looks for this build."""
+    target = dest / browser["directory"]
+    if target.is_dir():
+        return []
+    dest.mkdir(parents=True, exist_ok=True)
+    archive, unpacked = dest / "browser.archive", dest / "browser.unpacking"
+    problem = download(browser["url"], browser["sha512"], archive)
+    if problem:
+        return [problem]
+    shutil.rmtree(unpacked, ignore_errors=True)
+    with zipfile.ZipFile(archive) as bundle:
+        for item in bundle.infolist():
+            path = Path(bundle.extract(item, unpacked))
+            if item.external_attr >> 16 and path.is_file():
+                path.chmod(item.external_attr >> 16 & 0o777)  # zipfile drops the executable bit
+    (unpacked / "INSTALLATION_COMPLETE").touch()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    unpacked.rename(target)
+    archive.unlink()
+    return []
+
+
+def verify_browser(browser, dest):
+    if not (dest / browser["directory"]).is_dir():
+        return [f"MISSING: the browser {browser['name']} {browser['version']} (run upstreams.py fetch)"]
+    return altered_files(dest / browser["directory"], browser["files"])
+
+
+def altered_files(base, files):
+    problems = []
+    for name, digest in files.items():
+        path = base / name
+        if not path.is_file():
+            problems.append(f"MISSING_FILE: {name}")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            problems.append(f"ALTERED: {name}")
+    return problems
+
+
+def verify_nuget(entry, dest, root):
+    if not (dest / "packages").is_dir():
+        return ["MISSING: not fetched (run upstreams.py fetch)"]
+    if not (dest.parent / entry["sdk"] / "sdk/dotnet").is_file():
+        return [f"MISSING: the .NET SDK of {entry['sdk']} (run upstreams.py fetch)"]
+    problems = altered_files(dest, entry["files"]) + verify_packages(entry, dest, root)
+    if problems:
+        return problems
+    if locked_nuget(root, entry).get((entry["package"].lower(), entry["version"])) != entry["content_hash"]:
+        problems.append("WRONG_PIN: the committed packages.lock.json does not name the pinned version and hash")
+    return problems + [f"MISSING_IMAGE: {image}" for image in entry["images"] if not has_image(image)]
 
 
 def locked_nuget(root, entry):
@@ -173,17 +260,16 @@ def locked_nuget(root, entry):
 def verify_dotnet(entry, dest, root):
     if not all((dest / part).is_dir() for part in ("sdk", "tool", "packages")):
         return ["MISSING: not fetched (run upstreams.py fetch)"]
+    return altered_files(dest, entry["files"]) + verify_packages(entry, dest, root)
+
+
+def verify_packages(entry, dest, root):
+    """Each locked NuGet package must be in the cache with the locked content hash."""
     problems = []
-    for name, digest in entry["files"].items():
-        path = dest / name
-        if not path.is_file():
-            problems.append(f"MISSING_FILE: {name}")
-        elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            problems.append(f"ALTERED: {name}")
     try:
         locked = locked_nuget(root, entry)
     except (OSError, ValueError, KeyError) as exc:
-        return problems + [f"UNUSABLE: committed packages.lock.json ({type(exc).__name__})"]
+        return [f"UNUSABLE: committed packages.lock.json ({type(exc).__name__})"]
     for (name, version), digest in locked.items():
         try:
             installed = json.loads((dest / "packages" / name / version / ".nupkg.metadata").read_text())["contentHash"]
@@ -248,7 +334,7 @@ def verify_npm(entry, dest, root):
             problems.append(f"MISSING_FILE: {entry['package']}/{name}")
         elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             problems.append(f"ALTERED: {entry['package']}/{name}")
-    return problems
+    return problems + (verify_browser(entry["browser"], dest) if entry.get("browser") else [])
 
 
 PIP_LOCK = "requirements.lock"
@@ -307,7 +393,7 @@ def verify(cache, ids, lock, root=ROOT):
     """Return {id: problems}. An empty list means present at the pin and unaltered."""
     cache = Path(cache).resolve()
     checks = {"git": verify_git, "npm": lambda e, d: verify_npm(e, d, root), "pip": lambda e, d: verify_pip(e, d, root),
-              "dotnet": lambda e, d: verify_dotnet(e, d, root)}
+              "dotnet": lambda e, d: verify_dotnet(e, d, root), "nuget": lambda e, d: verify_nuget(e, d, root)}
     return {upstream: checks[lock["upstreams"][upstream]["kind"]](lock["upstreams"][upstream], cache / upstream)
             for upstream in ids}
 
@@ -327,7 +413,7 @@ def upstream_blobs(cache, lock):
                 if kind == "blob" and size != "-" and int(size) >= SMALL:
                     blobs[blob] = f"{upstream} {name}"
         else:
-            modules = {"pip": site_packages(dest), "npm": dest / "node_modules", "dotnet": dest / "tool"}[entry["kind"]]
+            modules = {"pip": site_packages(dest), "npm": dest / "node_modules", "dotnet": dest / "tool", "nuget": dest / "packages"}[entry["kind"]]
             if modules is None or not modules.is_dir():
                 raise Unusable(f"{upstream}: not fetched")
             for path in modules.rglob("*"):

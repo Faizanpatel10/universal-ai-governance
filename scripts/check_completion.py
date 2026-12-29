@@ -7,7 +7,8 @@
 run executes a verification command inside the project, keeps its full output and records
 the exit code, the tests the output says ran, and a digest of the project's files before and
 after. With --results it also keeps the machine-readable file the command wrote (FORMAT is one of
-pytest-junit, mocha-json, vstest-trx, mutation, properties; see test_results.py) and judges that
+pytest-junit, mocha-json, vstest-trx, mutation, properties, browser, containers, api; see
+test_results.py and live_results.py) and judges that
 file instead of the output. FILE is relative to the project and must be under records/. check
 accepts a completion claim only when evidence of that kind supports all of it:
 
@@ -17,13 +18,17 @@ accepts a completion claim only when evidence of that kind supports all of it:
   E_COMMAND_FAILED     the verification command exited non-zero
   E_CONTRADICTION      exit code, log, recorded counts and claimed counts disagree
   E_TESTS_NOT_RUN      no tests ran, a test was skipped, or a required test did not pass
-  E_CHECK_MISSING      a check in required_checks (mutation, properties) has no evidence in the claim
+  E_CHECK_MISSING      a check in required_checks (mutation, properties, browser, containers, api) has no
+                       evidence in the claim
+  E_NOT_APPLICABLE     the check does not apply to the project, so it can support no claim
   E_TOOL_UNAVAILABLE   the tool could not be run, so there is no result
   E_STALE              project files changed after the evidence was recorded
   E_NO_FAILING_FIRST   a red_green requirement without a recorded failing run before the change
 
-and the codes of test_results.py for mutation and property reports, among them E_MUTANT_SURVIVED
-and E_INCONCLUSIVE. Their policy is read from the project's uag-profile.json, not from the claim.
+and the codes of test_results.py and live_results.py for the other reports, among them
+E_MUTANT_SURVIVED, E_SERVER_ERROR, E_BROWSER_FAILED and E_INCONCLUSIVE. A browser test, a .NET test in a
+containers report and an API operation ("GET /items") may be named in required_tests. The policy for these
+reports is read from the project's uag-profile.json, not from the claim.
 A skipped test is accepted only if requirements.json lists it with a reason in the requirement's
 allowed_skips, and it is still reported as skipped, never as passed. A test in required_tests may never
 be skipped, in any cited run, even if allowed_skips names it.
@@ -203,7 +208,7 @@ def read_results(project, ref, record):
         return None, None, [("E_NO_EVIDENCE", f"{ref}: {name} is not the file recorded (altered or replaced)")]
     blocked = blocked_reason(text)
     if blocked:
-        return None, None, [("E_TOOL_UNAVAILABLE", f"{ref}: {blocked}")]
+        return None, None, [(blocked[0], f"{ref}: {blocked[1]}")]
     if form in test_results.REPORT_FORMATS:
         return record, None, []
     try:
@@ -213,27 +218,32 @@ def read_results(project, ref, record):
 
 
 def blocked_reason(text):
-    """Why test_integrity.py could not run its tool, or None. Test reports in XML are never that."""
+    """(code, reason) when there is no result because the tool could not run or does not apply, or None."""
     try:
-        return json.loads(text).get("blocked")
-    except (ValueError, AttributeError):
-        return None
+        report = json.loads(text)
+        for key, code in (("blocked", "E_TOOL_UNAVAILABLE"), ("not_applicable", "E_NOT_APPLICABLE")):
+            if report.get(key):
+                return code, report[key]
+    except (ValueError, AttributeError):  # test reports in XML are never that
+        pass
+    return None
 
 
 def judge_report(project, ref, record):
-    """Problems with a mutation or property report, judged again from the report and today's policy."""
+    """(problems, counts, test outcomes) of such a report, judged again from it and today's policy."""
     form = record["results"]["format"]
     testing, problems = test_integrity.load_testing(project)
     if problems:
-        return [(code, f"{ref}: {detail}") for code, detail in problems], None
+        return [(code, f"{ref}: {detail}") for code, detail in problems], None, {}
     try:
-        verdict, found, counts = test_results.judge(form, (project / record["results"]["file"]).read_text(encoding="utf-8"),
-                                                    testing.get(form, {}))
+        text = (project / record["results"]["file"]).read_text(encoding="utf-8")
+        verdict, found, counts = test_results.judge(form, text, testing.get(form, {}))
+        outcomes = test_results.report_outcomes(form, text)
     except test_results.Unsupported as exc:
-        return [("E_NO_EVIDENCE", f"{ref}: {exc}")], None
+        return [("E_NO_EVIDENCE", f"{ref}: {exc}")], None, {}
     if test_results.EXIT_CODES[verdict] != record.get("exit_code"):
         found.append(("E_CONTRADICTION", f"the report is {verdict}, but the exit code is {record.get('exit_code')}"))
-    return [(code, f"{ref}: {detail}") for code, detail in found], counts
+    return [(code, f"{ref}: {detail}") for code, detail in found], counts, outcomes
 
 
 def judge_run(ref, record, parsed):
@@ -305,8 +315,12 @@ def check(project, claim_path):
             problems.append(("E_STALE", f"{ref}: project files changed while the command ran"))
         form = (record.get("results") or {}).get("format")
         if form in test_results.REPORT_FORMATS:
-            judged, reported[form] = judge_report(project, ref, record)
+            judged, reported[form], outcomes = judge_report(project, ref, record)
             problems += judged
+            left_out = sorted(t for t in required if outcomes.get(t) == "skipped")
+            if left_out:
+                problems.append(("E_TESTS_NOT_RUN", f"{ref}: a required test may not be left out: {', '.join(left_out)}"))
+            passed |= {t for t, result in outcomes.items() if result == "ok"}
             continue
         problems += judge_run(ref, record, parsed)
         if parsed:
@@ -320,7 +334,10 @@ def check(project, claim_path):
     missing = [t for t in required if t not in passed]
     if missing:
         problems.append(("E_TESTS_NOT_RUN", f"required tests without a passing run: {', '.join(missing)}"))
-    problems += [("E_CHECK_MISSING", f"the claim cites no usable {form} report") for form in sorted(wanted - set(reported))]
+    for form in sorted(wanted - set(reported)):
+        applies = test_integrity.applies(project, form)
+        problems.append(("E_CHECK_MISSING", f"the claim cites no usable {form} report") if applies else
+                        ("E_NOT_APPLICABLE", f"{requirement} requires {form}, which does not apply to this project's profile"))
     for form, counts in reported.items():
         wrong = {k: v for k, v in (claim.get(form) or {}).items() if counts is None or counts.get(k) != v}
         if wrong:
