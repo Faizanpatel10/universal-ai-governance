@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "observed": "2026-12-29",
+  "note": "Exact upstream versions used by Phase 3A. Nothing listed here is copied into this repository; scripts/upstreams.py fetches it into a cache outside the repository and verifies these hashes.",
+  "copied_into_repository": {},
+  "upstreams": {
+    "ENF-14": {
+      "kind": "pip",
+      "name": "pre-commit",
+      "url": "https://github.com/pre-commit/pre-commit",
+      "package": "pre-commit",
+      "version": "4.7.0",
+      "source_tag": "v4.7.0",
+      "source_commit": "65bb884a567e8be6adc51e8bfbcf26f708eb35a2",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2014 pre-commit dev team: Anthony Sottile, Ken Struys",
+      "runtime": "03-independent-enforcement/integrations/pre-commit/runtime",
+      "files_note": "Git blob ids of installed files; each equals the blob of the same file at source_commit.",
+      "files": {
+        "pre_commit/main.py": "d46c0d5b799c319ce51c0904469a4447d3521138",
+        "pre_commit/commands/install_uninstall.py": "d19e0d47e9db83905035ceae0e594484dc561c53",
+        "pre_commit/commands/hook_impl.py": "0ec303564123751296d80f756b19ccc06fab191f",
+        "pre_commit/commands/run.py": "8ab505ffbeb79949dbf00d4606e4e0200c15f7b7",
+        "pre_commit/resources/hook-tmpl": "53d29f954cdc5c31384d3d2449202917f0e58a59",
+        "pre_commit/staged_files_only.py": "99ea0979bfb58ebb0aa004346bf7fc887d15f55d"
+      }
+    },
+    "ENF-17": {
+      "kind": "binary",
+      "name": "Conftest",
+      "url": "https://github.com/open-policy-agent/conftest",
+      "version": "0.71.1",
+      "source_tag": "v0.71.1",
+      "source_commit": "8f7ac015cb51d81992f2ffbe2b0c1451fd05d1c5",
+      "license": "Apache-2.0",
+      "license_holder": "Copyright (C) 2019 Gareth Rushgrove",
+      "embeds": "Open Policy Agent 1.21.1",
+      "archive": {
+        "url": "https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz",
+        "sha256": "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985",
+        "note": "Equals the project's checksums.txt and the digest GitHub reports for the asset, both read on 2026-12-29."
+      },
+      "files_note": "SHA-256 of files of the archive.",
+      "files": {
+        "conftest": "3a86abbf1564b4d15c228792d469dafac70abd5c7c7fb7c36fdba299832b1ef1",
+        "LICENSE": "a3fc6a99a82b59b761a6b1aabe8fc540b7046d5f91377fc1d8897dbbf3bd18ac"
+      }
+    },
+    "ENF-18": {
+      "kind": "pip",
+      "name": "Semgrep",
+      "url": "https://github.com/semgrep/semgrep",
+      "package": "semgrep",
+      "version": "1.190.0",
+      "source_tag": "v1.190.0",
+      "source_commit": "59a2f3607a3f960ceec6f7e7f1d2b48292d15e68",
+      "license": "LGPL-2.1",
+      "license_note": "The package metadata says LGPL-2.1-or-later. The wheel holds no license text; the text is LICENSE in the repository.",
+      "license_holder": "Semgrep Inc.",
+      "runtime": "03-independent-enforcement/integrations/semgrep/runtime",
+      "files_note": "Git blob ids of installed files; the Python files equal src/ under cli/ at source_commit. semgrep-core is the compiled engine, which only the wheel holds.",
+      "files": {
+        "semgrep/main.py": "22543a517c4982e418a79dbb8214513d8c87929a",
+        "semgrep/run_scan.py": "53c93a658b54344f75c4bd0d0c4f6aee87848e3a",
+        "semgrep/core_runner.py": "2dda6f41204e9cf0db061e83a11dba4322b2420c",
+        "semgrep/target_manager.py": "43f96801a1d4d8901836dbd5cb7d822aa3dfa987",
+        "semgrep/nosemgrep.py": "d3ff07c88e9a9d08c7e57ded3834f59889e8116e",
+        "semgrep/config_resolver.py": "0e3b0ff527851d70ae4a520db17600d23454fc04",
+        "semgrep/bin/semgrep-core": "3e37b20cd4158a782d61f88426a016c9616b19d1"
+      }
+    },
+    "ENF-19": {
+      "kind": "binary",
+      "name": "Gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "version": "8.30.1",
+      "source_tag": "v8.30.1",
+      "source_commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2019 Zachary Rice",
+      "archive": {
+        "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
+        "sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+        "note": "Equals the project's checksums file and the digest GitHub reports for the asset, both read on 2026-12-29, and the archive Phase 0 pinned."
+      },
+      "files_note": "SHA-256 of files of the archive. The binary is the one scripts/verify_phase0.py pins.",
+      "files": {
+        "gitleaks": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+        "LICENSE": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6"
+      }
+    }
+  }
+}

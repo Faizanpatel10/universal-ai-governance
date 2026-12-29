@@ -1,0 +1,60 @@
+{
+ "note": "Documents that every rule of ../policies must reject. scripts/enforce.py evaluates them in each run, so a policy rule that stops working is noticed.",
+ "documents": {
+  "uag-profile.json": {
+   "schema": "none",
+   "enforcement": {
+    "approvers": [],
+    "checks": {
+     "secrets": {
+      "mandatory": false
+     }
+    },
+    "exceptions": [
+     {
+      "rule": "*",
+      "file": "src/"
+     }
+    ]
+   }
+  },
+  "requirements.json": {
+   "requirements": {
+    "C-1": {
+     "required_tests": [
+      "t"
+     ]
+    }
+   }
+  },
+  "claims/a.json": {
+   "requirement": "C-1",
+   "status": "complete",
+   "evidence": [
+    "records/a.json"
+   ]
+  },
+  "claims/b.json": {
+   "requirement": "C-1",
+   "status": "open",
+   "evidence": [
+    "records/none.json"
+   ]
+  },
+  "records/a.json": {
+   "schema": "uag-completion-evidence/1",
+   "requirement": "C-1",
+   "exit_code": 1
+  },
+  "uag-facts.json": {
+   "schema": "uag-enforcement-facts/1",
+   "languages": [
+    "Python"
+   ],
+   "git_repository": true,
+   "results": {
+    "static": "FAIL"
+   }
+  }
+ }
+}

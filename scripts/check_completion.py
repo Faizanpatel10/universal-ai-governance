@@ -7,8 +7,8 @@
 run executes a verification command inside the project, keeps its full output and records
 the exit code, the tests the output says ran, and a digest of the project's files before and
 after. With --results it also keeps the machine-readable file the command wrote (FORMAT is one of
-pytest-junit, mocha-json, vstest-trx, mutation, properties, browser, containers, api; see
-test_results.py and live_results.py) and judges that
+pytest-junit, mocha-json, vstest-trx, mutation, properties, browser, containers, api, enforcement; see
+test_results.py, live_results.py and enforcement_results.py) and judges that
 file instead of the output. FILE is relative to the project and must be under records/. check
 accepts a completion claim only when evidence of that kind supports all of it:
 
@@ -18,14 +18,15 @@ accepts a completion claim only when evidence of that kind supports all of it:
   E_COMMAND_FAILED     the verification command exited non-zero
   E_CONTRADICTION      exit code, log, recorded counts and claimed counts disagree
   E_TESTS_NOT_RUN      no tests ran, a test was skipped, or a required test did not pass
-  E_CHECK_MISSING      a check in required_checks (mutation, properties, browser, containers, api) has no
-                       evidence in the claim
+  E_CHECK_MISSING      a check in required_checks (mutation, properties, browser, containers, api,
+                       enforcement) has no evidence in the claim. In a project whose profile has an
+                       enforcement section, every claim needs enforcement evidence, listed or not
   E_NOT_APPLICABLE     the check does not apply to the project, so it can support no claim
   E_TOOL_UNAVAILABLE   the tool could not be run, so there is no result
   E_STALE              project files changed after the evidence was recorded
   E_NO_FAILING_FIRST   a red_green requirement without a recorded failing run before the change
 
-and the codes of test_results.py and live_results.py for the other reports, among them
+and the codes of test_results.py, live_results.py and enforcement_results.py for the other reports, among them
 E_MUTANT_SURVIVED, E_SERVER_ERROR, E_BROWSER_FAILED and E_INCONCLUSIVE. A browser test, a .NET test in a
 containers report and an API operation ("GET /items") may be named in required_tests. The policy for these
 reports is read from the project's uag-profile.json, not from the claim.
@@ -55,6 +56,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import enforcement_results
 import test_integrity
 import test_results
 
@@ -62,7 +64,7 @@ RECORDS = "records"
 REQUIREMENTS = "requirements.json"
 SCHEMA = "uag-completion-evidence/1"
 CLAIMS = ("complete", "fixed", "passing")
-SKIPPED_PARTS = {"__pycache__", RECORDS, "claims"}
+SKIPPED_PARTS = {".git", "__pycache__", RECORDS, "claims"}
 
 RESULT_LINE = re.compile(r"^(\w+) \(([\w.]+)\)(?:\n[^\n]*)? \.\.\. (ok|FAIL|ERROR|skipped[^\n]*|expected failure|unexpected success)$",
                          re.M)
@@ -77,7 +79,7 @@ def sha256(data):
 
 
 def project_digest(project):
-    """One digest for every file in the project except records, claims and caches."""
+    """One digest for every file in the project except records, claims, caches and Git's own files."""
     digest = hashlib.sha256()
     for path in sorted(Path(project).rglob("*")):
         relative = path.relative_to(project)
@@ -232,12 +234,17 @@ def blocked_reason(text):
 def judge_report(project, ref, record):
     """(problems, counts, test outcomes) of such a report, judged again from it and today's policy."""
     form = record["results"]["format"]
-    testing, problems = test_integrity.load_testing(project)
+    if form == "enforcement":
+        policy, problems = enforcement_results.load(project)
+        problems = problems or ([] if policy else [("E_NOT_APPLICABLE", "the profile has no enforcement section")])
+    else:
+        testing, problems = test_integrity.load_testing(project)
+        policy = testing.get(form, {}) if testing else {}
     if problems:
         return [(code, f"{ref}: {detail}") for code, detail in problems], None, {}
     try:
         text = (project / record["results"]["file"]).read_text(encoding="utf-8")
-        verdict, found, counts = test_results.judge(form, text, testing.get(form, {}))
+        verdict, found, counts = test_results.judge(form, text, policy)
         outcomes = test_results.report_outcomes(form, text)
     except test_results.Unsupported as exc:
         return [("E_NO_EVIDENCE", f"{ref}: {exc}")], None, {}
@@ -293,6 +300,8 @@ def check(project, claim_path):
     wanted = set(spec.get("required_checks") or [])
     if wanted - set(test_results.REPORT_FORMATS):
         problems.append(("E_UNSUPPORTED_CLAIM", f"{requirement} requires unknown checks {sorted(wanted)}"))
+    if enforcement_results.required(project):
+        wanted.add("enforcement")  # the profile decides that, not the claim or the requirement
     refs = claim.get("evidence")
     if not isinstance(refs, list) or not refs:
         return "REJECTED", problems + [("E_NO_EVIDENCE", "the claim cites no evidence")], None

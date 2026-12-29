@@ -31,11 +31,13 @@ python3 scripts/workflow_profile.py check --project P  # at most one specificati
 python3 scripts/spec_trace.py check --project P        # every requirement traced to task, test, evidence?
 python3 scripts/test_integrity.py profile --project P  # do the selected test tools fit the project?
 python3 scripts/live_validation.py browser --project P --report records/R.json --cache DIR  # or: containers, api
-python3 scripts/verify_phase2b.py --cache DIR          # every Phase 2B criterion, writes evidence
-python3 scripts/verify_phase2b.py --check              # is the Phase 2B evidence still usable?
+python3 scripts/enforce.py run --project P --report records/enforcement.report.json --cache DIR  # Semgrep, Gitleaks, Conftest
+python3 scripts/local_hook.py status --project P       # is the opt-in commit hook installed? never install it unasked
+python3 scripts/verify_phase3a.py --cache DIR          # every Phase 3A criterion, writes evidence
+python3 scripts/verify_phase3a.py --check              # is the Phase 3A evidence still usable?
 ```
 
-The evidence of Phases 0 to 2A describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase2b.py` checks each in a clean clone of its merge.
+The evidence of Phases 0 to 2B describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase3a.py` checks each in a clean clone of its merge.
 
 ## Read only what the task needs
 

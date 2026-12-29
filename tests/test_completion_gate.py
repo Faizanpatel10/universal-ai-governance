@@ -206,7 +206,8 @@ class ResultFileCase(unittest.TestCase):
             record = json.loads(path.read_text(encoding="utf-8"))
             if record.get("schema") == gate.SCHEMA:
                 record["project_digest"] = record["project_digest_after"] = gate.project_digest(self.project)
-                record["results"]["sha256"] = gate.sha256((self.project / record["results"]["file"]).read_bytes())
+                if record.get("results"):
+                    record["results"]["sha256"] = gate.sha256((self.project / record["results"]["file"]).read_bytes())
                 path.write_text(json.dumps(record), encoding="utf-8")
 
     def codes(self):
@@ -414,6 +415,70 @@ class LiveReportTests(ResultFileCase):
         self.live("browser")
         self.edit("claims/SEATS-1.json", lambda c: c["browser"].update(browsers=["chromium", "firefox", "webkit"]))
         self.assertEqual(self.codes(), {"E_CONTRADICTION"})
+
+
+
+class EnforcementTests(ResultFileCase):
+    """Claims in a project with an enforcement section, on copies of the recorded real run."""
+
+    def setUp(self):
+        super().setUp()
+        self.sample("project", "NOTE-1", ROOT / "examples" / "local-enforcement")
+        self.report = "records/enforcement.report.json"
+
+    def test_the_recorded_claim_is_accepted(self):
+        self.assertEqual(self.codes(), set())
+
+    def test_a_claim_cannot_leave_enforcement_out_whatever_it_says(self):
+        self.edit("claims/NOTE-1.json", lambda c: c.update(evidence=["records/tests.json"], statement="Enforcement passed."))
+        self.assertEqual(self.codes(), {"E_CHECK_MISSING"})
+        for text in ("{", '{"enforcement": true}'):
+            (self.project / "uag-profile.json").write_text(text)
+            self.resign()
+            self.assertIn("E_CHECK_MISSING", self.codes(), text)
+
+    def test_a_finding_in_the_report_rejects_the_claim_although_the_command_says_0(self):
+        self.edit(self.report, lambda r: r["checks"]["secrets"]["scans"][0]["findings"].append(
+            {"rule": "github-pat", "file": "a.txt", "line": 1, "commit": "", "exception": None}))
+        self.resign()
+        self.assertIn("E_SECRET", self.codes())
+
+    def test_a_blocked_or_inapplicable_run_rejects_the_claim(self):
+        for report in ({"schema": "uag-blocked/1", "blocked": "no tool"}, {"schema": "uag-not-applicable/1", "not_applicable": "x"}):
+            (self.project / self.report).write_text(json.dumps(report))
+            self.resign()
+            self.assertIn("E_CHECK_MISSING", self.codes())
+
+    def test_a_report_of_a_run_with_network_access_rejects_the_claim_although_the_command_says_0(self):
+        for change in (lambda r: r.update(network="not isolated"), lambda r: r.pop("network")):
+            self.setUp()
+            self.edit(self.report, change)
+            self.resign()
+            self.assertEqual(self.codes(), {"E_NOT_ISOLATED", "E_CONTRADICTION"})
+
+    def test_a_report_with_a_refused_document_rejects_the_claim(self):
+        self.edit(self.report, lambda r: r["checks"].update(policy={"refused": "number: records/a.json"}))
+        self.resign()
+        self.assertEqual(self.codes(), {"E_INPUT_REFUSED", "E_CONTRADICTION"})
+
+    def test_the_report_is_judged_under_todays_profile(self):
+        self.edit("uag-profile.json", lambda p: p["enforcement"]["exceptions"].append(
+            {"check": "static", "rule": "python-command", "file": "notes.py", "line": "x"}))
+        self.resign()
+        self.assertIn("E_EXCEPTION", self.codes())
+
+    def test_a_report_of_staged_files_or_other_policies_is_no_evidence(self):
+        for change, code in (({"scope": "staged"}, "E_NO_EVIDENCE"), ({"configuration": "0" * 64}, "E_STALE")):
+            self.setUp()
+            self.edit(self.report, lambda r: r.update(change))
+            self.resign()
+            self.assertEqual(self.codes(), {code})
+
+    def test_git_s_own_files_are_not_part_of_the_project(self):
+        before = gate.project_digest(self.project)
+        (self.project / ".git").mkdir()
+        (self.project / ".git/index").write_text("changes with every git command")
+        self.assertEqual(gate.project_digest(self.project), before)
 
 
 if __name__ == "__main__":

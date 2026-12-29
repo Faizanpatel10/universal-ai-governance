@@ -3,7 +3,7 @@ Universal AI development, verification, governance and quality assurance framewo
 
 ## Status
 
-**Early stage.** This repository holds governance rules, an inventory of 21 upstream projects and checks for that inventory. Thirteen of them are integrated: the six for AI governance, Stryker.NET, Mutmut, StrykerJS and Hypothesis for test integrity, and Playwright, Testcontainers for .NET and Schemathesis for testing running applications. **The other 8 are only listed**, and nothing here enforces rules in your project independently of you and your agent. [Project state](docs/PROJECT_STATE.md) says what is done and what is not.
+**Early stage.** This repository holds governance rules, an inventory of 21 upstream projects and checks for that inventory. Seventeen of them are integrated: the six for AI governance, Stryker.NET, Mutmut, StrykerJS and Hypothesis for test integrity, Playwright, Testcontainers for .NET and Schemathesis for testing running applications, and pre-commit, Conftest, Semgrep and Gitleaks for local checks. **The other 4 are only listed**, and nothing here enforces rules in your project independently of you and your agent. [Project state](docs/PROJECT_STATE.md) says what is done and what is not.
 
 No framework can guarantee zero hallucinations or perfect software.
 
@@ -16,7 +16,7 @@ No framework can guarantee zero hallucinations or perfect software.
 | [`03-independent-enforcement/`](03-independent-enforcement/README.md) | 8 upstreams: hooks, CI, policy, scanning, evaluation |
 | [`governance/`](governance/RULES.md) | Canonical rules and the machine-readable registry |
 | [`verification/`](verification/README.md) | Acceptance criteria and evidence |
-| [`examples/`](examples/verification-demo/README.md) | Small demonstrations of the completion-claim check, the specification workflows, and [test integrity and running applications](02-testing-and-validation/integrations/README.md) |
+| [`examples/`](examples/verification-demo/README.md) | Small demonstrations of the completion-claim check, the specification workflows, [test integrity and running applications](02-testing-and-validation/integrations/README.md), and [local enforcement](03-independent-enforcement/integrations/README.md) |
 | [`docs/`](docs/ARCHITECTURE.md) | Architecture, [roadmap](docs/ROADMAP.md) and [project state](docs/PROJECT_STATE.md) |
 
 ## Verify
@@ -27,7 +27,7 @@ Uses the Python standard library and Git. Fetching and verifying the upstreams a
 python3 scripts/validate_inventory.py
 python3 -m unittest discover -s tests
 python3 scripts/fault_inject.py
-python3 scripts/verify_phase2b.py --check
+python3 scripts/verify_phase3a.py --check
 ```
 
 The last command reports whether the stored evidence still applies to the files you have, before or after a commit, and lists every criterion that has not passed. See [verification](verification/README.md) for how that works and what it does not prove.

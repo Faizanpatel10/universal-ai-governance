@@ -12,7 +12,8 @@ Reports written by test_integrity.py around a tool's own output:
   mutation       Stryker.NET, StrykerJS (mutation-testing-report-schema) or Mutmut
   properties     what Hypothesis executed, from its observability callback
 
-and by live_validation.py, judged in live_results.py: browser, containers, api.
+and by live_validation.py, judged in live_results.py: browser, containers, api. The report of
+enforce.py, enforcement, is judged in enforcement_results.py.
 
 Nothing else is supported. An unknown format or a file that is not in the named format raises
 Unsupported; it is never read as "no failures". unittest's text output stays in check_completion.py.
@@ -30,7 +31,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 
 TEST_FORMATS = ("pytest-junit", "mocha-json", "vstest-trx")
-REPORT_FORMATS = ("mutation", "properties", "browser", "containers", "api")
+REPORT_FORMATS = ("mutation", "properties", "browser", "containers", "api", "enforcement")
 MUTATION_SCHEMA, PROPERTY_SCHEMA = "uag-mutation-report/1", "uag-property-report/1"
 PASS, FAIL, INCONCLUSIVE, BLOCKED, NOT_APPLICABLE = "PASS", "FAIL", "INCONCLUSIVE", "BLOCKED", "NOT_APPLICABLE"
 EXIT_CODES = {PASS: 0, FAIL: 1, BLOCKED: 2, INCONCLUSIVE: 3, NOT_APPLICABLE: 4}
@@ -319,13 +320,16 @@ def judge(form, text, policy):
     report = load_report(form, text)
     if form in ("mutation", "properties"):
         return {"mutation": judge_mutation, "properties": judge_properties}[form](report, policy)
+    if form == "enforcement":
+        import enforcement_results  # it imports this module
+        return enforcement_results.judge_evidence(report, policy)
     import live_results  # it imports this module
     return live_results.judge(form, report, policy)
 
 
 def report_outcomes(form, text):
     """{test id: result} of a report whose tests may be named in required_tests; {} for the others."""
-    if form in ("mutation", "properties"):
+    if form in ("mutation", "properties", "enforcement"):
         return {}
     import live_results
     return live_results.outcomes(form, load_report(form, text))

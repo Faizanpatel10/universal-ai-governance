@@ -18,14 +18,15 @@ It cannot guarantee zero hallucinations or defect-free software.
 | Workflows | Specification workflows | Exist for three workflows, one per project |
 | Test integrity | Mutation and property-based testing, judged results | Exists for C#, Python, JavaScript and TypeScript; see below |
 | Running applications | Browser, real-service and API contract tests, judged results | Exists for a web page, a .NET service with a container, and an HTTP API with an OpenAPI file; see below |
-| Independent enforcement | CI and policy outside the agent's control | Planned, Phase 3 |
+| Local enforcement | Static analysis, secret detection and policies that a completion claim cannot override | Exists, run locally or by an optional hook; can be skipped by whoever commits; see below |
+| Independent enforcement | CI and policy outside the agent's control | Planned, Phase 3B |
 | Human approval | Owner authorizes commits, pushes, phases and requirement changes | Procedure only |
 
 ## Repository layout
 
-Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them; `02-testing-and-validation/integrations/` does the same for the test tools.
+Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them; `02-testing-and-validation/integrations/` and `03-independent-enforcement/integrations/` do the same for the test and enforcement tools. `03-independent-enforcement/policies/` and `rules/` hold this project's own Rego policies and Semgrep rules.
 
-Deferred until they have content: `03-independent-enforcement/integrations/`, `workflows/`, `adapters/`, `profiles/`, `policies/` and `gates/` directories, and `agents/`, `templates/` and `.github/`.
+Deferred until they have content: `workflows/`, `adapters/`, `profiles/` and `gates/` directories, and `agents/`, `templates/` and `.github/`.
 
 The proposed layout is otherwise unchanged. One addition: the registry lives at `governance/upstream-registry.json`. It is JSON so the validator needs only the standard library.
 
@@ -100,6 +101,21 @@ Implemented in Phase 2B. Unit tests and mutation testing say nothing about wheth
 
 Browser and API runs have no network but loopback. Container runs cannot be isolated that way, and their tests control the local Docker daemon: [safety](../02-testing-and-validation/integrations/testcontainers/README.md#safety).
 
+## Local enforcement
+
+Implemented in Phase 3A. A project opts in with an `enforcement` section in `uag-profile.json`. From then on no completion claim is accepted without a passing run, whatever the claim says.
+
+| Part | Role |
+|---|---|
+| `scripts/enforce.py` | Runs Semgrep, Gitleaks and Conftest on a throwaway copy, in a network namespace with loopback only, or not at all. Plants violations in each run and compares what was scanned with what should have been |
+| `scripts/safe_documents.py` | Checks size, nesting, numbers and types of each document before Conftest reads it, at a bounded cost. A refusal is `BLOCKED` |
+| `scripts/enforcement_results.py` | Judges the report: a finding is `FAIL`, a missing, failed or incomplete tool `BLOCKED`, a check the profile gives a reason against `NOT_APPLICABLE`. Exceptions name one exact place and are counted apart |
+| `03-independent-enforcement/policies/` | Rego policies over the profile, requirements, claims, records and the results of the two scans |
+| `scripts/check_completion.py` | Keeps the report as evidence and judges it again, under today's profile, policies and rules |
+| `scripts/local_hook.py` | Installs and removes an opt-in pre-commit hook for one clone, and keeps an existing one |
+
+The order matters: the scans run first, the policies see their results, the gate sees all three. None of it is independent. Someone with write access can skip the hook, edit the profile or forge a report; that needs CI and branch protection, Phase 3B. Commands, profile and limits: [the integrations README](../03-independent-enforcement/integrations/README.md).
+
 ## Agent compatibility
 
 | Agent | Project-level mechanism | Status |
@@ -121,7 +137,7 @@ The record format and its limits are in [verification/README.md](../verification
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0, 1 and 2 run |
+| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0 to 3A run |
 | Other Python versions, other Linux architectures, macOS, Windows | Unverified |
 
 ## Failure modes

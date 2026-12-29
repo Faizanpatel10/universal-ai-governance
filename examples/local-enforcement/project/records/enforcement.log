@@ -1,0 +1,1 @@
+PASS enforcement: static=PASS, static_files=2, static_findings=0, static_excepted=0, secrets=PASS, secrets_files=9, secrets_commits=11, secrets_findings=0, secrets_excepted=0, policy=PASS, policy_documents=5, policy_violations=0

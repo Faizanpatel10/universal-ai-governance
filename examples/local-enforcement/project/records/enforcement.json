@@ -1,0 +1,25 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "NOTE-1",
+  "command": [
+    "python3",
+    "-B",
+    "../../../scripts/enforce.py",
+    "run",
+    "--report",
+    "records/enforcement.report.json"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-29T14:50:43.958902+00:00",
+  "finished_at": "2026-12-29T14:50:55.119739+00:00",
+  "project_digest": "e24d0f73492e7eddc6ba13a4e1c5394f56a9484ed15383db4c9a52ea530259b5",
+  "project_digest_after": "e24d0f73492e7eddc6ba13a4e1c5394f56a9484ed15383db4c9a52ea530259b5",
+  "log": "records/enforcement.log",
+  "log_sha256": "53ced84452d5e7d38189800a6163a572dcc1b961ab12c97825fc7ebf835e18ff",
+  "tests": null,
+  "results": {
+    "format": "enforcement",
+    "file": "records/enforcement.report.json",
+    "sha256": "0b7b496af83ad80ac3cbf1816ee06912e0e75076c8f09e2ace35c3fb8bef3e85"
+  }
+}

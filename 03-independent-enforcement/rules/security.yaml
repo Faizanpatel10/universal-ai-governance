@@ -1,0 +1,199 @@
+# Original Semgrep rules of Universal AI Governance (MIT, like this repository). None is taken from the
+# Semgrep registry, whose license forbids redistribution. Each rule has vulnerable and compliant code in
+# cases.json; every scan runs the vulnerable code as a control, so a rule that stops working is noticed.
+rules:
+  - id: python-sql-string
+    languages: [python]
+    severity: ERROR
+    message: SQL text is built from a value. Pass the value as a parameter of the query.
+    metadata: {cwe: CWE-89}
+    mode: taint
+    pattern-sources:
+      - pattern: f"...{$X}..."
+      - pattern: '"...".format(...)'
+      - pattern: '"..." % $X'
+      - patterns:
+          - pattern-either: [{pattern: '"..." + $X'}, {pattern: '$X + "..."'}]
+          - pattern-not: '"..." + "..."'
+    pattern-sinks:
+      - patterns:
+          - pattern-either: [{pattern: '$C.execute($Q, ...)'}, {pattern: '$C.executemany($Q, ...)'}, {pattern: $C.executescript($Q)}]
+          - pattern-not: '$C.execute([...], ...)'  # an argument list is a command, not SQL
+          - focus-metavariable: $Q
+  - id: python-command
+    languages: [python]
+    severity: ERROR
+    message: A shell runs this command. Pass a list of arguments and leave shell off.
+    metadata: {cwe: CWE-78}
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - patterns:
+          - pattern-either: [{pattern: os.system($X)}, {pattern: 'os.popen($X, ...)'}]
+          - pattern-not: os.system("...")
+          - pattern-not: os.popen("...", ...)
+  - id: python-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Loading this format can run code chosen by whoever wrote the data. Use JSON or a safe loader.
+    metadata: {cwe: CWE-502}
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: marshal.load(...)
+      - pattern: marshal.loads(...)
+      - pattern: shelve.open(...)
+      - pattern: yaml.unsafe_load(...)
+      - patterns:
+          - pattern: yaml.load(...)
+          - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+          - pattern-not: yaml.load($X, yaml.SafeLoader)
+          - pattern-not: yaml.load($X, yaml.CSafeLoader)
+  - id: python-tls-verification
+    languages: [python]
+    severity: ERROR
+    message: Certificate verification is off, so anyone on the path can read and change the traffic.
+    metadata: {cwe: CWE-295}
+    pattern-either:
+      - pattern: $F(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+      - pattern: $C.verify_mode = ssl.CERT_NONE
+      - pattern: $C.check_hostname = False
+  - id: python-hardcoded-credential
+    languages: [python]
+    severity: ERROR
+    message: A credential is written in the code. Read it from the environment or a secret store.
+    metadata: {cwe: CWE-798}
+    patterns:
+      - pattern-either:
+          - pattern: $NAME = "$VALUE"
+          - pattern: $O.$NAME = "$VALUE"
+          - pattern: $F(..., $NAME="$VALUE", ...)
+          - pattern: '{..., "$NAME": "$VALUE", ...}'
+      - metavariable-regex: {metavariable: $NAME, regex: '(?i)^(\w*_)?(password|passwd|pwd|secret|token|api_?key|access_?key|private_?key|secret_?key)$'}
+      - metavariable-regex: {metavariable: $VALUE, regex: '^\S{8,}$'}
+  - id: javascript-sql-string
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL text is built from a value. Pass the value as a parameter of the query.
+    metadata: {cwe: CWE-89}
+    mode: taint
+    pattern-sources:
+      - pattern: '`...${$X}...`'
+      - patterns:
+          - pattern-either: [{pattern: '"..." + $X'}, {pattern: '$X + "..."'}]
+          - pattern-not: '"..." + "..."'
+    pattern-sinks:
+      - patterns:
+          - pattern-either: [{pattern: '$C.query($Q, ...)'}, {pattern: '$C.execute($Q, ...)'}, {pattern: '$C.raw($Q, ...)'}]
+          - focus-metavariable: $Q
+  - id: javascript-command
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A shell runs this command. Use execFile or spawn with a list of arguments and without a shell.
+    metadata: {cwe: CWE-78}
+    pattern-either:
+      - patterns:
+          - pattern-either: [{pattern: 'child_process.exec($X, ...)'}, {pattern: 'child_process.execSync($X, ...)'}]
+          - pattern-not: child_process.exec("...", ...)
+          - pattern-not: child_process.execSync("...", ...)
+      - pattern: 'child_process.$F(..., {..., shell: true, ...}, ...)'
+  - id: javascript-deserialization
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: This turns data into running code. Use JSON.parse.
+    metadata: {cwe: CWE-502}
+    patterns:
+      - pattern-either: [{pattern: eval($X)}, {pattern: 'new Function(..., $X)'}, {pattern: $S.unserialize($X)}]
+      - pattern-not: eval("...")
+      - pattern-not: new Function("...")
+  - id: javascript-tls-verification
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Certificate verification is off, so anyone on the path can read and change the traffic.
+    metadata: {cwe: CWE-295}
+    pattern-either:
+      - pattern: '({..., rejectUnauthorized: false, ...})'
+      - pattern: $O.rejectUnauthorized = false
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
+  - id: javascript-hardcoded-credential
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A credential is written in the code. Read it from the environment or a secret store.
+    metadata: {cwe: CWE-798}
+    patterns:
+      - pattern-either:
+          - pattern: $NAME = "$VALUE"
+          - pattern: $O.$NAME = "$VALUE"
+          - pattern: '({..., $NAME: "$VALUE", ...})'
+      - metavariable-regex: {metavariable: $NAME, regex: '(?i)^(\w*_)?\w*(password|passwd|pwd|secret|token|api_?key|access_?key|private_?key|secret_?key)$'}
+      - metavariable-regex: {metavariable: $VALUE, regex: '^\S{8,}$'}
+  - id: csharp-sql-string
+    languages: [csharp]
+    severity: ERROR
+    message: SQL text is built from a value. Add the value as a parameter of the command.
+    metadata: {cwe: CWE-89}
+    mode: taint
+    pattern-sources:
+      - pattern: $"...{$X}..."
+      - pattern: string.Format("...", ...)
+      - patterns:
+          - pattern-either: [{pattern: '"..." + $X'}, {pattern: '$X + "..."'}]
+          - pattern-not: '"..." + "..."'
+    pattern-sinks:
+      - patterns:
+          - pattern-either: [{pattern: 'new $T($Q, ...)'}]
+          - metavariable-regex: {metavariable: $T, regex: '^\w*Command$'}
+          - focus-metavariable: $Q
+      - patterns:
+          - pattern: $C.CommandText = $Q
+          - focus-metavariable: $Q
+  - id: csharp-command
+    languages: [csharp]
+    severity: ERROR
+    message: A shell runs this command, or its argument text is built from a value. Use ArgumentList without a shell.
+    metadata: {cwe: CWE-78}
+    pattern-either:
+      - pattern: Process.Start($P, $"...{$X}...")
+      - patterns:
+          - pattern-either: [{pattern: 'Process.Start($P, "..." + $X)'}]
+          - pattern-not: Process.Start($P, "..." + "...")
+      - patterns:
+          - pattern: UseShellExecute = true
+  - id: csharp-deserialization
+    languages: [csharp]
+    severity: ERROR
+    message: Loading this format can run code chosen by whoever wrote the data. Use System.Text.Json.
+    metadata: {cwe: CWE-502}
+    pattern-either:
+      - pattern: new BinaryFormatter(...)
+      - pattern: new NetDataContractSerializer(...)
+      - pattern: new LosFormatter(...)
+      - patterns:
+          - pattern: TypeNameHandling = TypeNameHandling.$V
+          - metavariable-regex: {metavariable: $V, regex: '^(?!None$)'}
+  - id: csharp-tls-verification
+    languages: [csharp]
+    severity: ERROR
+    message: Certificate verification is off, so anyone on the path can read and change the traffic.
+    metadata: {cwe: CWE-295}
+    pattern-either:
+      - pattern: HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+      - pattern: ServerCertificateCustomValidationCallback = (...) => true
+      - pattern: $O.ServerCertificateCustomValidationCallback = (...) => true
+      - pattern: $O.ServerCertificateValidationCallback = (...) => true
+      - pattern: $O.ServerCertificateValidationCallback += (...) => true
+  - id: csharp-hardcoded-credential
+    languages: [csharp]
+    severity: ERROR
+    message: A credential is written in the code. Read it from the environment or a secret store.
+    metadata: {cwe: CWE-798}
+    patterns:
+      - pattern-either:
+          - pattern: $T $NAME = "$VALUE";
+          - pattern: var $NAME = "$VALUE";
+          - pattern: $NAME = "$VALUE"
+          - pattern: $O.$NAME = "$VALUE"
+      - metavariable-regex: {metavariable: $NAME, regex: '(?i)^\w*(password|passwd|pwd|secret|token|api_?key|access_?key|private_?key|secret_?key)$'}
+      - metavariable-regex: {metavariable: $VALUE, regex: '^\S{8,}$'}

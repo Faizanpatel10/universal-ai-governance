@@ -32,7 +32,7 @@ Semgrep's registry rules are separate from the engine and use Semgrep Rules Lice
 
 ## Versions used
 
-Phases 1A to 2B fetch these into a cache outside the repository and run or read them there. The license file of each was read at the version named. Hashes are in the `upstreams.lock.json` of `01-ai-governance/integrations/` and `02-testing-and-validation/integrations/`, and for Phase 2B in `upstreams-2b.lock.json` of the latter.
+Phases 1A to 3A fetch these into a cache outside the repository and run or read them there. The license file of each was read at the version named. Hashes are in the `upstreams.lock.json` of `01-ai-governance/integrations/` and `02-testing-and-validation/integrations/`, for Phase 2B in `upstreams-2b.lock.json` of the latter, and for Phase 3A in `03-independent-enforcement/integrations/`.
 
 | Upstream | Version | License holder |
 |---|---|---|
@@ -52,6 +52,10 @@ Phases 1A to 2B fetch these into a cache outside the repository and run or read 
 | Testcontainers for .NET | NuGet `Testcontainers` 4.17.0, source commit `5edbe99a009d1d3bafaeec4ff4f45b85745b291f` | Copyright (c) 2019 - 2026 Andre Hofmeister and other authors |
 | PostgreSQL container image, used by the Testcontainers sample | `postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325`, PostgreSQL License | The PostgreSQL Global Development Group; Alpine Linux packages have their own licenses |
 | Schemathesis | PyPI `schemathesis` 4.36.5, source commit `f4fa60971962d6e25fb2e7d90812718e2cd1e582` | Copyright (c) 2020-2026 Dmitry Dygalo & Schemathesis.io |
+| pre-commit | PyPI `pre-commit` 4.7.0, source commit `65bb884a567e8be6adc51e8bfbcf26f708eb35a2` | Copyright (c) 2014 pre-commit dev team: Anthony Sottile, Ken Struys |
+| Conftest | release archive 0.71.1, with Open Policy Agent 1.21.1 (Apache-2.0), source commit `8f7ac015cb51d81992f2ffbe2b0c1451fd05d1c5` | Copyright (C) 2019 Gareth Rushgrove |
+| Semgrep | PyPI `semgrep` 1.190.0, source commit `59a2f3607a3f960ceec6f7e7f1d2b48292d15e68` | Semgrep Inc.; LGPL-2.1, the package metadata says LGPL-2.1-or-later |
+| Gitleaks | release archive 8.30.1, source commit `83d9cd684c87d95d656c1458ef04895a7f1cbd8e` | Copyright (c) 2019 Zachary Rice |
 
 - The generated agent files are this project's own text. No upstream template or skill text is copied into them.
 - `01-ai-governance/integrations/context7/runtime/package-lock.json` lists the names, versions and hashes of Context7's npm dependencies. The packages are not included, and their licenses have not been reviewed one by one.
@@ -61,6 +65,9 @@ Phases 1A to 2B fetch these into a cache outside the repository and run or read 
 - The lock files under `02-testing-and-validation/integrations/` and `examples/test-integrity/dotnet/` list names, versions and hashes of the test tools' dependencies, which are not included. Reviewed by declared license only: permissive ones, plus MPL-2.0 (Hypothesis) and CC-BY-4.0 (`caniuse-lite`, data used by StrykerJS). The Apache-2.0 texts of Stryker.NET and StrykerJS name no copyright holder, so the package authors are given above. `xunit.abstractions` declares its license by a link only.
 - Playwright also carries a NOTICE file: it contains code derived from Puppeteer, under Apache-2.0. The file must be kept if Playwright is redistributed, which this repository does not do.
 - The lock files under `02-testing-and-validation/integrations/{playwright,schemathesis}/runtime/` and `examples/integration-validation/service/` list names, versions and hashes of dependencies, which are not included. Reviewed by declared license only: permissive ones, the PostgreSQL License (Npgsql), and MPL-2.0 (Hypothesis, certifi). These Python packages declare theirs without a license expression, in older metadata fields: certifi (MPL-2.0), charset-normalizer, jsonschema_rs, markdown-it-py, mdurl, pluggy, PyYAML and rich (MIT), requests and sortedcontainers (Apache-2.0).
+- `03-independent-enforcement/rules/` and `policies/` are this project's own Semgrep rules, sample code and Rego policies, under its MIT license. No rule of the Semgrep registry, whose license forbids redistribution, was copied or adapted.
+- Semgrep runs as a separate, unmodified program from the cache. Its wheel holds no license text; the LGPL-2.1 text is in its repository. Conftest and Gitleaks are Go binaries that contain many other modules; their licenses were not reviewed, and neither binary is redistributed here.
+- The lock files under `03-independent-enforcement/integrations/{pre-commit,semgrep}/runtime/` list names, versions and hashes of dependencies, which are not included. Reviewed by declared license only: permissive ones, plus LGPL-2.1-or-later (Semgrep itself). These packages declare theirs without a license expression, in older metadata fields: cfgv, identify, PyYAML, pre_commit, charset-normalizer, exceptiongroup, h11, httpx-sse, markdown-it-py, mcp, mdurl, rich and ruamel.yaml (MIT), distlib (Python-2.0.1), nodeenv, boltons, colorama, glom and semantic-version (BSD), protobuf (BSD-3-Clause), requests (Apache-2.0) and certifi (MPL-2.0). The license files of peewee (MIT text) and face (BSD text) were read, because their metadata names none.
 - `examples/integration-validation/` is this project's own code. It uses the tools' public interfaces and contains none of their files.
 - `examples/test-integrity/` is this project's own code. It uses the tools' public interfaces and contains none of their files.
 - OpenSpec's telemetry service (PostHog at edge.openspec.dev) has its own terms; UAG runs OpenSpec with telemetry off.

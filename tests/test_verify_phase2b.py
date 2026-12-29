@@ -28,6 +28,9 @@ import verify_phase2a as v2a  # noqa: E402
 import verify_phase2b as v2b  # noqa: E402
 
 
+PHASE2B_MERGE = "78e80f6352c566f90694e48ae667b78727198351"
+
+
 def git(cwd, *args):
     return subprocess.run(["git", "-c", "user.name=fixture", "-c", "user.email=fixture@localhost", *args],
                           cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
@@ -133,6 +136,10 @@ class RealCheckTests(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.template = Path(tmp.name) / "repo"
         shutil.copytree(ROOT, cls.template, ignore=shutil.ignore_patterns("__pycache__", "hooks"))
+        # These checks describe Phase 2B, so the copy holds exactly the Phase 2B merge, whatever the real
+        # checkout holds; later phases are checked by their own verifier.
+        git(cls.template, "checkout", "-q", "--force", "--detach", PHASE2B_MERGE)
+        git(cls.template, "clean", "-q", "-f", "-d")
         shutil.rmtree(cls.template / v2b.EVIDENCE, ignore_errors=True)
         passed = [{"requirement_id": "stub", "check": name, "status": "PASS"} for name in v2b.CHECKS]
         v2b.write_stage_evidence(v2b.Context(cls.template), passed, "stand-in")

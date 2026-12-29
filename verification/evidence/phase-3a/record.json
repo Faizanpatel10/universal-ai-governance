@@ -1,0 +1,1467 @@
+{
+  "schema_version": 1,
+  "phase": "3A",
+  "generator": "scripts/verify_phase3a.py",
+  "started_at": "2026-12-29T20:03:57+00:00",
+  "finished_at": "2026-12-29T20:22:58+00:00",
+  "state": "pre-commit",
+  "commit": "78e80f6352c566f90694e48ae667b78727198351",
+  "tree_digest": "c8bdbc82ad7743ed202d03b074876314a81680d2633a541259856df8c7a90bd9",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "tools": {
+    "python": "3.14.10",
+    "git": "2.53.0",
+    "node": "v24.22.3",
+    "npm": "11.19.1"
+  },
+  "results": [
+    {
+      "requirement_id": "P3A-AC01",
+      "task_id": "3A.1",
+      "check": "repository_state",
+      "description": "Before an approved commit: the branch is the Phase 3A branch at the approved Phase 2B merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved.",
+      "started_at": "2026-12-29T20:03:58+00:00",
+      "status": "PASS",
+      "command": "git ls-remote origin; git rev-list --all HEAD --not <Phase 2B merge>",
+      "exit_code": 0,
+      "details": {
+        "state": "pre-commit",
+        "branch": "phase-3a/local-enforcement",
+        "head": "78e80f6352c566f90694e48ae667b78727198351",
+        "remote_refs": {
+          "HEAD": "78e80f6352c566f90694e48ae667b78727198351",
+          "refs/heads/main": "78e80f6352c566f90694e48ae667b78727198351",
+          "refs/heads/phase-0/repository-foundation": "656ac02ea5312a8e7969a16daafbdb06963b3eb3",
+          "refs/heads/phase-1a/core-ai-governance": "8ead1db77e2e71755caa22d5939fc8424d14c9e6",
+          "refs/heads/phase-1b/specification-governance": "a26bc1e107d1495b3309779f579bc20dfdb08914",
+          "refs/heads/phase-2a/test-integrity": "6daa44ed72e198c0c9f28245049b759e179a59ab",
+          "refs/heads/phase-2b/integration-validation": "dfca28d3507615345b8ebf754b9aa83bcf8b4cfe"
+        },
+        "commits_beyond_phase2b": 0
+      },
+      "finished_at": "2026-12-29T20:03:59+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC02",
+      "task_id": "3A.1",
+      "check": "earlier_phases",
+      "description": "In clean clones of their merges the stored Phase 0, 1A, 1B, 2A and 2B evidence is accepted by its own verifier, with the known manual checks open, and every unit test of the Phase 2B merge passes. The verifiers, criteria, evidence, samples and upstream locks of those phases are unchanged here.",
+      "started_at": "2026-12-29T20:03:58+00:00",
+      "status": "PASS",
+      "command": "verify each earlier merge in a clean clone; compare its verifiers and evidence",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/verify_phase0.py --check (clean clone of the merge 3bffb7e)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/verify_phase1a.py --check (clean clone of the merge 5790ccb)",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "python3 scripts/verify_phase2a.py --check (clean clone of the merge 1f4c114)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/verify_phase1b.py --check (clean clone of the merge b245f1b)",
+            "exit_code": 3,
+            "expected": 3
+          },
+          {
+            "command": "python3 scripts/verify_phase2b.py --check (clean clone of the merge 78e80f6)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "git diff --quiet <Phase 2B merge> -- verifiers, criteria, evidence, samples and locks of earlier phases",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "phase2b_tests": {
+          "ran": 492,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 492,
+          "modules": 18,
+          "defined": 492
+        }
+      },
+      "finished_at": "2026-12-29T20:06:37+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC03",
+      "task_id": "3A.1",
+      "check": "phase2b_regression",
+      "description": "The Phase 2B checks that still apply, among them its own Phase 2A regression, pass unmodified on the current files. Those that do not apply are listed with the reason.",
+      "started_at": "2026-12-29T20:08:59+00:00",
+      "status": "PASS",
+      "command": "the unmodified checks of verify_phase2b.py on the current files",
+      "exit_code": 0,
+      "details": {
+        "checks": {
+          "phase2a_regression": "PASS",
+          "research_recorded": "PASS",
+          "upstream_pins": "PASS",
+          "playwright": "PASS",
+          "testcontainers": "PASS",
+          "schemathesis": "PASS",
+          "infrastructure_failures": "PASS",
+          "result_semantics": "PASS",
+          "completion_claims": "PASS",
+          "testing_profile": "PASS",
+          "licensing": "PASS"
+        },
+        "not_applicable": {
+          "repository_state": "names the Phase 2B branch; replaced by this phase's own",
+          "earlier_phases": "part of this phase's own",
+          "registry_accurate": "allows no Phase 3A integration; replaced by this phase's own",
+          "unit_tests": "a criterion of its own",
+          "fault_injection": "a criterion of its own",
+          "global_config_unchanged": "a criterion of its own"
+        }
+      },
+      "finished_at": "2026-12-29T20:14:07+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC04",
+      "task_id": "3A.2",
+      "check": "research_recorded",
+      "description": "For each of the four upstreams the registry records a dated finding for every assessment field, and the integration README states source, version, commit, license, holder, platform and network use as pinned. The pre-commit README says that the hook can be passed by.",
+      "started_at": "2026-12-29T20:03:58+00:00",
+      "status": "PASS",
+      "command": "compare the registry findings and integration READMEs with the enforcement lock",
+      "exit_code": 0,
+      "details": {
+        "fields": 9,
+        "entries": [
+          "ENF-14",
+          "ENF-17",
+          "ENF-18",
+          "ENF-19"
+        ]
+      },
+      "finished_at": "2026-12-29T20:03:58+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC05",
+      "task_id": "3A.2",
+      "check": "upstream_pins",
+      "description": "Each tool is pinned to an exact version and commit, every Python dependency and both release archives by SHA-256. The cache holds the pinned files, each tool states its pinned version, another archive is refused, and removing or altering a tool is reported.",
+      "started_at": "2026-12-29T20:03:58+00:00",
+      "status": "PASS",
+      "command": "upstreams.py verify on the real cache, then on removed and altered copies; each tool's own version",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py verify --cache <cache> ENF-14 ENF-17 ENF-18 ENF-19",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "pins": {
+          "ENF-14": [
+            "4.7.0",
+            "65bb884a567e8be6adc51e8bfbcf26f708eb35a2"
+          ],
+          "ENF-17": [
+            "0.71.1",
+            "8f7ac015cb51d81992f2ffbe2b0c1451fd05d1c5"
+          ],
+          "ENF-18": [
+            "1.190.0",
+            "59a2f3607a3f960ceec6f7e7f1d2b48292d15e68"
+          ],
+          "ENF-19": [
+            "8.30.1",
+            "83d9cd684c87d95d656c1458ef04895a7f1cbd8e"
+          ]
+        },
+        "versions": {
+          "ENF-14": "pre-commit 4.7.0",
+          "ENF-17": "Conftest: 0.71.1 OPA: 1.21.1",
+          "ENF-18": "1.190.0",
+          "ENF-19": "8.30.1"
+        },
+        "wheels": {
+          "ENF-14": 11,
+          "ENF-18": 67
+        },
+        "negatives": {
+          "ENF-14": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: pre_commit/main.py"
+            ]
+          },
+          "ENF-17": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: conftest"
+            ]
+          },
+          "ENF-18": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: semgrep/run_scan.py"
+            ]
+          },
+          "ENF-19": {
+            "removed": [
+              "MISSING: not fetched (run upstreams.py fetch)"
+            ],
+            "altered": [
+              "ALTERED: gitleaks"
+            ]
+          }
+        }
+      },
+      "finished_at": "2026-12-29T20:04:22+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC06",
+      "task_id": "3A.3",
+      "check": "pre_commit",
+      "description": "In throwaway repositories, with the real pre-commit: the hook is installed on request only, a compliant commit is made, and commits with unsafe code, a secret, a weakened or removed profile, or an unsupported completion claim are refused with the exit code of the checks. A missing tool refuses the commit. A user's hook keeps running and comes back unchanged on removal, an install that would lose a hook is refused, another repository is untouched, and passing the hook by is shown.",
+      "started_at": "2026-12-29T20:03:58+00:00",
+      "status": "PASS",
+      "command": "scripts/local_hook.py and real commits in throwaway repositories",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/local_hook.py status --project <tmp>/hooked --cache <tmp>/links",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/hooked --cache <tmp>/links",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/local_hook.py status --project <tmp>/hooked --cache <tmp>/links",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "git commit (compliant change)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "git commit (SQL built from input)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (credential in the code)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (secret in a text file)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (violation present but not staged)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "git commit (profile weakened in the same commit)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (enforcement section removed)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (completion claimed without evidence)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (Semgrep missing)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/local_hook.py status --project <tmp>/hooked --cache <tmp>/links",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "git commit (pre-commit missing)",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (passed by with --no-verify)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/hooked --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "git commit (passed by with SKIP)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/local_hook.py remove --project <tmp>/hooked --cache <tmp>/links",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/local_hook.py remove --project <tmp>/hooked --cache <tmp>/links",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/no-hook-before --cache <tmp>/links",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/local_hook.py remove --project <tmp>/no-hook-before --cache <tmp>/links",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/linked-worktree --cache <tmp>/links",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/shared-hooks --cache <tmp>/links",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "pre-commit install (the project's own)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/managed --cache <tmp>/links",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/two-hooks --cache <tmp>/links",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "commits": {
+          "compliant change": {
+            "committed": true,
+            "exit_code_of_the_checks": 0
+          },
+          "SQL built from input": {
+            "committed": false,
+            "exit_code_of_the_checks": 1
+          },
+          "credential in the code": {
+            "committed": false,
+            "exit_code_of_the_checks": 1
+          },
+          "secret in a text file": {
+            "committed": false,
+            "exit_code_of_the_checks": 1
+          },
+          "profile weakened in the same commit": {
+            "committed": false,
+            "exit_code_of_the_checks": 1
+          },
+          "enforcement section removed": {
+            "committed": false,
+            "exit_code_of_the_checks": 1
+          },
+          "completion claimed without evidence": {
+            "committed": false,
+            "exit_code_of_the_checks": 1
+          },
+          "Semgrep missing": {
+            "committed": false,
+            "exit_code_of_the_checks": 2
+          },
+          "pre-commit missing": {
+            "committed": false,
+            "exit_code_of_the_checks": null
+          },
+          "passed by with --no-verify": {
+            "committed": true,
+            "exit_code_of_the_checks": 0
+          },
+          "passed by with SKIP": {
+            "committed": true,
+            "exit_code_of_the_checks": 0
+          }
+        }
+      },
+      "finished_at": "2026-12-29T20:07:51+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC07",
+      "task_id": "3A.4",
+      "check": "conftest",
+      "description": "Real Conftest accepts the sample's documents and rejects, each with exit 1 and its own code: missing evidence, contradictory completion statuses, failed required checks, unauthorized exceptions, invalid profiles and missing controls. A made-up record that satisfies the policies is shown to be rejected by the completion gate.",
+      "started_at": "2026-12-29T20:03:59+00:00",
+      "status": "PASS",
+      "command": "real Conftest on the sample's documents and on each violation of variants.json",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/made-up-record <tmp>/made-up-record/claims/a.json --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "rejected": {
+          "static scan switched off for Python code": {
+            "exit_code": 1,
+            "codes": [
+              "E_CONTROL"
+            ]
+          },
+          "policies switched off": {
+            "exit_code": 1,
+            "codes": [
+              "E_CONTROL"
+            ]
+          },
+          "secret scan switched off": {
+            "exit_code": 1,
+            "codes": [
+              "E_CONTROL"
+            ]
+          },
+          "history not scanned": {
+            "exit_code": 1,
+            "codes": [
+              "E_CONTROL"
+            ]
+          },
+          "check the profile does not mention": {
+            "exit_code": 1,
+            "codes": [
+              "E_PROFILE"
+            ]
+          },
+          "unknown check": {
+            "exit_code": 1,
+            "codes": [
+              "E_PROFILE"
+            ]
+          },
+          "exception nobody approved": {
+            "exit_code": 1,
+            "codes": [
+              "E_EXCEPTION"
+            ]
+          },
+          "two specification workflows": {
+            "exit_code": 1,
+            "codes": [
+              "E_PROFILE"
+            ]
+          },
+          "exception approved by someone not listed": {
+            "exit_code": 1,
+            "codes": [
+              "E_EXCEPTION"
+            ]
+          },
+          "exception for every file": {
+            "exit_code": 1,
+            "codes": [
+              "E_EXCEPTION"
+            ]
+          },
+          "claim without evidence": {
+            "exit_code": 1,
+            "codes": [
+              "E_EVIDENCE"
+            ]
+          },
+          "required test may be skipped": {
+            "exit_code": 1,
+            "codes": [
+              "E_EXCEPTION"
+            ]
+          },
+          "claim citing evidence that is not there": {
+            "exit_code": 1,
+            "codes": [
+              "E_EVIDENCE"
+            ]
+          },
+          "claim for an unknown requirement": {
+            "exit_code": 1,
+            "codes": [
+              "E_EVIDENCE"
+            ]
+          },
+          "completion claimed over a failed scan": {
+            "exit_code": 1,
+            "codes": [
+              "E_FAILED_CHECK"
+            ]
+          },
+          "completion claimed over a failed command": {
+            "exit_code": 1,
+            "codes": [
+              "E_FAILED_CHECK"
+            ]
+          },
+          "scan without a result": {
+            "exit_code": 1,
+            "codes": [
+              "E_EVIDENCE"
+            ]
+          },
+          "two claims that disagree": {
+            "exit_code": 1,
+            "codes": [
+              "E_CONTRADICTION"
+            ]
+          },
+          "exit code 0 over failed tests": {
+            "exit_code": 1,
+            "codes": [
+              "E_CONTRADICTION"
+            ]
+          }
+        },
+        "made_up_record": {
+          "policies": "satisfied",
+          "completion_gate": [
+            "E_CHECK_MISSING",
+            "E_NO_EVIDENCE",
+            "E_TESTS_NOT_RUN"
+          ]
+        }
+      },
+      "finished_at": "2026-12-29T20:04:13+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC08",
+      "task_id": "3A.5",
+      "check": "semgrep",
+      "description": "Real Semgrep, with this repository's own rules, reports every vulnerable case of every rule by that rule only and no compliant case: SQL construction, command execution, deserialization, certificate verification and hardcoded credentials. The sample passes, each violation in it is rejected, nothing in a project hides a finding, and an exception covers one line only.",
+      "started_at": "2026-12-29T20:04:13+00:00",
+      "status": "PASS",
+      "command": "real Semgrep on the code of cases.json, the sample and each violation of variants.json",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/SQL-built-from-input --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/excepted --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/compliant-code --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/hidden --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/excepted --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/command-run-by-a-shell --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/pickle-instead-of-JSON --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/certificates-not-checked --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/excepted --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/credential-in-the-code --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "rules": 15,
+        "vulnerable_cases": 42,
+        "compliant_cases": 36,
+        "detected": {
+          "SQL built from input": "python-sql-string",
+          "nosemgrep, .semgrepignore and a tests directory": "python-command",
+          "command run by a shell": "python-command",
+          "pickle instead of JSON": "python-deserialization",
+          "certificates not checked": "python-tls-verification",
+          "exception": "one line only; reported when it matches nothing",
+          "credential in the code": "python-hardcoded-credential"
+        }
+      },
+      "finished_at": "2026-12-29T20:06:33+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC09",
+      "task_id": "3A.6",
+      "check": "gitleaks",
+      "description": "Real Gitleaks passes a clean throwaway repository and finds made-up credentials in an untracked file, in a commit that was later undone, in a merge commit and on another branch, also where the project tells Gitleaks to ignore them. No report holds the credential.",
+      "started_at": "2026-12-29T20:04:22+00:00",
+      "status": "PASS",
+      "command": "real Gitleaks on files and history of throwaway repositories",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/secret-the-project-tells-Gitleaks-to-ignore --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/secret-in-an-untracked-file --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/clean --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/secret-committed-and-removed --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/secret-on-another-branch --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/secret-added-by-a-merge --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "scans": {
+          "secret the project tells Gitleaks to ignore": {
+            "files": {
+              "scanned": 7,
+              "findings": 1
+            },
+            "history": {
+              "scanned": 1,
+              "findings": 0
+            }
+          },
+          "secret in an untracked file": {
+            "files": {
+              "scanned": 5,
+              "findings": 1
+            },
+            "history": {
+              "scanned": 1,
+              "findings": 0
+            }
+          },
+          "clean": {
+            "files": {
+              "scanned": 4,
+              "findings": 0
+            },
+            "history": {
+              "scanned": 1,
+              "findings": 0
+            }
+          },
+          "secret committed and removed": {
+            "files": {
+              "scanned": 4,
+              "findings": 0
+            },
+            "history": {
+              "scanned": 2,
+              "findings": 1
+            }
+          },
+          "secret on another branch": {
+            "files": {
+              "scanned": 4,
+              "findings": 0
+            },
+            "history": {
+              "scanned": 2,
+              "findings": 1
+            }
+          },
+          "secret added by a merge": {
+            "files": {
+              "scanned": 5,
+              "findings": 0
+            },
+            "history": {
+              "scanned": 3,
+              "findings": 1
+            }
+          }
+        }
+      },
+      "finished_at": "2026-12-29T20:06:12+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC10",
+      "task_id": "3A.6",
+      "check": "secret_exception",
+      "description": "The single exception of this repository is the public SHA-256 of a file in the pinned Context7 package. With it, this repository and every commit of its history pass. Another value in the same place, another value beside it, the same value under another name, the same line in another file and a token in the same file are all still found, and only a digest can be excepted.",
+      "started_at": "2026-12-29T20:06:12+00:00",
+      "status": "PASS",
+      "command": "hash the public file; scan this repository and its whole history; vary the excepted line in throwaway repositories",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/another-value-in-the-same-place --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <repo> --cache <cache> --report <tmp>/repository.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/known-hash-excepted --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/known-hash-not-excepted --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/another-value-beside-it-in-the-same-file --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/the-same-line-in-another-file --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/the-same-value-under-another-name --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/a-token-in-the-same-file --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/not-a-digest --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "public_sha256": "2df1a11ab72ed6761e081ceb3245fbcc7fb1270cfd23fb28720f5d70d023c568",
+        "shown": {
+          "another value in the same place": "still found",
+          "this repository": {
+            "files": {
+              "scanned": 423,
+              "excepted": 1
+            },
+            "history": {
+              "scanned": 11,
+              "excepted": 2
+            }
+          },
+          "known hash, excepted": "excepted",
+          "known hash, not excepted": "still found",
+          "another value beside it in the same file": "still found",
+          "the same line in another file": "still found",
+          "the same value under another name": "still found",
+          "a token in the same file": "still found"
+        }
+      },
+      "finished_at": "2026-12-29T20:08:25+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC11",
+      "task_id": "3A.7",
+      "check": "fail_closed",
+      "description": "An absent or altered tool, missing, broken or ineffective policies and rules, code that cannot be parsed, malformed documents, no repository, a cut-off or unreadable history each give a result other than PASS, for that reason, and a non-zero exit code.",
+      "started_at": "2026-12-29T20:06:33+00:00",
+      "status": "PASS",
+      "command": "scripts/enforce.py and local_hook.py without a tool or isolation, with broken rules and policies, and on unusable projects",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/ENF-14-absent --cache <tmp>/cache-ENF-14-absent",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/ENF-14-altered --cache <tmp>/cache-ENF-14-altered",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/ENF-18-absent --cache <tmp>/cache-ENF-18-absent --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/ENF-17-absent --cache <tmp>/cache-ENF-17-absent --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/ENF-18-altered --cache <tmp>/cache-ENF-18-altered --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/ENF-17-altered --cache <tmp>/cache-ENF-17-altered --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/ENF-19-absent --cache <tmp>/cache-ENF-19-absent --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/ENF-19-altered --cache <tmp>/cache-ENF-19-altered --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/no-policy-file --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/policy-that-does-not-parse --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/policy-rule-that-no-longer-rejects --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/policy-that-fails-while-it-is-evaluated --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/no-Semgrep-rules --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/invalid-Semgrep-rules --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/Semgrep-rule-that-no-longer-matches --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/profile-that-is-not-JSON --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/profile-without-checks --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/code-Semgrep-cannot-parse --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/requirements-that-are-not-JSON --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/no-repository-although-the-history-is-wanted --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/history-cut-off --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/history-that-cannot-be-read --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/record-that-stalls-Go-s-JSON-decoder --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/claim-nested-too-deeply --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/no-network-namespace-allowed --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/a-namespace-that-isolates-nothing --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/claim-that-is-too-large --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/claim-with-a-value-of-another-type --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 2,
+            "expected": 2
+          }
+        ],
+        "shown": {
+          "ENF-14 absent": "BLOCKED",
+          "ENF-14 altered": "BLOCKED",
+          "ENF-18 absent": "BLOCKED",
+          "ENF-17 absent": "BLOCKED",
+          "ENF-18 altered": "BLOCKED",
+          "ENF-17 altered": "BLOCKED",
+          "ENF-19 absent": "BLOCKED",
+          "ENF-19 altered": "BLOCKED",
+          "no policy file": "policy=BLOCKED",
+          "policy that does not parse": "policy=BLOCKED",
+          "policy rule that no longer rejects": "policy=BLOCKED",
+          "policy that fails while it is evaluated": "policy=BLOCKED",
+          "no Semgrep rules": "static=BLOCKED",
+          "invalid Semgrep rules": "static=BLOCKED",
+          "Semgrep rule that no longer matches": "static=BLOCKED",
+          "profile that is not JSON": "E_PROFILE",
+          "profile without checks": "E_PROFILE",
+          "code Semgrep cannot parse": "static=BLOCKED",
+          "requirements that are not JSON": "policy=BLOCKED",
+          "no repository although the history is wanted": "secrets=BLOCKED",
+          "history cut off": "secrets=BLOCKED",
+          "history that cannot be read": "secrets=BLOCKED",
+          "record that stalls Go's JSON decoder": "BLOCKED, number",
+          "claim nested too deeply": "BLOCKED, depth",
+          "no network namespace allowed": "BLOCKED",
+          "a namespace that isolates nothing": "BLOCKED",
+          "claim that is too large": "BLOCKED, size",
+          "claim with a value of another type": "BLOCKED, type",
+          "decoder": {
+            "run directly": "error from the affected decoder",
+            "through the adapter": "refused, Conftest not started"
+          }
+        }
+      },
+      "finished_at": "2026-12-29T20:08:57+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC12",
+      "task_id": "3A.7",
+      "check": "enforcement_profile",
+      "description": "The profile decides which checks run. An inapplicable check is NOT_APPLICABLE and has no result, a mandatory check with nothing to examine fails, a check that the project needs cannot be switched off, one that the profile does not mention runs, and a project without the section gets exit 4 and no hook.",
+      "started_at": "2026-12-29T20:06:37+00:00",
+      "status": "PASS",
+      "command": "scripts/enforce.py on projects that need different checks",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/enforce.py profile --project <repo> --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py profile --project <repo>/examples/local-enforcement/project --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/workflow_profile.py check --project <repo>",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/switched-off --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/texts --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/not-mentioned --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/texts --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py run --project <tmp>/no-section --cache <cache> --report records/enforcement.report.json",
+            "exit_code": 4,
+            "expected": 4
+          },
+          {
+            "command": "python3 scripts/local_hook.py install --project <tmp>/no-section --cache <cache>",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/enforce.py profile --project <repo>/examples/local-enforcement/project --cache <tmp>/empty-cache",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "shown": {
+          "Python code, static switched off": "E_CONTROL",
+          "texts only, static switched off with a reason": "NOT_APPLICABLE",
+          "static not mentioned": "it runs, and E_PROFILE",
+          "texts only, static mandatory": "E_ZERO_RESULT",
+          "no enforcement section": "NOT_APPLICABLE, and no hook can be installed"
+        }
+      },
+      "finished_at": "2026-12-29T20:08:15+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC13",
+      "task_id": "3A.7",
+      "check": "completion_claims",
+      "description": "The completion gate accepts the recorded claim of the sample and a claim from a fresh run. It rejects claims that say everything passes when a scan failed, a tool was missing, the enforcement evidence is missing, edited, stale, made with other policies or from staged files only, or the claimed numbers differ, each for that reason.",
+      "started_at": "2026-12-29T20:07:51+00:00",
+      "status": "PASS",
+      "command": "scripts/check_completion.py on the recorded claim, then on claims that all say everything passes",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/check_completion.py check --project <repo>/examples/local-enforcement/project <repo>/examples/local-enforcement/project/claims/NOTE-1.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/tests-pass-but-Semgrep-is-missing <tmp>/tests-pass-but-Semgrep-is-missing/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/tests-pass-but-the-tools-cannot-be-isolated <tmp>/tests-pass-but-the-tools-cannot-be-isolated/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/tests-pass-but-there-is-a-secret <tmp>/tests-pass-but-there-is-a-secret/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/tests-pass-but-the-code-is-vulnerable <tmp>/tests-pass-but-the-code-is-vulnerable/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/good-claim <tmp>/good-claim/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/check_completion.py check --project <tmp>/tests-pass-but-a-record-would-stall-Conftest <tmp>/tests-pass-but-a-record-would-stall-Conftest/claims/new.json --json",
+            "exit_code": 1,
+            "expected": 1
+          }
+        ],
+        "rejected": {
+          "tests pass, but Semgrep is missing": [
+            "E_CHECK_BLOCKED",
+            "E_COMMAND_FAILED",
+            "E_TOOL_UNAVAILABLE"
+          ],
+          "tests pass, but the tools cannot be isolated": [
+            "E_CHECK_MISSING",
+            "E_TOOL_UNAVAILABLE"
+          ],
+          "tests pass, but there is a secret": [
+            "E_COMMAND_FAILED",
+            "E_POLICY",
+            "E_SECRET"
+          ],
+          "tests pass, but the code is vulnerable": [
+            "E_COMMAND_FAILED",
+            "E_FINDING",
+            "E_POLICY"
+          ],
+          "good code": [],
+          "no enforcement evidence": [
+            "E_CHECK_MISSING"
+          ],
+          "other numbers claimed": [
+            "E_CONTRADICTION"
+          ],
+          "edited report": [
+            "E_CHECK_MISSING",
+            "E_NO_EVIDENCE"
+          ],
+          "report of a run on staged files": [
+            "E_NO_EVIDENCE"
+          ],
+          "made with other policies": [
+            "E_STALE"
+          ],
+          "run with network access": [
+            "E_CONTRADICTION",
+            "E_NOT_ISOLATED"
+          ],
+          "code changed afterwards": [
+            "E_STALE"
+          ],
+          "tests pass, but a record would stall Conftest": [
+            "E_COMMAND_FAILED",
+            "E_INPUT_REFUSED"
+          ]
+        }
+      },
+      "finished_at": "2026-12-29T20:08:24+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC14",
+      "task_id": "3A.8",
+      "check": "licensing",
+      "description": "Each license is the recorded one, the notices name version and holder, the licenses of the locked Python packages are reviewed ones, the only Semgrep rules in the repository are its own, no upstream file is copied into it, and a planted copy is reported.",
+      "started_at": "2026-12-29T20:08:15+00:00",
+      "status": "PASS",
+      "command": "compare licenses and notices with the pins; look for foreign rules; upstreams.py vendored",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/upstreams.py vendored --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "wheels": {
+          "MIT": 22,
+          "None": 24,
+          "Apache-2.0 OR BSD-2-Clause": 2,
+          "BSD-3-Clause": 10,
+          "Apache-2.0": 15,
+          "LGPL-2.1-or-later": 1,
+          "BSD-2-Clause": 2,
+          "MIT-0": 1,
+          "MIT OR Apache-2.0": 1,
+          "Apache-2.0 OR BSD-3-Clause": 1,
+          "PSF-2.0": 1
+        },
+        "without_expression": [
+          "PyYAML",
+          "boltons",
+          "certifi",
+          "cfgv",
+          "charset-normalizer",
+          "colorama",
+          "distlib",
+          "exceptiongroup",
+          "face",
+          "glom",
+          "h11",
+          "httpx-sse",
+          "identify",
+          "markdown-it-py",
+          "mcp",
+          "mdurl",
+          "nodeenv",
+          "peewee",
+          "pre_commit",
+          "protobuf",
+          "requests",
+          "rich",
+          "ruamel.yaml",
+          "semantic-version"
+        ],
+        "rules": 15,
+        "planted_copy": [
+          "COPIED: hook.sh is ENF-14 venv/lib/python3.14/site-packages/pre_commit/resources/hook-tmpl, with no entry under copied_into_repository"
+        ]
+      },
+      "finished_at": "2026-12-29T20:08:59+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC15",
+      "task_id": "3A.8",
+      "check": "registry_accurate",
+      "description": "The registry is valid. The four integrations claim INTEGRATED and NOT_RUN with this phase's evidence for every step, and every other entry is unchanged since the Phase 2B merge.",
+      "started_at": "2026-12-29T20:08:59+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/validate_inventory.py; compare the entries with the Phase 3A scope",
+      "exit_code": 0,
+      "details": {
+        "commands": [
+          {
+            "command": "python3 scripts/validate_inventory.py",
+            "exit_code": 0,
+            "expected": 0
+          }
+        ],
+        "statuses": {
+          "INTEGRATED": 17,
+          "INVENTORIED": 4
+        }
+      },
+      "finished_at": "2026-12-29T20:08:59+00:00"
+    },
+    {
+      "requirement_id": "P3A-AC16",
+      "task_id": "3A.9",
+      "check": "unit_tests",
+      "description": "Every defined unit test runs and passes. Each test module has a clean summary of its own, and none is skipped.",
+      "started_at": "2026-12-29T20:14:07+00:00",
+      "status": "PASS",
+      "command": "python3 -m unittest -v MODULE, for every module in tests/",
+      "exit_code": 0,
+      "details": {
+        "counts": {
+          "ran": 606,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "passed": 606,
+          "modules": 23,
+          "defined": 606
+        }
+      },
+      "finished_at": "2026-12-29T20:14:49+00:00",
+      "artifact": "verification/evidence/phase-3a/logs/unit_tests.log"
+    },
+    {
+      "requirement_id": "P3A-AC17",
+      "task_id": "3A.9",
+      "check": "fault_injection",
+      "description": "For every listed fault, which disables one check, the tests fail by assertion. This covers the listed faults only.",
+      "started_at": "2026-12-29T20:14:49+00:00",
+      "status": "PASS",
+      "command": "python3 scripts/fault_inject.py",
+      "exit_code": 0,
+      "details": {
+        "detected": "297",
+        "injected": "297"
+      },
+      "finished_at": "2026-12-29T20:22:57+00:00",
+      "artifact": "verification/evidence/phase-3a/logs/fault_injection.log"
+    },
+    {
+      "requirement_id": "P3A-AC18",
+      "task_id": "3A.9",
+      "check": "global_config_unchanged",
+      "description": "The configuration outside the repository that is compared, including the places the four tools write to by default, and this repository's own Git hooks and configuration are the same before and after the run, and the enforcement hook is not installed in this repository.",
+      "started_at": "2026-12-29T20:22:57+00:00",
+      "status": "PASS",
+      "command": "compare configuration outside the repository, and its hooks, before and after this run",
+      "exit_code": 0,
+      "details": {
+        "compared": [
+          "Docker containers",
+          "Docker images",
+          "Docker networks",
+          "Docker volumes",
+          "configuration of this repository",
+          "enforcement hook in this repository",
+          "global npm packages",
+          "hooks of this repository",
+          "~/.agents",
+          "~/.cache/ms-playwright",
+          "~/.cache/ms-playwright-go",
+          "~/.cache/pre-commit",
+          "~/.cache/schemathesis",
+          "~/.claude.json MCP servers",
+          "~/.claude/agents",
+          "~/.claude/commands",
+          "~/.claude/gsd-core",
+          "~/.claude/hooks",
+          "~/.claude/plugins/installed_plugins.json",
+          "~/.claude/plugins/known_marketplaces.json",
+          "~/.claude/settings.json",
+          "~/.claude/skills",
+          "~/.codex/config.toml",
+          "~/.config/NuGet",
+          "~/.config/git/config",
+          "~/.config/opencode/opencode.json",
+          "~/.config/openspec",
+          "~/.config/pre-commit",
+          "~/.config/schemathesis",
+          "~/.config/semgrep",
+          "~/.config/specify",
+          "~/.conftest",
+          "~/.cursor/mcp.json",
+          "~/.docker/config.json",
+          "~/.docker/daemon.json",
+          "~/.dotnet",
+          "~/.gemini/settings.json",
+          "~/.gitconfig",
+          "~/.gitleaks.toml",
+          "~/.hypothesis",
+          "~/.local/bin",
+          "~/.local/share/NuGet",
+          "~/.local/share/openspec",
+          "~/.npmrc",
+          "~/.nuget",
+          "~/.nuget/packages",
+          "~/.schemathesis",
+          "~/.schemathesis.toml",
+          "~/.semgrep",
+          "~/.semgrepconfig",
+          "~/.semgrepconfig.yml",
+          "~/.specify",
+          "~/.stryker-tmp",
+          "~/.templateengine",
+          "~/.testcontainers.properties"
+        ]
+      },
+      "finished_at": "2026-12-29T20:22:58+00:00"
+    }
+  ],
+  "artifacts": {
+    "verification/evidence/phase-3a/logs/fault_injection.log": "f93a8fb60c5d2ae1f14e4f815700620b7e68a63ee0c321185a2089d0a5eaca8a",
+    "verification/evidence/phase-3a/logs/unit_tests.log": "4b27fc9ba4b02e6834a2691abc15252237ce4866b85c511651c1f63d18c72812",
+    "verification/evidence/phase-3a/registry/ENF-14-CONFIGURED.json": "bc2b8fdc537a7cc8ae7112af8f39606328388f99f228224e9545b02171e1e0ba",
+    "verification/evidence/phase-3a/registry/ENF-14-INTEGRATED.json": "ef10649f4b56a12a5eb90f6516bf1beace0cd16e6edc850cd0350c8d6ec86bc4",
+    "verification/evidence/phase-3a/registry/ENF-14-PLANNED.json": "07933c9196970140cc98fdd4f2c176b6d9f61d1d32fac7bf9d2bb13a60e40408",
+    "verification/evidence/phase-3a/registry/ENF-14-RESEARCHED.json": "9a78a135f69805d1c8cc3a1648ddb0963acfdb07ac450066e44f573802f194f8",
+    "verification/evidence/phase-3a/registry/ENF-17-CONFIGURED.json": "4c5b6433d122226e6ea0824eaed0ff4afb52c8ae7621345cb0f1052adc743079",
+    "verification/evidence/phase-3a/registry/ENF-17-INTEGRATED.json": "7e881f676ce32b01d5eb6056d45cceeee17ab700c218450a1628636a8652d536",
+    "verification/evidence/phase-3a/registry/ENF-17-PLANNED.json": "48207953ef98f0c542a6a5066df7d47ad22a62cb79fc2ae576f03996373836c7",
+    "verification/evidence/phase-3a/registry/ENF-17-RESEARCHED.json": "93284aa15f1a8d59719c47e2e1ba45a8d1b599fb4d7c54b6d87a6b2e8721ed80",
+    "verification/evidence/phase-3a/registry/ENF-18-CONFIGURED.json": "77b6ef21a2f39e4e26a4ae8861ea9ad493bf7b422ce2acb57f617fa80b79a1cb",
+    "verification/evidence/phase-3a/registry/ENF-18-INTEGRATED.json": "3d901e3822d1f64c7985af1d4b336dcb8a53317b3602b5048ffa7427a0f183ef",
+    "verification/evidence/phase-3a/registry/ENF-18-PLANNED.json": "aaf602f216be39534f92749089a5e91f30943c2529829c97bcbd419d22af64ac",
+    "verification/evidence/phase-3a/registry/ENF-18-RESEARCHED.json": "73f6549f9400b14a066f9475205c4bedb98658956017d0de901b7743c9ac7acd",
+    "verification/evidence/phase-3a/registry/ENF-19-CONFIGURED.json": "a3949b7ea8a7fd94fd889014d9f0405bef7b8ba358df41c9823484eb7d3e84ea",
+    "verification/evidence/phase-3a/registry/ENF-19-INTEGRATED.json": "31d13445a3468319cd7b4f4ac3867d652a678dbf4a873cb93868316248f70b70",
+    "verification/evidence/phase-3a/registry/ENF-19-PLANNED.json": "af7fdd343484e33bffc908f89d3c509dfefc7b9de977cd3bdcb1286efb6d022a",
+    "verification/evidence/phase-3a/registry/ENF-19-RESEARCHED.json": "9abf0bf483920aa9de5ea139e46bbffcc3c7c0f72b82805df6eeb36f26414856"
+  },
+  "summary": {
+    "PASS": 18
+  },
+  "verdict": "VERIFIED_PASS",
+  "scope": "ENF-14, ENF-17, ENF-18 and ENF-19, and the guarantees of Phases 0, 1 and 2 that still apply.",
+  "limitations": [
+    "Verifier, adapters, rules, policies and samples share an author; this is not independent verification.",
+    "Evidence is not tamper-proof.",
+    "Everything runs locally. A local hook can be passed by, and nothing here runs in CI.",
+    "Policies judge what files say, not whether a record is genuine.",
+    "Static analysis finds the listed patterns. No finding does not mean that there is no vulnerability.",
+    "Secret scanning is not comprehensive.",
+    "Only the platform named here was tested."
+  ],
+  "human_approval": null
+}

@@ -5,9 +5,9 @@
     upstreams.py verify   --cache DIR [ID ...]   is each pinned upstream present and unaltered?
     upstreams.py vendored --cache DIR            is any repository file a verbatim upstream file?
 
-The pins are in the upstreams.lock.json of each group: 01-ai-governance/integrations/ (Phase 1) and
+The pins are in the upstreams.lock.json of each group: 01-ai-governance/integrations/ (Phase 1),
 02-testing-and-validation/integrations/ (Phase 2A in upstreams.lock.json, Phase 2B in
-upstreams-2b.lock.json). Git upstreams are cloned
+upstreams-2b.lock.json) and 03-independent-enforcement/integrations/ (Phase 3A). Git upstreams are cloned
 and checked out at their pinned commit; the pinned files are compared by Git blob id. npm
 packages (Context7, GSD Core, OpenSpec) are installed from a committed package-lock.json with
 install scripts disabled, an empty npm user configuration and a cache inside DIR; an entry with
@@ -18,8 +18,9 @@ only, every file checked against its SHA-256, with pip's own configuration ignor
 before they are unpacked, and the packages of a committed packages.lock.json. A browser (Playwright) is
 the official archive, checked against a SHA-512. The nuget entry (Testcontainers) is restored from a
 committed packages.lock.json with the SDK of the dotnet entry, and its service images are pulled by
-digest, which moves no tag. Nothing is written inside this repository, to global configuration, to the global npm prefix or to the
-user's Python site.
+digest, which moves no tag. A binary entry (Conftest, Gitleaks) is the official release archive, checked
+against the SHA-256 its project publishes before it is unpacked. Nothing is written inside this
+repository, to global configuration, to the global npm prefix or to the user's Python site.
 
 Exit codes: 0 all verified (vendored: nothing copied without a notice), 1 a problem,
 2 unusable lock, arguments or tools.
@@ -44,7 +45,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = "01-ai-governance/integrations/upstreams.lock.json"
 LOCKS = {"governance": LOCK, "testing": "02-testing-and-validation/integrations/upstreams.lock.json",
-         "live": "02-testing-and-validation/integrations/upstreams-2b.lock.json"}
+         "live": "02-testing-and-validation/integrations/upstreams-2b.lock.json",
+         "enforcement": "03-independent-enforcement/integrations/upstreams.lock.json"}
 SMALL = 64  # files shorter than this are too generic to count as copied material
 
 
@@ -90,6 +92,9 @@ def fetch(cache, ids, lock, root=ROOT):
         if entry["kind"] == "nuget":
             results[upstream] = fetch_nuget(entry, dest, root)
             continue
+        if entry["kind"] == "binary":
+            results[upstream] = fetch_binary(entry, dest)
+            continue
         if entry["kind"] == "git":
             steps = [] if (dest / ".git").is_dir() else [
                 ("git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", entry["url"], str(dest))]
@@ -122,9 +127,9 @@ def fetch(cache, ids, lock, root=ROOT):
     return results
 
 
-def download(url, sha512, target):
+def download(url, pinned, target, algorithm="sha512"):
     """Save a file only if it is the pinned one. Returns a problem or None."""
-    digest, partial = hashlib.sha512(), target.with_suffix(".partial")
+    digest, partial = hashlib.new(algorithm), target.with_suffix(".partial")
     try:
         with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as handle:
             while chunk := response.read(1 << 20):
@@ -132,9 +137,9 @@ def download(url, sha512, target):
                 handle.write(chunk)
     except OSError as exc:
         return f"{url} could not be downloaded ({type(exc).__name__})"
-    if digest.hexdigest() != sha512:
+    if digest.hexdigest() != pinned:
         partial.unlink()
-        return f"{url} is not the pinned file (SHA-512 differs)"
+        return f"{url} is not the pinned file ({algorithm.upper().replace('SHA', 'SHA-')} differs)"
     partial.replace(target)
     return None
 
@@ -218,6 +223,28 @@ def fetch_browser(browser, dest):
     unpacked.rename(target)
     archive.unlink()
     return []
+
+
+def fetch_binary(entry, dest):
+    """Unpack the pinned release archive. It is replaced as a whole, so nothing of an earlier version stays."""
+    dest.mkdir(parents=True, exist_ok=True)
+    archive, unpacked = dest / "release.archive", dest / "release.unpacking"
+    problem = download(entry["archive"]["url"], entry["archive"]["sha256"], archive, "sha256")
+    if problem:
+        return [problem]
+    shutil.rmtree(unpacked, ignore_errors=True)
+    with tarfile.open(archive) as bundle:
+        bundle.extractall(unpacked, filter="data")
+    shutil.rmtree(dest / "bin", ignore_errors=True)
+    unpacked.rename(dest / "bin")
+    archive.unlink()
+    return []
+
+
+def verify_binary(entry, dest):
+    if not (dest / "bin").is_dir():
+        return ["MISSING: not fetched (run upstreams.py fetch)"]
+    return altered_files(dest / "bin", entry["files"])
 
 
 def verify_browser(browser, dest):
@@ -393,7 +420,8 @@ def verify(cache, ids, lock, root=ROOT):
     """Return {id: problems}. An empty list means present at the pin and unaltered."""
     cache = Path(cache).resolve()
     checks = {"git": verify_git, "npm": lambda e, d: verify_npm(e, d, root), "pip": lambda e, d: verify_pip(e, d, root),
-              "dotnet": lambda e, d: verify_dotnet(e, d, root), "nuget": lambda e, d: verify_nuget(e, d, root)}
+              "dotnet": lambda e, d: verify_dotnet(e, d, root), "nuget": lambda e, d: verify_nuget(e, d, root),
+              "binary": verify_binary}
     return {upstream: checks[lock["upstreams"][upstream]["kind"]](lock["upstreams"][upstream], cache / upstream)
             for upstream in ids}
 
@@ -413,7 +441,8 @@ def upstream_blobs(cache, lock):
                 if kind == "blob" and size != "-" and int(size) >= SMALL:
                     blobs[blob] = f"{upstream} {name}"
         else:
-            modules = {"pip": site_packages(dest), "npm": dest / "node_modules", "dotnet": dest / "tool", "nuget": dest / "packages"}[entry["kind"]]
+            modules = {"pip": site_packages(dest), "npm": dest / "node_modules", "dotnet": dest / "tool", "nuget": dest / "packages",
+                       "binary": dest / "bin"}[entry["kind"]]
             if modules is None or not modules.is_dir():
                 raise Unusable(f"{upstream}: not fetched")
             for path in modules.rglob("*"):
