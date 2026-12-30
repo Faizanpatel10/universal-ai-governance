@@ -1,0 +1,19 @@
+{
+  "subject": "ENF-15",
+  "supports": "INTEGRATED",
+  "command": "python3 scripts/verify_phase3b.py --cache DIR --only runner",
+  "commit": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
+  "tree_digest": "791354537a407da2108894d1cad87c7f5a0f47a527882b579ececa2e229fdfda",
+  "timestamp": "2026-12-30T18:10:17+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "version": [
+    "2.339.1",
+    "2c08e0f25a4a47d58d3b7a04f70bb13cd84861e6"
+  ],
+  "checks": {
+    "P3B-AC06": "PASS"
+  },
+  "scope": "The files with this tree digest, built on this commit. Details are in verification/evidence/phase-3b/record.json.",
+  "limitations": "Written by the verifier in this repository, which shares an author with the code. Shown locally only."
+}

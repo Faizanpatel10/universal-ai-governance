@@ -1,15 +1,15 @@
 # GOV-06 OpenSpec
 
-**Status:** `INTEGRATED` in Phase 1B. Phase 1 was closed out on 2026-12-28 with the machine verdict `PARTIAL`; marking it `VERIFIED` is a separate owner decision. Each check's current result is in `verification/evidence/phase-1b/record.json`.
+**Status:** `INTEGRATED` in Phase 1B. Phase 1 was closed out on 2026-12-28 with the machine verdict `PARTIAL`; marking it `VERIFIED` is a separate owner decision. Each check's current result is in `verification/evidence/phase-1b/record.json`. That record describes 2.4.2; the checks repeated for 2.5.0 are in `verification/evidence/remediation-2026-12-30/record.json`.
 
 | | |
 |---|---|
 | Upstream | [OpenSpec](https://github.com/Fission-AI/OpenSpec), change proposals and spec deltas for existing projects |
-| Pin | release `v2.4.2` (2026-12-21), commit `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`; npm `@fission-ai/openspec` 2.4.2 (integrity and file hashes in `../upstreams.lock.json`) |
+| Pin | release `v2.5.0` (2026-12-29), commit `7c853de78c51fc31a2728296f38eae754b9798d5`; npm `@fission-ai/openspec` 2.5.0 (integrity and file hashes in `../upstreams.lock.json`) |
 | License | MIT, "Copyright (c) 2025 FISSION AI INC". Nothing from it is copied into this repository. |
 | Cost and service | Free CLI. No account needed. Telemetry to a hosted service is **on by default upstream**; UAG turns it off per run (see *Network and data*). |
-| Runtime | Upstream requires Node.js 22.20 or later. Tested here only on Linux x86-64 with Node 24; any other platform or version is unverified. 66 packages locked in `runtime/package-lock.json`, none with an install script |
-| Observed | 2026-12-27 |
+| Runtime | Upstream requires Node.js 22.20 or later. Tested here only on Linux x86-64 with Node 24; any other platform or version is unverified. 60 packages locked in `runtime/package-lock.json`, none with an install script |
+| Observed | 2026-12-27 with 2.4.2; the checks that OpenSpec affects were repeated on 2026-12-30 with 2.5.0 |
 
 ## What is integrated
 
@@ -64,7 +64,15 @@ Observed with the planted-marker capture in `verify_phase1b.py` (criterion `offl
 
 **Enforcement boundary.** UAG's configuration applies where UAG runs the tool: in `scripts/verify_phase1b.py`, and where an agent follows the UAG instructions. Running the upstream tool directly, or from another environment, is outside that boundary, and nothing in UAG stops it. OpenSpec's own default sends telemetry, so OpenSpec run without these variables sends it.
 
-Dependencies: the 66 installed packages declare MIT, ISC, BlueOak-1.0.0 or BSD-3-Clause (package metadata, 2026-12-27).
+Dependencies: the 60 installed packages declare MIT, ISC, BlueOak-1.0.0 or BSD-3-Clause (package metadata, 2026-12-30).
+
+## Upgrade of 2026-12-30
+
+2.4.2 locked `tar` 7.5.24, for which Trivy reported 33 findings, 21 of them High. 2.5.0 locks `tar` 8.2.3. Trivy and `npm audit` found nothing in the new tree, at any severity.
+
+- **Origin:** the package's hash equals the registry's and the subject of its SLSA provenance, which names the commit above. All 60 packages have a valid registry signature, 27 also an attestation. The Git tag itself is not signed.
+- **Difference:** 26 files, read in full: editing of YAML files, a field `trackingFiles` in `instructions apply --json`, and templates. Telemetry and version check are byte for byte the same.
+- `examples/openspec-demo/` was made with 2.4.2 and stays as it was. 2.5.0 validates and archives it.
 
 ## Conflicts and overlap
 

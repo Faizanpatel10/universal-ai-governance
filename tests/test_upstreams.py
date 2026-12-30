@@ -405,7 +405,7 @@ class RealLockTests(unittest.TestCase):
                 self.assertRegex(entry["version"], r"^\d+\.\d+\.\d+$")
                 self.assertTrue(entry["files"])
         self.assertEqual(sorted(upstreams.load_all()["upstreams"]),
-                         ["ENF-14", "ENF-17", "ENF-18", "ENF-19"] + [f"GOV-{n:02d}" for n in range(1, 7)]
+                         [f"ENF-{n}" for n in range(14, 22)] + [f"GOV-{n:02d}" for n in range(1, 7)]
                          + [f"TEST-{n:02d}" for n in range(7, 14)])
 
     def test_the_live_lock_pins_the_three_phase_2b_tools_and_what_they_run(self):
@@ -419,7 +419,22 @@ class RealLockTests(unittest.TestCase):
         self.assertRegex(lock["TEST-11"]["browser"]["sha512"], r"^[0-9a-f]{128}$")
         self.assertTrue(lock["TEST-12"]["images"])
         for image in lock["TEST-12"]["images"]:
-            self.assertRegex(image, r"^[a-z]+@sha256:[0-9a-f]{64}$")
+            self.assertRegex(image, r"^[a-z][a-z./]*@sha256:[0-9a-f]{64}$")
+
+    def test_the_supply_lock_pins_the_four_phase_3b_tools_and_what_they_run(self):
+        lock = upstreams.load_lock(group="supply")["upstreams"]
+        self.assertEqual({k: (v["kind"], v["license"]) for k, v in lock.items()},
+                         {"ENF-15": ("binary", "MIT"), "ENF-16": ("binary", "MIT"), "ENF-20": ("binary", "Apache-2.0"), "ENF-21": ("npm", "MIT")})
+        for upstream, entry in lock.items():
+            with self.subTest(upstream=upstream):
+                self.assertRegex(entry["source_commit"], r"^[0-9a-f]{40}$")
+                self.assertRegex(entry["version"], r"^\d+\.\d+\.\d+$")
+                self.assertTrue(entry["files"])
+                if entry["kind"] == "binary":
+                    self.assertIn(entry["version"], entry["archive"]["url"])
+                    self.assertRegex(entry["archive"]["sha256"], r"^[0-9a-f]{64}$")
+        for image in lock["ENF-16"]["images"] + lock["ENF-20"]["images"]:
+            self.assertRegex(image, r"^[a-z][a-z./]*@sha256:[0-9a-f]{64}$")
 
     def test_the_enforcement_lock_pins_the_four_phase_3a_tools(self):
         lock = upstreams.load_lock(group="enforcement")

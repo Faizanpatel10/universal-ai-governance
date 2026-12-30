@@ -28,7 +28,7 @@ Fifteen original rules in `03-independent-enforcement/rules/security.yaml`, five
 
 ## What the adapter changes
 
-- `nosemgrep` comments, a project's `.semgrepignore` and Semgrep's default ignore list, which leaves out `tests/`, have no effect. An exception goes in `uag-profile.json`: one rule, one file, one exact source line.
+- `nosemgrep` comments, a project's `.semgrepignore` and Semgrep's default ignore list, which leaves out `tests/`, have no effect. Neither has a `.git` in a directory above the scan. An exception goes in `uag-profile.json`: one rule, one file, one exact source line.
 - A file that cannot be parsed, a scan error and an unscanned file are `BLOCKED`, not clean.
 - The report keeps rule, file and line, never the source text, because that could be a credential.
 

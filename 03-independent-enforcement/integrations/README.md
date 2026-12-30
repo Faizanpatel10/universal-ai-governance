@@ -1,6 +1,15 @@
 # Independent enforcement integrations
 
-Phase 3A: four tools that run locally and whose result a completion claim cannot override. **Local checks are not independent enforcement**: whoever can write to the repository can change or skip them. CI and branch protection are Phase 3B and do not exist yet.
+Phase 3A: four tools that run locally and whose result a completion claim cannot override. **Local checks are not independent enforcement**: whoever can write to the repository can change or skip them. Phase 3B adds four tools and [CI](../ci/README.md), which is written but has not run on GitHub.
+
+| Phase 3B | Tool | Used by |
+|---|---|---|
+| vulnerable dependencies, misconfigurations, images | [Trivy](trivy/README.md) | `scripts/supply_chain.py` |
+| statements of an agent against the records | [Promptfoo](promptfoo/README.md) | `scripts/ai_evaluation.py` |
+| running jobs | [GitHub Actions Runner](actions-runner/README.md) | GitHub; `scripts/runner_check.py` checks the pinned one |
+| rehearsing a workflow locally | [Act](act/README.md) | `scripts/local_ci.py` |
+
+The rest of this page is about the four of Phase 3A:
 
 | Check | Tool | Looks at |
 |---|---|---|

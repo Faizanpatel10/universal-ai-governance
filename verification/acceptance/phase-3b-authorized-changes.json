@@ -1,0 +1,123 @@
+{
+  "schema": "uag-authorized-changes/1",
+  "note": "The only changes to files and registry entries of earlier phases that P3B-AC02 and P3B-AC19 accept. Authorized by the owner's two directives of 2026-12-30 on remediation. SHA-256 of each file, null where it did not exist; for a registry entry, of its JSON with sorted keys. The hash of this list is fixed in scripts/verify_phase3b.py.",
+  "base": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
+  "files": [
+    {
+      "path": "01-ai-governance/integrations/upstreams.lock.json",
+      "before": "d91ed4a84df18d4e4acd1e5e84641fea90b00f2104f087a3946b6bf88df6cda1",
+      "after": "e4287f5a9d678e1e4278898149c60b545c87d658b75e30f72081591053a486ec",
+      "reason": "GOV-06: OpenSpec 2.4.2 to 2.5.0"
+    },
+    {
+      "path": "02-testing-and-validation/integrations/upstreams-2b.lock.json",
+      "before": "0cba01c34c47dc3dfed9759f0b10521b553a7c1d76bd1523e423955cc33af39d",
+      "after": "370ee038ff5b8985bb468deae5bea466101f8fc3d1c4637b48815ab2556cc143",
+      "reason": "TEST-12: service image replaced by Chainguard's PostgreSQL 19"
+    },
+    {
+      "path": "examples/integration-validation/service/StockLedger.Tests/Database.cs",
+      "before": "fef313bb060c082b16e9bfd4666d5fb26ccbd4b9545301aa7e5a651dd196115c",
+      "after": "01aa7c0226200bcd1fded43d6621a615ead7bda0d8b177a37b988718b73ee462",
+      "reason": "starts the new image"
+    },
+    {
+      "path": "examples/integration-validation/service/StockLedger.Tests/LedgerTests.cs",
+      "before": "92d4e0d5d1fef56f71b2d371892c39b9c80aed9fb71cd8825ce0de6f1d8b1a7e",
+      "after": "c86c236c4e7461fb6d17356505f0e0c69959620b6262007ad339cf9fd7333fd4",
+      "reason": "expects server version 19 instead of 17"
+    },
+    {
+      "path": "examples/integration-validation/service/claims/STOCK-1.json",
+      "before": "12d616b355c5fa1d6dd4abfb88dcd8082434feb78cadcb13a1c65cdfeb0897f6",
+      "after": "1575fda056646d644c49414ff648571d3f56e2633fdf6b3d02e9559047218d93",
+      "reason": "cites the successor record"
+    },
+    {
+      "path": "examples/integration-validation/service/records/containers-STOCK-1-pg19.json",
+      "before": null,
+      "after": "5be04d618b54ea259932062ccfbef5ea20e1138bca422d3b45819a5082f7b9f9",
+      "reason": "new: successor record made with PostgreSQL 19"
+    },
+    {
+      "path": "examples/integration-validation/service/records/containers-STOCK-1-pg19.log",
+      "before": null,
+      "after": "70b8fde8515e1a9eacb50a21f84343d3f91d73f7cb6e06a45df4c4e0a897a934",
+      "reason": "new: successor record made with PostgreSQL 19"
+    },
+    {
+      "path": "examples/integration-validation/service/records/containers-STOCK-1-pg19.report.json",
+      "before": null,
+      "after": "b1070a7916f07c767101d5685ede285954af635907f662c4383392ae089268eb",
+      "reason": "new: successor record made with PostgreSQL 19"
+    },
+    {
+      "path": "examples/integration-validation/service/uag-profile.json",
+      "before": "0add8bf29c9c71f2ed0401b689faceabd408076fb232af7386270dececdcca26",
+      "after": "1e716c74214ea7a5475f6fa95dc9a4ea85e57db49452401346af76a08f6fb98b",
+      "reason": "names the new image"
+    },
+    {
+      "path": "examples/test-integrity/javascript/claims/PARCEL-1.json",
+      "before": "30c3072ac2dbcc5bc02cf701fb38332665720212655548c5b4dc6f07caabd4ea",
+      "after": "359838018f601110b76eaf0733460bf843c9b8b7e9c2fc2b27f564f19c505ffa",
+      "reason": "cites the successor records"
+    },
+    {
+      "path": "examples/test-integrity/javascript/package-lock.json",
+      "before": null,
+      "after": "de185ba6db954354b29440aa03ce48c88e294bb34db825e9a7e4a2cde117bb63",
+      "reason": "new: lock file, so that the dependencies can be assessed"
+    },
+    {
+      "path": "examples/test-integrity/javascript/records/mutation-PARCEL-1-locked.json",
+      "before": null,
+      "after": "6c73fc7486e3b40e479d8479e585d885f591e629fd9f3cd634eba5e9f6f0e355",
+      "reason": "new: successor record made with the lock file"
+    },
+    {
+      "path": "examples/test-integrity/javascript/records/mutation-PARCEL-1-locked.log",
+      "before": null,
+      "after": "230c8f9fbfc1392ff37616aead15e9a425f6ef4ef4f269c3503264c5006595d3",
+      "reason": "new: successor record made with the lock file"
+    },
+    {
+      "path": "examples/test-integrity/javascript/records/mutation-PARCEL-1-locked.report.json",
+      "before": null,
+      "after": "cd68900aab66c059cdcc0ef80fac4fc509cb839502667e60c9ce05c4c8f306e8",
+      "reason": "new: successor record made with the lock file"
+    },
+    {
+      "path": "examples/test-integrity/javascript/records/tests-PARCEL-1-locked.json",
+      "before": null,
+      "after": "7593c6ee23b9412ee851aadf82af92846751c371d8f05b8a4892490bee571649",
+      "reason": "new: successor record made with the lock file"
+    },
+    {
+      "path": "examples/test-integrity/javascript/records/tests-PARCEL-1-locked.log",
+      "before": null,
+      "after": "d7373adf1e53d2ea74b8cd3d55fc80b138b14b91f75a3efbb1accdd5e8f7cf41",
+      "reason": "new: successor record made with the lock file"
+    },
+    {
+      "path": "examples/test-integrity/javascript/records/tests-PARCEL-1-locked.report.json",
+      "before": null,
+      "after": "f8047e1a4f037b801c08b38372957afe95222ae2ea2406c547bc5fee12bfa5bc",
+      "reason": "new: successor record made with the lock file"
+    }
+  ],
+  "registry": [
+    {
+      "id": "GOV-06",
+      "before": "bebc764b67e125671830b807fd83b857b958a0866274c7041d76db94eb9943a5",
+      "after": "959b05182634a116d89218291a33b40a8b87a3b8828d48db759ddb48f7ca4214",
+      "reason": "version pin, dated notes and added evidence for OpenSpec 2.5.0"
+    },
+    {
+      "id": "TEST-12",
+      "before": "7b5b527c9718082902f269bbd0476b8668afe9b0a49430d90cf02a5183e7a76f",
+      "after": "5d0260483c1c73a734d1a8d9e0b597c797a90c0f93762594abcc1dc0d7ab3840",
+      "reason": "dated notes and added evidence for the new service image"
+    }
+  ]
+}

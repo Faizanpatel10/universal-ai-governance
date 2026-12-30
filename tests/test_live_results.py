@@ -17,7 +17,15 @@ import test_results as tr  # noqa: E402
 
 SAMPLES = ROOT / "examples" / "integration-validation"
 CASES = {"browser": ("web", "SEATS-1"), "containers": ("service", "STOCK-1"), "api": ("api", "QUOTE-1")}
-REPORTS = {form: json.loads((SAMPLES / folder / f"records/{form}-{claim}.report.json").read_text(encoding="utf-8"))
+
+
+def cited(folder, claim):
+    """The report behind the record that the sample's claim cites."""
+    record = json.loads((SAMPLES / folder / f"claims/{claim}.json").read_text(encoding="utf-8"))["evidence"][0]
+    return json.loads((SAMPLES / folder / record.replace(".json", ".report.json")).read_text(encoding="utf-8"))
+
+
+REPORTS = {form: cited(folder, claim)
            for form, (folder, claim) in CASES.items()}
 POLICIES = {form: json.loads((SAMPLES / folder / "uag-profile.json").read_text(encoding="utf-8"))["testing"][form]
             for form, (folder, _) in CASES.items()}

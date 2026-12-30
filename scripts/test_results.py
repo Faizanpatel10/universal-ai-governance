@@ -13,7 +13,8 @@ Reports written by test_integrity.py around a tool's own output:
   properties     what Hypothesis executed, from its observability callback
 
 and by live_validation.py, judged in live_results.py: browser, containers, api. The report of
-enforce.py, enforcement, is judged in enforcement_results.py.
+enforce.py, enforcement, is judged in enforcement_results.py, that of supply_chain.py, supply_chain, in
+supply_chain_results.py, and that of ai_evaluation.py, ai_evaluation, in ai_evaluation_results.py.
 
 Nothing else is supported. An unknown format or a file that is not in the named format raises
 Unsupported; it is never read as "no failures". unittest's text output stays in check_completion.py.
@@ -26,12 +27,15 @@ equivalent, or of a timeout, in uag-profile.json; the counts still show it as wh
 Limits: this reads what a tool reported. It cannot tell a genuine report from a forged one, and a
 review saying that a mutant is equivalent is a person's or agent's judgement that nothing checks.
 """
+import importlib
 import json
 import xml.etree.ElementTree as ET
 from collections import Counter
 
 TEST_FORMATS = ("pytest-junit", "mocha-json", "vstest-trx")
-REPORT_FORMATS = ("mutation", "properties", "browser", "containers", "api", "enforcement")
+REPORT_FORMATS = ("mutation", "properties", "browser", "containers", "api", "enforcement", "supply_chain", "ai_evaluation")
+# Checks that have a section of their own in the profile, and the module that reads and judges it.
+PROFILE_CHECKS = {"enforcement": "enforcement_results", "supply_chain": "supply_chain_results", "ai_evaluation": "ai_evaluation_results"}
 MUTATION_SCHEMA, PROPERTY_SCHEMA = "uag-mutation-report/1", "uag-property-report/1"
 PASS, FAIL, INCONCLUSIVE, BLOCKED, NOT_APPLICABLE = "PASS", "FAIL", "INCONCLUSIVE", "BLOCKED", "NOT_APPLICABLE"
 EXIT_CODES = {PASS: 0, FAIL: 1, BLOCKED: 2, INCONCLUSIVE: 3, NOT_APPLICABLE: 4}
@@ -320,16 +324,15 @@ def judge(form, text, policy):
     report = load_report(form, text)
     if form in ("mutation", "properties"):
         return {"mutation": judge_mutation, "properties": judge_properties}[form](report, policy)
-    if form == "enforcement":
-        import enforcement_results  # it imports this module
-        return enforcement_results.judge_evidence(report, policy)
+    if form in PROFILE_CHECKS:
+        return importlib.import_module(PROFILE_CHECKS[form]).judge_evidence(report, policy)  # it imports this module
     import live_results  # it imports this module
     return live_results.judge(form, report, policy)
 
 
 def report_outcomes(form, text):
     """{test id: result} of a report whose tests may be named in required_tests; {} for the others."""
-    if form in ("mutation", "properties", "enforcement"):
+    if form in ("mutation", "properties", *PROFILE_CHECKS):
         return {}
     import live_results
     return live_results.outcomes(form, load_report(form, text))

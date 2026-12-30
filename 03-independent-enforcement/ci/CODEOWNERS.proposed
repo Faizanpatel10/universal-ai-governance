@@ -1,0 +1,18 @@
+# Proposal, not active. To use it, copy it to .github/CODEOWNERS.
+# With "require review from code owners", a change to any of these needs the owner's approval.
+/.github/                       @Faizanpatel10
+/governance/                    @Faizanpatel10
+/scripts/                       @Faizanpatel10
+/tests/                         @Faizanpatel10
+/03-independent-enforcement/    @Faizanpatel10
+/verification/acceptance/       @Faizanpatel10
+/.agents/                       @Faizanpatel10
+/AGENTS.md                      @Faizanpatel10
+/CLAUDE.md                      @Faizanpatel10
+/GEMINI.md                      @Faizanpatel10
+/opencode.json                  @Faizanpatel10
+uag-profile.json                @Faizanpatel10
+requirements.json               @Faizanpatel10
+*.lock.json                     @Faizanpatel10
+package-lock.json               @Faizanpatel10
+requirements.lock               @Faizanpatel10

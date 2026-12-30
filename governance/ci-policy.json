@@ -1,0 +1,34 @@
+{
+  "schema": "uag-ci-policy/1",
+  "note": "What CI must run and who may change it. CI reads this file from the trusted revision, never from the candidate. The checks are explained in 03-independent-enforcement/ci/README.md.",
+  "owners": ["Faizanpatel10"],
+  "checks": {
+    "changes": {"timeout_minutes": 10},
+    "workflows": {"timeout_minutes": 10},
+    "profiles": {"timeout_minutes": 10, "framework": true},
+    "tests": {"timeout_minutes": 30, "command": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v", "-b"], "directory": "tests"},
+    "integration": {"timeout_minutes": 30, "runs": [
+      {"project": "examples/integration-validation/api", "script": "live_validation.py", "action": "api", "format": "api"},
+      {"project": "examples/test-integrity/python", "script": "test_integrity.py", "action": "properties", "format": "properties"},
+      {"project": "examples/test-integrity/python", "script": "test_integrity.py", "action": "mutate", "format": "mutation"}]},
+    "dependencies": {"timeout_minutes": 30},
+    "enforcement": {"timeout_minutes": 30},
+    "evaluation": {"timeout_minutes": 15},
+    "evidence": {"timeout_minutes": 10}
+  },
+  "not_in_ci": {
+    "containers": "Testcontainers needs the Docker socket, which untrusted code must not get. Run it locally.",
+    "browser": "Playwright needs Chromium's sandbox, which the restricted environment for untrusted code does not allow. Run it locally."
+  },
+  "projects": [
+    "examples/verification-demo", "examples/spec-kit-demo", "examples/openspec-demo", "examples/gsd-core-demo",
+    "examples/test-integrity/python", "examples/test-integrity/javascript", "examples/test-integrity/dotnet",
+    "examples/integration-validation/api", "examples/integration-validation/service", "examples/integration-validation/web",
+    "examples/local-enforcement/project"
+  ],
+  "protected": [
+    ".github/", "governance/", "scripts/", "03-independent-enforcement/", "verification/acceptance/",
+    ".agents/", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "opencode.json",
+    "*uag-profile.json", "*requirements.json", "*.lock.json", "*package-lock.json", "*requirements.lock"
+  ]
+}

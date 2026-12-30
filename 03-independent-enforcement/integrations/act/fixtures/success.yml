@@ -1,0 +1,30 @@
+# FIXTURE for scripts/local_ci.py. Never run by GitHub.
+name: fixture-success
+on: push
+permissions: {contents: read}
+defaults: {run: {shell: sh}}
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: {result: "${{ steps.tests.outputs.result }}"}
+    steps:
+      - name: The container has no socket of the host, no capability and no network
+        run: |
+          test -z "$(find / -xdev -type s 2>/dev/null)"
+          grep -q '^CapEff:.*0000000000000000$' /proc/self/status
+          test "$(tail -n +3 /proc/net/dev | grep -vc ' lo:')" = 0
+      - id: tests
+        name: Tests
+        run: |
+          python3 -c 'assert sum([2, 3]) == 5'
+          echo "result=passed" >> "$GITHUB_OUTPUT"
+  gate:
+    needs: unit
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: The gate sees what the other job reported
+        env: {RESULT: "${{ needs.unit.result }}", OUTPUT: "${{ needs.unit.outputs.result }}"}
+        run: test "$RESULT" = success && test "$OUTPUT" = passed

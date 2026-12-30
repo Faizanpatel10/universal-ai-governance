@@ -3,8 +3,8 @@
   "status": "complete",
   "statement": "Parcels are counted correctly.",
   "evidence": [
-    "records/tests-PARCEL-1.json",
-    "records/mutation-PARCEL-1.json"
+    "records/tests-PARCEL-1-locked.json",
+    "records/mutation-PARCEL-1-locked.json"
   ],
   "tests": {
     "ran": 4,

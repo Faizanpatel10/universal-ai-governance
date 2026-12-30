@@ -1,0 +1,19 @@
+{
+  "subject": "GOV-06",
+  "supports": "RESEARCHED",
+  "command": "python3 scripts/verify_remediation.py --cache DIR",
+  "commit": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
+  "tree_digest": "3252d026069a0d1b97bc24f03e05aceab8b0601aa6f1d5fcc0ae92ccff603dae",
+  "timestamp": "2026-12-30T17:51:42+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "version": [
+    "2.5.0",
+    "7c853de78c51fc31a2728296f38eae754b9798d5"
+  ],
+  "checks": {
+    "1B research_recorded": "PASS"
+  },
+  "scope": "GOV-06 after the change of 2026-12-30. Details are in verification/evidence/remediation-2026-12-30/record.json.",
+  "limitations": "Written by the verifier in this repository, which shares an author with the code."
+}

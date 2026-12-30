@@ -1,0 +1,42 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "PARCEL-1",
+  "command": [
+    "python3",
+    "../../../scripts/test_integrity.py",
+    "tests",
+    "--report",
+    "records/tests-PARCEL-1-locked.report.json"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-30T12:41:34.434244+00:00",
+  "finished_at": "2026-12-30T12:41:39.328435+00:00",
+  "project_digest": "da5e6b71bd64ecee2df46de83b5420cec75633a3928a1bdbb8ec893a58ee0e6a",
+  "project_digest_after": "da5e6b71bd64ecee2df46de83b5420cec75633a3928a1bdbb8ec893a58ee0e6a",
+  "log": "records/tests-PARCEL-1-locked.log",
+  "log_sha256": "d7373adf1e53d2ea74b8cd3d55fc80b138b14b91f75a3efbb1accdd5e8f7cf41",
+  "tests": {
+    "framework": "mocha-json",
+    "verdict": "OK",
+    "counts": {
+      "ran": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "PARCEL-1 parcelCount fits an exact multiple without an extra parcel": "ok",
+      "PARCEL-1 parcelCount sends nothing for an empty shipment": "ok",
+      "PARCEL-1 parcelCount opens another parcel for a single extra gram": "ok",
+      "PARCEL-1 parcelCount refuses a negative weight": "ok"
+    },
+    "contradictions": []
+  },
+  "results": {
+    "format": "mocha-json",
+    "file": "records/tests-PARCEL-1-locked.report.json",
+    "sha256": "f8047e1a4f037b801c08b38372957afe95222ae2ea2406c547bc5fee12bfa5bc"
+  }
+}

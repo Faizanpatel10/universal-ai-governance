@@ -1,0 +1,13 @@
+# PLANTED CONTROL, never a workflow of this project. scripts/ci.py passes it to Conftest with the real
+# workflows; each rule of workflows.rego must report it, or the result of the run does not count.
+on: {pull_request: {}, pull_request_target: {}, workflow_run: {workflows: [x]}}
+permissions: {contents: write}
+jobs:
+  bad:
+    runs-on: self-hosted
+    container: x
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ github.event.pull_request.title }}" --privileged
+        env: {TOKEN: "${{ secrets.TOKEN }}"}

@@ -1,18 +1,19 @@
 # Project state
 
-Last updated 2026-12-29. This file is a summary. Source code, Git history and evidence override it.
+Last updated 2026-12-30. This file is a summary. Source code, Git history and evidence override it.
 
 ## Current phase
 
-Phase 3A, local policy enforcement, static analysis and secret detection: authorized by the owner on 2026-12-29 and implemented on the branch `phase-3a/local-enforcement`, created from the Phase 2B merge. It covers ENF-14 pre-commit, ENF-17 Conftest, ENF-18 Semgrep and ENF-19 Gitleaks. The owner approved one local commit on that branch, under conditions; `git log` shows whether it exists. **Nothing from Phase 3A is pushed or merged**; both need the owner's approval.
+Phase 3B, CI, supply chain checks and evaluation of agents' statements: authorized by the owner on 2026-12-30 and implemented on the branch `phase-3b/automated-enforcement`, created from the Phase 3A merge. It covers ENF-15 GitHub Actions Runner, ENF-16 Act, ENF-20 Trivy and ENF-21 Promptfoo. **Nothing from Phase 3B is committed, pushed or merged**; each needs the owner's approval. **Phase 3 is not complete**: GitHub has not run the workflows, and branch protection is only proposed. See `verification/phase-3-assessment.md`.
 
-Phases 0, 1A, 1B, 2A and 2B are merged into `main` and on the official remote:
+Phases 0 to 3A are merged into `main` and on the official remote:
 
+- Phase 3A was committed as `b0c6763`, pushed and merged on 2026-12-30 as `d9a117ccab9d37001f4c551efdd494b1108ac1b2` (pull request 6).
 - Phase 2B was committed as `dfca28d`, pushed and merged on 2026-12-29 as `78e80f6352c566f90694e48ae667b78727198351` (pull request 5).
 - Phase 2A was committed as `6daa44e`, pushed and merged on 2026-12-28 as `1f4c11416b773b83fbad04f1f7dd12e7751c5519` (pull request 4).
 - Phase 1B was merged on 2026-12-28 as `b245f1b73cc9240a49bcc8406fef6225ae592176` (pull request 3). Phase 1 is closed out by the owner's decision of that day, with the machine verdict `PARTIAL` (P1B-AC28 is manual) and one accepted exception to roadmap criterion 12; it is not a full PASS.
 
-Phase 3B (CI, branch protection, ENF-15, ENF-16, ENF-20, ENF-21) and Phases 4 to 6 are **not authorized**.
+Phases 4 to 6 are **not authorized**.
 
 ## Approved decisions
 
@@ -33,6 +34,8 @@ Phase 3B (CI, branch protection, ENF-15, ENF-16, ENF-20, ENF-21) and Phases 4 to
 - 2026-12-29: Phase 3A authorized for ENF-14, ENF-17, ENF-18 and ENF-19 only, run locally, in disposable repositories, without uploading code and without activating branch protection. The four stay `INTEGRATED`. The directive allows an exception for the public Context7 file hash if it is restricted to that hash and its context; the owner approved the entry in `uag-profile.json` and the 18 criteria that day.
 - 2026-12-29: one local commit of Phase 3A approved, on condition that no unresolved high-risk finding affects an implemented path. The advisory review found one (GO-2026-7038 in Conftest), so nothing was committed then.
 - 2026-12-29: the owner authorized a remediation instead of accepting that risk: bounded checks of every document before Conftest, limits on its time, memory and output, and `BLOCKED` where the tools cannot be isolated from the network. One local commit is approved if all 18 criteria pass with current evidence. The 18 criteria are unchanged.
+- 2026-12-30: one commit of Phase 3A, its push and its merge through pull request 6.
+- 2026-12-30: Phase 3B authorized for ENF-15, ENF-16, ENF-20 and ENF-21 only. Not allowed: committing, pushing, merging, activating branch protection or rulesets, registering a runner or installing a service, paid API calls, and starting vulnerable containers. Advisories may not be suppressed silently.
 - From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
@@ -43,7 +46,9 @@ Phase 3B (CI, branch protection, ENF-15, ENF-16, ENF-20, ENF-21) and Phases 4 to
 - Phase 1B: the 28 criteria in `verification/acceptance/phase-1b.json`, derived by the implementing agent. The evidence record states the result of each automated one. P1B-AC28 is the owner's manual session check: the owner reported PASS (see above), and the record keeps `NOT_RUN` by design.
 - Phase 2A: the 17 criteria in `verification/acceptance/phase-2a.json`, derived by the implementing agent. The evidence record states the result of each.
 - Phase 2B: the 17 criteria in `verification/acceptance/phase-2b.json`, derived by the implementing agent. The evidence record states the result of each.
-- Phase 3A: the 18 criteria in `verification/acceptance/phase-3a.json`, derived by the implementing agent. The evidence record states the result of each. Roadmap criteria 1 and 5 of Phase 3 are covered for these four tools; 2, 3 and 4 need CI and branch protection and are not.
+- Phase 3A: the 18 criteria in `verification/acceptance/phase-3a.json`, derived by the implementing agent. The evidence record states the result of each. Roadmap criteria 1 and 5 of Phase 3 are covered for these four tools.
+- Phase 3B, **in part**: the 22 criteria in `verification/acceptance/phase-3b.json`, derived by the implementing agent. The evidence record states the result of each. P3B-AC16 and P3B-AC17 need GitHub and the owner; P3B-AC15 is `FAIL`, because `dependencies` fails on this repository and one sample there cannot be assessed.
+- The agent's assessment of Phase 3 against the five roadmap criteria: `verification/phase-3-assessment.md`.
 - The agent's assessment of Phase 2 against the five roadmap criteria: `verification/phase-2-assessment.md`.
 - The agent's assessment of Phase 1 against the 15 roadmap criteria: `verification/phase-1-assessment.md`.
 
@@ -56,7 +61,7 @@ See the evidence records. What exists:
 - **Context7 (GOV-03):** pinned at 4.9.20, optional and off by default.
 - **GitHub Spec Kit (GOV-02):** `specify-cli` 1.5.1 from hash-locked wheels in the cache. `examples/spec-kit-demo/` was built from constitution to converge.
 - **GSD Core (GOV-04):** `@opengsd/gsd-core` 1.26.0 from a lock file, installed locally only in throwaway copies. `examples/gsd-core-demo/` has two phases, with a pause in the middle of phase 2 and a resume from the saved files; the paused state is kept in `recovery/paused/`.
-- **OpenSpec (GOV-06):** `@fission-ai/openspec` 2.4.2 from a lock file. `examples/openspec-demo/` holds a real change to an existing module, with the original kept in `baseline/`.
+- **OpenSpec (GOV-06):** `@fission-ai/openspec` 2.5.0 from a lock file, upgraded from 2.4.2 on 2026-12-30. `examples/openspec-demo/` holds a real change to an existing module, with the original kept in `baseline/`.
 - **Shared:** `scripts/workflow_profile.py` (one workflow per project, and who owns each step), `scripts/spec_trace.py` (every requirement to a done task, a test that names it and an accepted claim), `scripts/upstreams.py` (now also pip runtimes), `scripts/verify_phase1b.py` (the Phase 1B criteria).
 
 - **Test integrity (TEST-07 to TEST-10):** `scripts/test_integrity.py` checks a project's language profile and runs its tests, a mutation tool or Hypothesis on a copy without network; `scripts/test_results.py` judges the tools' own output; `scripts/check_completion.py` now keeps and judges those results for completion claims. Samples with deliberately broken code and weak tests: `examples/test-integrity/`. Pins: `02-testing-and-validation/integrations/upstreams.lock.json`. `scripts/verify_phase2a.py` runs the Phase 2A criteria.
@@ -64,7 +69,39 @@ See the evidence records. What exists:
 
 - **Local enforcement (ENF-14, ENF-17 to ENF-19):** `scripts/enforce.py` runs Semgrep with this repository's own rules, Gitleaks on files and history, and Conftest with the policies in `03-independent-enforcement/policies/`; `scripts/safe_documents.py` checks the documents before Conftest reads them; `scripts/enforcement_results.py` judges the report; `scripts/check_completion.py` accepts no claim without it in a project whose profile has an `enforcement` section; `scripts/local_hook.py` manages an opt-in pre-commit hook. Sample and deliberate violations: `examples/local-enforcement/`. Pins: `03-independent-enforcement/integrations/upstreams.lock.json`. `scripts/verify_phase3a.py` runs the Phase 3A criteria. This repository's own `uag-profile.json` uses it; the hook is not installed here.
 
-In the registry these seventeen are `INTEGRATED` with verification `NOT_RUN`. None is `VERIFIED`: that is a separate owner decision.
+- **Supply chain (ENF-20):** `scripts/supply_chain.py` runs Trivy on lock files, configuration files and images; `scripts/supply_chain_results.py` judges; `scripts/trivy_database.py` fetches and checks the database. A `supply_chain` section in the profile makes it a condition of every completion claim.
+- **Statements (ENF-21):** `scripts/ai_evaluation.py` lets Promptfoo compare an agent's statement with the records. Fixtures and assertions: `03-independent-enforcement/evaluation/`. No model is called.
+- **CI (ENF-15):** `.github/workflows/`, `governance/ci-policy.json`, `scripts/ci.py`, `scripts/ci_results.py` and the workflow rules in `03-independent-enforcement/workflow-policies/`. `scripts/runner_check.py` runs the pinned runner without GitHub.
+- **Local rehearsal (ENF-16):** `scripts/local_ci.py` runs a trusted workflow with act.
+- **Phase 3B, shared:** pins in `03-independent-enforcement/integrations/upstreams-3b.lock.json`; `scripts/verify_phase3b.py` runs the criteria; the proposal for GitHub is in `03-independent-enforcement/ci/`. Semgrep and Gitleaks now have memory limits.
+
+In the registry these twenty-one are `INTEGRATED` with verification `NOT_RUN`. None is `VERIFIED`: that is a separate owner decision.
+
+## Findings recorded in Phase 3B
+
+- **`dependencies` has no open High or Critical finding,** by Trivy's database of 2026-12-30. It had 60. The owner authorized the remediation in two directives of 2026-12-30:
+  - OpenSpec 2.5.0 removed all 21 findings in `tar`. Earlier documents said 20; that was a counting error.
+  - The StrykerJS sample has a lock file with the same 214 packages as the tool's runtime.
+  - The PostgreSQL sample and act's jobs use Chainguard's images, by digest. The sample now runs on PostgreSQL 19, and its test of the server's version expects that. Origin, licenses, terms of use and what is not guaranteed: `03-independent-enforcement/integrations/IMAGES.md`.
+  - Semgrep's `mcp` is **not fixed**. The owner approved an exception for this one advisory and version until 2027-03-30. It counts only in a run that confirms that nothing but `semgrep scan` can be started and that tools have no network: `03-independent-enforcement/integrations/EXCEPTIONS.md`.
+  - Successor records of both samples lie beside the unchanged old ones.
+  - Repeated checks: `verification/evidence/remediation-2026-12-30/record.json`, written by `scripts/verify_remediation.py`.
+- The 24 advisories left open in Phase 3A were reviewed with a call graph. None is reachable by the commands UAG runs; none is fixed upstream. The Conftest pin stays, because no release contains the fix of GO-2026-7038.
+- An agent that uses the owner's `gh` login has the owner's rights. It could switch off any branch protection. This has to change before protection means anything.
+- The owner is the only collaborator, and GitHub lets nobody approve their own pull request. The proposed rules therefore need a second identity.
+- A candidate that prints the summary of a passing test run was one of the attacks tried. The gate compares the tests that ran with those in the source.
+- act leaves a volume behind, reads a project's `.actrc` and mounts the Docker socket by default. The adapter handles all three.
+- Promptfoo opens `file://` values and renders templates in its variables. Untrusted answers therefore reach it only as the provider's reply.
+- Trivy leaves development packages out of a lock file without saying so. The adapter called such a file assessed. It now includes them, and every run plants one that must be found.
+- **P3B-AC02 and P3B-AC19 were amended** with the owner's approval of 2026-12-30. They accept exactly the changes listed in `verification/acceptance/phase-3b-authorized-changes.json`, each file and registry entry with its hash before and after. Any other change of an earlier file, and any further change of a listed one, still fails.
+- The first two complete runs of `verify_phase3b.py` gave `FAIL`. Four causes were defects, now fixed. `ci.py` let `git status` write the candidate's index while another check copied it, which could block a run; it is read-only now. The test of the sandbox did not look into `/home`, so a sandbox that shows it would have passed; the sandbox itself did hide it. A history that Git cannot read was judged `BLOCKED` or `FAIL`, depending on how far Gitleaks had got; it is always `BLOCKED` now, and was never a pass. A test server wrote its request log into the lines of `unittest`, so CI could not read one result and refused the run.
+- The other causes were the machine: `/tmp` was full, tests with a time limit competed with other work, another project started and removed a container during the comparisons, and the network failed for a moment. The verifier now runs the Phase 2B checks alone. Set `TMPDIR` to a directory on a disk, and start no containers during the run.
+- **The complete run after the remediation, on 2026-12-30, gave `FAIL` in P3B-AC03,** for two reasons. The owner authorized both fixes the same day.
+  - `IMAGES.md` linked to a GitHub repository outside the approved upstreams, which Phase 0 forbids. It now names that repository without a link; the signature check in it still requires the exact identity.
+  - A `.git`, `.hg` or `.svn` in a directory above the temporary directory made Semgrep use that directory's ignore rules and leave out `tests/` or every file. The run was `BLOCKED`, not passed, because `enforce.py` compares the files scanned with those expected. The scan now has a project root of its own. On this computer the cause was an empty `/tmp/.git`, of unknown origin; it was not touched.
+  - The targeted checks before that run had left out the Phase 0 rule. Run P3B-AC03 alone before a complete run.
+- The license check of Phase 3A takes any line that starts with `pattern:` for a Semgrep rule. The workflow therefore writes that option of `download-artifact` on one line with the others; the check is unchanged.
+- Two optional npm packages in the Promptfoo lock are held at older versions, because the current ones trip the secret scan of Phase 0. They are never installed.
 
 ## Findings recorded in Phase 3A
 
@@ -75,7 +112,7 @@ In the registry these seventeen are `INTEGRATED` with verification `NOT_RUN`. No
 - `pre-commit install` also writes to `~/.cache/pre-commit`. The agent's first test runs created that directory on the owner's computer; it held only paths of throwaway repositories and was removed. `local_hook.py` now gives pre-commit a temporary store.
 - A blocked scan was first judged `FAIL`, because the policies repeated it as a violation. It is now `BLOCKED`.
 - Fault injection showed one new test that passed for the wrong reason (exceptions used for another finding). It is fixed.
-- Known advisories apply to dependencies of Semgrep, Conftest and Gitleaks. A crafted JSON file in a checked project could stall Conftest (GO-2026-7038, High, not fixed upstream). `scripts/safe_documents.py` now refuses such files before Conftest starts; the pinned Conftest itself stays vulnerable. 24 other advisories for the two Go binaries, 12 of them High, are unassessed. Review: `03-independent-enforcement/integrations/ADVISORIES.md`.
+- Known advisories apply to dependencies of Semgrep, Conftest and Gitleaks. A crafted JSON file in a checked project could stall Conftest (GO-2026-7038, High, not fixed upstream). `scripts/safe_documents.py` now refuses such files before Conftest starts; the pinned Conftest itself stays vulnerable. 24 other advisories for the two Go binaries, 12 of them High, were left unassessed until Phase 3B. Review: `03-independent-enforcement/integrations/ADVISORIES.md`.
 - Where no network namespace could be made, the enforcement tools ran with network access and could still pass. That fallback is removed: the run is `BLOCKED`, and a report that does not say it was isolated supports no claim.
 - A unit test of the new checks found that a directory in place of a document crashed the reader. It is refused now.
 
@@ -107,13 +144,13 @@ In the registry these seventeen are `INTEGRATED` with verification `NOT_RUN`. No
 
 ## Review so far
 
-Two AI reviews covered Phase 0. Phases 1A to 3A have had no independent review: their checks, criteria and sample projects were written by the agent that wrote the code. The generative steps of the three workflows were carried out once by that agent. No human review of the content is recorded.
+Two AI reviews covered Phase 0. Phases 1A to 3B have had no independent review: their checks, criteria and sample projects were written by the agent that wrote the code. The generative steps of the three workflows were carried out once by that agent. No human review of the content is recorded.
 
 ## Outstanding gaps
 
 - The Phase 1A and Phase 1B criteria were derived by the implementing agent. The owner approved closing Phase 1B on 2026-12-28; no line-by-line review of the criteria or the code is recorded.
-- The Phase 2A, 2B and 3A criteria, checks and samples were written by the implementing agent. No line-by-line review of them is recorded.
-- Local enforcement can be passed by: `git commit --no-verify`, `SKIP`, another clone, or an edit of the scripts, rules or profile. Removing the `enforcement` section from a profile also removes the gate's demand for evidence, and an approver in the profile is only a name. Nothing runs outside the author's control before Phase 3B.
+- The Phase 2A, 2B, 3A and 3B criteria, checks and samples were written by the implementing agent. No line-by-line review of them is recorded.
+- Local enforcement can be passed by: `git commit --no-verify`, `SKIP`, another clone, or an edit of the scripts, rules or profile. Removing the `enforcement` section from a profile also removes the gate's demand for evidence, and an approver in the profile is only a name. Nothing runs outside the author's control until GitHub runs the workflows and enforces their result.
 - Static analysis covers 15 patterns in Python, JavaScript, TypeScript and C#. No finding is no proof that there is no vulnerability, and policies do not show that a record is genuine.
 - Phase 2B was shown on one small application per tool, with one browser build (no Firefox, WebKit, Chrome or Edge), one service (PostgreSQL) and one OpenAPI 3.0 file. GraphQL, YAML descriptions and authentication were not tried.
 - Container runs are not isolated from the network, and their tests control the local Docker daemon. An unsafe container is reported after it was created, not prevented.
@@ -124,9 +161,11 @@ Two AI reviews covered Phase 0. Phases 1A to 3A have had no independent review: 
 - The completion check reads `unittest` output and the result formats of the Phase 2 tools, and accepts a hand-written record with a matching log. `spec_trace.py` checks that links exist, not that a test really covers its requirement.
 - Roadmap criterion 12 stays Partial: under the UAG configuration GSD Core's update check still runs, accepted by the owner as an exception until GSD Core is upgraded. Running any tool directly is outside UAG's enforcement boundary; there OpenSpec's default sends telemetry.
 - Dependency licenses were reviewed from each package's declared license, not by reading every license text. The exceptions found are the Claude Agent SDK (proprietary) and `pathspec` (MPL-2.0); see `verification/phase-1-assessment.md`.
-- The 4 other registry entries are not assessed.
+- The workflows, the reusable workflow in another repository, artifacts, reviews and the status were never tried on GitHub. The verdict from GitHub's API was tested with a stand-in.
+- Container and browser tests are not part of CI; `governance/ci-policy.json` says why.
+- Trivy has no opinion on Chromium, Semgrep's compiled core and the .NET SDK. They are unassessed, not clean.
 - Only the platform named in the evidence records has been tested: Linux x86-64, CPython 3.14, Node 24. The Spec Kit lock holds wheels for that platform only.
-- No CI or branch protection, and the hook is optional; nothing is enforced independently.
+- CI has not run, no branch protection is active, and the hook is optional; nothing is enforced independently.
 - Evidence can be forged by anyone with write access, and does not cover files that Git ignores.
 - Fault injection covers a hand-written list. The Phase 2A mutation tools were run on the samples, not on this repository's own scripts.
 - `allowed_skips` in a project's `requirements.json` is new: it lets the completion check accept a named skip with a reason. Without it, a skip is still rejected, and a required test may never be skipped.
@@ -134,7 +173,8 @@ Two AI reviews covered Phase 0. Phases 1A to 3A have had no independent review: 
 
 ## Open blockers
 
-- None. Committing, pushing and merging Phase 3A and starting Phase 3B each need the owner's approval.
+- Hosted execution (P3B-AC16) needs the workflows on GitHub, which needs an approved commit and push.
+- Branch protection (P3B-AC17) needs the owner.
 
 ## Git
 
@@ -145,11 +185,14 @@ Two AI reviews covered Phase 0. Phases 1A to 3A have had no independent review: 
 - Phase 1B merge on `main`: `b245f1b73cc9240a49bcc8406fef6225ae592176`
 - Phase 2A merge on `main`: `1f4c11416b773b83fbad04f1f7dd12e7751c5519`
 - Phase 2B merge on `main`: `78e80f6352c566f90694e48ae667b78727198351`
-- Working branch: `phase-3a/local-enforcement`, created from the Phase 2B merge. `git log` and `git ls-remote origin` show the current state.
+- Phase 3A merge on `main`: `d9a117ccab9d37001f4c551efdd494b1108ac1b2`
+- Working branch: `phase-3b/automated-enforcement`, created from the Phase 3A merge. `git log` and `git ls-remote origin` show the current state.
 
 ## Verification evidence
 
-- Phase 3A: `verification/evidence/phase-3a/record.json`. Confirm it still applies with `python3 scripts/verify_phase3a.py --check`.
+- Remediation of 2026-12-30: `verification/evidence/remediation-2026-12-30/record.json`, the affected checks of Phases 1B, 2A, 2B and 3B only. It replaces no phase record.
+- Phase 3B: `verification/evidence/phase-3b/record.json`. Confirm it still applies with `python3 scripts/verify_phase3b.py --check`; exit 3 means current with open criteria.
+- Phase 3A: `verification/evidence/phase-3a/record.json`, unchanged; it describes the Phase 3A merge and is checked in a clean clone of it.
 - Phase 2B: `verification/evidence/phase-2b/record.json`, unchanged; it describes the Phase 2B merge and is checked in a clean clone of it.
 - Phase 2A: `verification/evidence/phase-2a/record.json`, unchanged; it describes the Phase 2A merge and is checked in a clean clone of it.
 - Phase 1B: `verification/evidence/phase-1b/record.json`, unchanged; it describes the Phase 1B merge and is checked in a clean clone of it, where exit 3 means current with the manual criterion open.
@@ -158,8 +201,10 @@ Two AI reviews covered Phase 0. Phases 1A to 3A have had no independent review: 
 
 ## Next steps
 
-1. `python3 scripts/verify_phase3a.py --check` should print EVIDENCE CURRENT.
-2. Owner reviews the local commit of Phase 3A and decides on pushing and merging. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again.
-3. After an approved commit, `--check` is enough if no file changed; otherwise rerun `python3 scripts/verify_phase3a.py --cache DIR --state committed`.
-4. When GSD Core is upgraded, reassess its update-check exception. When a pinned tool is upgraded, check its advisories again; the pinned browser, the PostgreSQL image and the two Go binaries age fastest. The exception for the Context7 file hash must stay as long as the old hash is in the history; a new Context7 version may bring a new finding that needs its own decision.
-5. Phase 3B needs separate authorization, another advisory review and approved criteria: CI on the same checks, branch protection and required review.
+1. `python3 scripts/verify_phase3b.py --check` says whether the evidence fits the files; `verification/evidence/phase-3b/record.json` has the result of the last complete run. The verdict can be `PARTIAL` at best before GitHub has run anything: P3B-AC16 and P3B-AC17 are `NOT_RUN` until then. A complete run needs a time without other Docker activity.
+2. Owner reviews Phase 3B and decides on a commit, a push and a pull request. That pull request cannot pass its own check: `main` has no CI policy yet, so the result is `BLOCKED` with `E_NO_TRUSTED_REVISION`. It has to be reviewed and merged by hand, once.
+3. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
+4. Owner decides on a second identity and restricted credentials for the agent, then on the ruleset. The order of steps is in `03-independent-enforcement/ci/branch-protection.md`.
+5. After the first hosted runs, one passing and one failing: `python3 scripts/verify_phase3b.py --cache DIR --state committed`.
+6. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.
+7. Phase 4 needs separate authorization and approved criteria.

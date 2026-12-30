@@ -200,14 +200,19 @@
         "verification/evidence/phase-1b/registry/GOV-06-RESEARCHED.json",
         "verification/evidence/phase-1b/registry/GOV-06-PLANNED.json",
         "verification/evidence/phase-1b/registry/GOV-06-CONFIGURED.json",
-        "verification/evidence/phase-1b/registry/GOV-06-INTEGRATED.json"
+        "verification/evidence/phase-1b/registry/GOV-06-INTEGRATED.json",
+        "verification/evidence/remediation-2026-12-30/registry/GOV-06-RESEARCHED.json",
+        "verification/evidence/remediation-2026-12-30/registry/GOV-06-PLANNED.json",
+        "verification/evidence/remediation-2026-12-30/registry/GOV-06-CONFIGURED.json",
+        "verification/evidence/remediation-2026-12-30/registry/GOV-06-INTEGRATED.json"
       ],
-      "version_pin": "v2.4.2 (commit 4f28a56a994ddbcdd647c1639036ab8c8b6d62a6; npm @fission-ai/openspec 2.4.2)",
+      "version_pin": "v2.5.0 (commit 7c853de78c51fc31a2728296f38eae754b9798d5; npm @fission-ai/openspec 2.5.0)",
       "risk_notes": [
         "2026-12-27: telemetry is on by default and posts the command name, version and an anonymous id to edge.openspec.dev (PostHog) after the first-run notice; observed with the capture, with no project content. OPENSPEC_TELEMETRY=0 or DO_NOT_TRACK=1 turns it off per run; openspec config set telemetry.enabled false turns it off globally, a global change that needs the owner.",
         "2026-12-27: openspec init --tools claude installs skills globally in ~/.agents/skills unless --scope project (or OPENSPEC_SKILLS_SCOPE=project) is given; UAG always passes --scope project.",
         "2026-12-27: init always writes ~/.local/share/openspec/projects.json with the project's absolute path. The upstream removal guide does not mention it, and following that guide leaves the .claude/skills/openspec link and the .agents/skills files (documented in the integration README).",
-        "2026-12-27: there is no uninstall command; removal is manual."
+        "2026-12-27: there is no uninstall command; removal is manual.",
+        "2026-12-30: upgraded from 2.4.2 to 2.5.0 with the owner's authorization, because 2.4.2 locks tar 7.5.24 with 21 High advisories. Trivy finds nothing in the tree of 2.5.0. Notes dated 2026-12-27 describe 2.4.2; the telemetry and version-check files are identical in both."
       ],
       "not_yet_assessed": [],
       "assessment": {
@@ -216,12 +221,12 @@
         "supported_coding_agents": "2026-12-27, docs/supported-tools.md at 2.4.2: Claude Code, Cursor, Codex, Gemini CLI, OpenCode, Copilot, Windsurf and many others through skill and command files. Tested here: Claude Code skills with --scope project.",
         "external_service_requirements": "2026-12-27, code read and capture at 2.4.2: none required. Telemetry to edge.openspec.dev by default; an npm registry version check for openspec update. Workflow steps use the coding agent's model service.",
         "free_and_paid_limits": "2026-12-27: free, MIT, no paid tier for the CLI. Cost is the coding agent's model usage.",
-        "compatibility_requirements": "2026-12-27: Node 22.20+; init leaves an existing openspec/ directory unchanged (tested); validate, status, instructions and archive run offline.",
+        "compatibility_requirements": "2026-12-27: Node 22.20+; init leaves an existing openspec/ directory unchanged (tested); validate, status, instructions and archive run offline. 2026-12-30: the affected Phase 1B checks were repeated with 2.5.0.",
         "full_integration_risk_review": "2026-12-27: global skill scope by default, telemetry by default and a global projects.json write; propose and apply are prompts that nothing enforces. Mitigations: UAG runs it with --scope project and the telemetry opt-outs, documents the global write and the full removal, and re-checks changes with validate --strict, archive and spec_trace.py.",
         "overlap": "2026-12-27: alternative to Spec Kit (GOV-02) and GSD Core (GOV-04); overlaps Superpowers writing-plans. Decision: one specification workflow per profile; when OpenSpec is selected it owns proposals, spec deltas, design, tasks and archive.",
         "integration_strategy": "2026-12-27: reference the pinned package and never vendor it; demonstrate an actual change to the existing project in examples/openspec-demo; re-run validate and archive in the verifier. Details: 01-ai-governance/integrations/openspec/README.md."
       },
-      "status_note": "Integrated in Phase 1B (2026-12-27). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-1b/record.json."
+      "status_note": "Integrated in Phase 1B (2026-12-27). Phase 1 was closed out on 2026-12-28 with the machine verdict PARTIAL; VERIFIED, and a verification result, are a separate owner decision. Phase 1B's checks of 2.4.2 are in verification/evidence/phase-1b/record.json, those repeated for 2.5.0 in verification/evidence/remediation-2026-12-30/record.json."
     },
     {
       "id": "TEST-07",
@@ -415,26 +420,31 @@
         "verification/evidence/phase-2b/registry/TEST-12-RESEARCHED.json",
         "verification/evidence/phase-2b/registry/TEST-12-PLANNED.json",
         "verification/evidence/phase-2b/registry/TEST-12-CONFIGURED.json",
-        "verification/evidence/phase-2b/registry/TEST-12-INTEGRATED.json"
+        "verification/evidence/phase-2b/registry/TEST-12-INTEGRATED.json",
+        "verification/evidence/remediation-2026-12-30/registry/TEST-12-RESEARCHED.json",
+        "verification/evidence/remediation-2026-12-30/registry/TEST-12-PLANNED.json",
+        "verification/evidence/remediation-2026-12-30/registry/TEST-12-CONFIGURED.json",
+        "verification/evidence/remediation-2026-12-30/registry/TEST-12-INTEGRATED.json"
       ],
       "version_pin": "4.17.0 (commit 5edbe99a009d1d3bafaeec4ff4f45b85745b291f; NuGet Testcontainers 4.17.0)",
       "risk_notes": [
         "2026-12-28: access to the Docker socket amounts to root on the machine, and the tests get it. By default the library also starts Ryuk, a container that mounts that socket; the adapter disables it and cleans up itself.",
-        "2026-12-28: by default the library publishes ports on every network interface. The sample binds them to 127.0.0.1."
+        "2026-12-28: by default the library publishes ports on every network interface. The sample binds them to 127.0.0.1.",
+        "2026-12-30: the service image is now Chainguard's PostgreSQL 19 by digest, with the owner's authorization, because postgres:17-alpine had 33 High or Critical findings. Another publisher, no guarantee of service or of old digests, and its terms of use apply to whoever downloads it: 03-independent-enforcement/integrations/IMAGES.md."
       ],
       "not_yet_assessed": [],
       "assessment": {
         "installation_methods": "2026-12-28, NuGet: dotnet add package Testcontainers. Used here: a committed packages.lock.json restored in locked mode into the cache, with the .NET SDK pinned for TEST-07.",
         "supported_platforms_and_languages": "2026-12-28, package metadata at 4.17.0: .NET 8, 9 and 10 and .NET Standard 2.0 and 2.1, with a Docker-compatible daemon. Tested here on Linux x86-64 with .NET 10 and a local Docker Engine.",
         "supported_coding_agents": "2026-12-28: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
-        "external_service_requirements": "2026-12-28: a Docker daemon, and a registry for images that are not there yet. Here the image is pulled once by digest and tests never pull.",
+        "external_service_requirements": "2026-12-28: a Docker daemon, and a registry for images that are not there yet. Here the image is pulled once by digest and tests never pull. 2026-12-30: the registry is cgr.dev, without an account.",
         "free_and_paid_limits": "2026-12-28: free, MIT, no account. Testcontainers Cloud is a separate paid service and is not used. Docker Hub limits anonymous pulls.",
         "compatibility_requirements": "2026-12-28: a local Docker daemon the user may use, and tests that set the label uag.run. Podman, rootless Docker and Docker Desktop were not tried.",
-        "full_integration_risk_review": "2026-12-28: the tests control the local Docker daemon. Privileged containers, host mounts, unpinned images and leftovers fail the run, after the fact. Runs are not isolated from the network. No known advisory for the locked packages on 2026-12-28 (NuGet audit, OSV); the service image was not scanned.",
+        "full_integration_risk_review": "2026-12-28: the tests control the local Docker daemon. Privileged containers, host mounts, unpinned images and leftovers fail the run, after the fact. Runs are not isolated from the network. No known advisory for the locked packages on 2026-12-28 (NuGet audit, OSV); the service image was not scanned. 2026-12-30: the new image was scanned with Trivy and has no High or Critical finding.",
         "overlap": "2026-12-28: complements Stryker.NET (TEST-07), whose SDK it shares: real services against test quality.",
         "integration_strategy": "2026-12-28: reference the pinned release, never vendor it; adapter in scripts/live_validation.py, which confirms the containers with docker events and docker inspect; sample in examples/integration-validation/service. Details: 02-testing-and-validation/integrations/testcontainers/README.md."
       },
-      "status_note": "Integrated in Phase 2B (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-2b/record.json."
+      "status_note": "Integrated in Phase 2B (2026-12-28). VERIFIED, and a verification result, are a separate owner decision. Phase 2B's checks with PostgreSQL 17 are in verification/evidence/phase-2b/record.json, those repeated with PostgreSQL 19 in verification/evidence/remediation-2026-12-30/record.json."
     },
     {
       "id": "TEST-13",
@@ -512,26 +522,36 @@
       "url": "https://github.com/actions/runner",
       "category": "03-independent-enforcement",
       "intended_capability": "CI/CD execution independent of the implementing agent",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [
-        "GitHub recommends self-hosted runners only with private repositories, because fork pull requests can run code on the runner. This repository is public: use GitHub-hosted runners for it."
+      "evidence": [
+        "verification/evidence/phase-3b/registry/ENF-15-RESEARCHED.json",
+        "verification/evidence/phase-3b/registry/ENF-15-PLANNED.json",
+        "verification/evidence/phase-3b/registry/ENF-15-CONFIGURED.json",
+        "verification/evidence/phase-3b/registry/ENF-15-INTEGRATED.json"
       ],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "version_pin": "v2.339.1 (commit 2c08e0f25a4a47d58d3b7a04f70bb13cd84861e6; release archive by SHA-256)",
+      "risk_notes": [
+        "GitHub recommends self-hosted runners only with private repositories, because fork pull requests can run code on the runner. This repository is public: use GitHub-hosted runners for it.",
+        "2026-12-30: this repository is public, so it uses GitHub-hosted runners only; the workflow rules refuse any other label.",
+        "2026-12-30: the pinned runner executed jobs from a stand-in service only. GitHub has run no job of this repository.",
+        "2026-12-30: the bundled Node.js contains an npm with known advisories. Review: 03-independent-enforcement/integrations/ADVISORIES.md."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-30: GitHub releases: archives for each platform, checked against the published SHA-256; no build attestation. Used here: the Linux x64 archive, unpacked inside the cache. No service is installed.",
+        "supported_platforms_and_languages": "2026-12-30: release files at 2.339.1: Linux, macOS and Windows, x64 and arm64. Tested here on Linux x86-64.",
+        "supported_coding_agents": "2026-12-30: independent of the coding agent; workflows run on GitHub, whoever pushed the change.",
+        "external_service_requirements": "2026-12-30: a registered runner needs GitHub. The local check needs nothing and has no network.",
+        "free_and_paid_limits": "2026-12-30: GitHub-hosted runners are free for public repositories; private ones have a monthly allowance. The program is MIT.",
+        "compatibility_requirements": "2026-12-30: Linux x64 with glibc for the pinned archive; it brings its own .NET and Node.js.",
+        "full_integration_risk_review": "2026-12-30: a self-hosted runner on a public repository would run code of strangers. None is registered, and the example for deployment is for private projects, one job per virtual machine. The job message of the local check is modelled, not documented by GitHub.",
+        "overlap": "2026-12-30: Act (ENF-16) runs workflows locally without GitHub; the runner is what GitHub itself uses.",
+        "integration_strategy": "2026-12-30: workflows on GitHub-hosted runners; scripts/runner_check.py for the pinned program. Details: 03-independent-enforcement/integrations/actions-runner/README.md."
+      },
+      "status_note": "Integrated in Phase 3B (2026-12-30), shown locally only. VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3b/record.json."
     },
     {
       "id": "ENF-16",
@@ -539,27 +559,38 @@
       "url": "https://github.com/nektos/act",
       "category": "03-independent-enforcement",
       "intended_capability": "Local execution of supported GitHub Actions workflows",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
+      "evidence": [
+        "verification/evidence/phase-3b/registry/ENF-16-RESEARCHED.json",
+        "verification/evidence/phase-3b/registry/ENF-16-PLANNED.json",
+        "verification/evidence/phase-3b/registry/ENF-16-CONFIGURED.json",
+        "verification/evidence/phase-3b/registry/ENF-16-INTEGRATED.json"
+      ],
+      "version_pin": "v0.2.99 (commit 9ae6f10002ba61c3af7112d2a2df1458e22d872a; release archive by SHA-256; image by digest)",
       "risk_notes": [
         "Several security advisories were published in November 2026; versions below 0.2.99 are affected by at least one. Do not use an older version.",
-        "Local runs are not equivalent to hosted CI and are not independent evidence."
+        "Local runs are not equivalent to hosted CI and are not independent evidence.",
+        "2026-12-30: a local run is controlled by whoever starts it and differs from GitHub-hosted machines. No completion claim can cite it.",
+        "2026-12-30: CVE-2026-34041, CVE-2026-34042 and CVE-2023-22726 are fixed below the pinned version. Do not use an older one.",
+        "2026-12-30: act controls the local Docker daemon. Use it with trusted workflows only.",
+        "2026-12-30: jobs run in a free Chainguard image pinned by digest. Another publisher than Docker's official images, no guarantee of service or of old digests, and its terms of use apply to whoever downloads it: 03-independent-enforcement/integrations/IMAGES.md."
       ],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-30: GitHub releases with checksums and a build attestation, package managers, or a gh extension. Used here: the Linux x86-64 archive, checked by SHA-256, inside the cache.",
+        "supported_platforms_and_languages": "2026-12-30: release files at 0.2.99: Linux, macOS and Windows; needs Docker. Tested here on Linux x86-64 with Docker 28.5.",
+        "supported_coding_agents": "2026-12-30: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-30: a local Docker daemon. No account; the adapter gives it and its containers no network.",
+        "free_and_paid_limits": "2026-12-30: free, MIT, no account.",
+        "compatibility_requirements": "2026-12-30: Docker with an image that has a relative /var/run link; Alpine and Wolfi have one, Debian-based images fail with Docker 28.5. Downloaded actions are not possible without network.",
+        "full_integration_risk_review": "2026-12-30: by default it mounts the Docker socket into every job; the adapter turns that off and inspects each container. It leaves a volume behind, which the adapter removes. A skipped job leaves no trace, so required jobs must be named.",
+        "overlap": "2026-12-30: the GitHub Actions Runner (ENF-15) runs the same workflows on GitHub, with permissions, artifacts and statuses that act lacks.",
+        "integration_strategy": "2026-12-30: reference the pinned release, never vendor it; run by scripts/local_ci.py. Details: 03-independent-enforcement/integrations/act/README.md."
+      },
+      "status_note": "Integrated in Phase 3B (2026-12-30), shown locally only. VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3b/record.json."
     },
     {
       "id": "ENF-17",
@@ -676,27 +707,37 @@
       "url": "https://github.com/aquasecurity/trivy",
       "category": "03-independent-enforcement",
       "intended_capability": "Vulnerability, dependency and configuration scanning",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "Apache-2.0",
       "license_note": "The repository also carries a NOTICE file that must be preserved if redistributed.",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [
-        "CVE-2026-33634 (GHSA-69fq-xp46-6x23): in March 2026 a malicious trivy release and images were published and trivy-action and setup-trivy tags were rewritten. Verify versions against the advisory and pin GitHub Actions by commit SHA."
+      "evidence": [
+        "verification/evidence/phase-3b/registry/ENF-20-RESEARCHED.json",
+        "verification/evidence/phase-3b/registry/ENF-20-PLANNED.json",
+        "verification/evidence/phase-3b/registry/ENF-20-CONFIGURED.json",
+        "verification/evidence/phase-3b/registry/ENF-20-INTEGRATED.json"
       ],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "version_pin": "v0.77.0 (commit 4443afacf0ed5869ea54462418ba06d9aaecdc0d; release archive by SHA-256)",
+      "risk_notes": [
+        "CVE-2026-33634 (GHSA-69fq-xp46-6x23): in March 2026 a malicious trivy release and images were published and trivy-action and setup-trivy tags were rewritten. Verify versions against the advisory and pin GitHub Actions by commit SHA.",
+        "2026-12-30: the pinned release is not one of those affected by CVE-2026-33634, and neither trivy-action nor setup-trivy is used.",
+        "2026-12-30: the vulnerability database is rebuilt every few hours and not signed. It is checked against the registry's digests, its files are hashed before each scan, and it expires.",
+        "2026-12-30: GO-2026-7038 is on Trivy's path for JSON lock files; limits on time and memory turn it into BLOCKED. Review: 03-independent-enforcement/integrations/ADVISORIES.md."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-30: GitHub releases with checksums and a build attestation, package repositories, or an image. Used here: the Linux 64-bit archive, checked by SHA-256, inside the cache.",
+        "supported_platforms_and_languages": "2026-12-30: release files at 0.77.0: Linux, macOS, Windows, FreeBSD. Many package managers and configuration formats; npm, pip, NuGet, Dockerfile, Kubernetes and Alpine and Debian images tried here, on Linux x86-64.",
+        "supported_coding_agents": "2026-12-30: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-30: ghcr.io for the database, when it is fetched. Scans have no network.",
+        "free_and_paid_limits": "2026-12-30: free, Apache-2.0, no account.",
+        "compatibility_requirements": "2026-12-30: Docker only to export images. A database that is at most as old as the profile allows.",
+        "full_integration_risk_review": "2026-12-30: a project can switch findings off by files and comments; the adapter ignores them. Trivy skips what it does not know, so the adapter lists unassessable files and plants controls. An advisory does not say whether the code is reached.",
+        "overlap": "2026-12-30: npm audit and pip-audit cover one ecosystem each. Semgrep (ENF-18) finds patterns in code, not known vulnerabilities.",
+        "integration_strategy": "2026-12-30: reference the pinned release, never vendor it; run by scripts/supply_chain.py. Details: 03-independent-enforcement/integrations/trivy/README.md."
+      },
+      "status_note": "Integrated in Phase 3B (2026-12-30), shown locally only. VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3b/record.json."
     },
     {
       "id": "ENF-21",
@@ -704,24 +745,35 @@
       "url": "https://github.com/promptfoo/promptfoo",
       "category": "03-independent-enforcement",
       "intended_capability": "Evaluation and security testing of AI applications, prompts and agents; not a general hallucination detector",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-3b/registry/ENF-21-RESEARCHED.json",
+        "verification/evidence/phase-3b/registry/ENF-21-PLANNED.json",
+        "verification/evidence/phase-3b/registry/ENF-21-CONFIGURED.json",
+        "verification/evidence/phase-3b/registry/ENF-21-INTEGRATED.json"
+      ],
+      "version_pin": "0.128.0 (commit b6605ddad940b7768fcfae9a18258ca550fbaf2a; npm packages by integrity)",
+      "risk_notes": [
+        "2026-12-30: the evaluation uses recorded answers. It tests the rules, not a model, and does not eliminate hallucinations.",
+        "2026-12-30: Promptfoo can send data to providers and to its own service. Telemetry, sharing and remote generation are switched off, and it runs without network.",
+        "2026-12-30: it renders templates and opens file:// values in its variables; untrusted answers therefore reach it only as replies of the provider."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-30: npm, Homebrew or an image. Used here: npm with a lock file, install scripts disabled, inside the cache; provenance on npm names the source commit.",
+        "supported_platforms_and_languages": "2026-12-30: Node.js 22.22, 24.15 or 26 and later, on Linux, macOS and Windows. Tested here on Linux x86-64 with Node.js 24.",
+        "supported_coding_agents": "2026-12-30: independent of the coding agent; it evaluates answers of any agent or model. Tested here from Claude Code only, with recorded answers.",
+        "external_service_requirements": "2026-12-30: none as used here. Model providers and hosted features need accounts and are not used.",
+        "free_and_paid_limits": "2026-12-30: free, MIT. Paid hosted plans exist, and providers charge for models; neither is used.",
+        "compatibility_requirements": "2026-12-30: Node.js in one of the supported versions, and @libsql/linux-x64-gnu, which is marked optional but needed.",
+        "full_integration_risk_review": "2026-12-30: a large dependency tree of 353 installed packages without known advisories on this date. Prose is judged by patterns, so a lie in other words is not found.",
+        "overlap": "2026-12-30: the completion gate stays the judge of evidence; Promptfoo compares statements with its verdicts and records.",
+        "integration_strategy": "2026-12-30: reference the pinned release, never vendor it; run by scripts/ai_evaluation.py. Details: 03-independent-enforcement/integrations/promptfoo/README.md."
+      },
+      "status_note": "Integrated in Phase 3B (2026-12-30), shown locally only. VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3b/record.json."
     }
   ]
 }

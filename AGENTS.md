@@ -20,7 +20,7 @@ Universal AI Governance is a framework for reliable, verifiable AI-assisted deve
 
 ## Commands
 
-Python standard library only, plus Node.js 24 for the Context7, GSD Core, OpenSpec, StrykerJS and Playwright runtimes, util-linux `unshare` for running the workflow and test tools without network, and a local Docker daemon for the Testcontainers sample. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
+Python standard library only, plus Node.js 24 for the Context7, GSD Core, OpenSpec, StrykerJS, Playwright and Promptfoo runtimes, util-linux `unshare` for running the workflow and test tools without network, and a local Docker daemon for the Testcontainers sample, act and image scans. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
 
 ```sh
 python3 scripts/validate_inventory.py                  # registry against the approved 21
@@ -35,11 +35,14 @@ python3 scripts/test_integrity.py profile --project P  # do the selected test to
 python3 scripts/live_validation.py browser --project P --report records/R.json --cache DIR  # or: containers, api
 python3 scripts/enforce.py run --project P --report records/enforcement.report.json --cache DIR  # Semgrep, Gitleaks, Conftest
 python3 scripts/local_hook.py status --project P       # is the opt-in commit hook installed? never install it unasked
-python3 scripts/verify_phase3a.py --cache DIR          # every Phase 3A criterion, writes evidence
-python3 scripts/verify_phase3a.py --check              # is the Phase 3A evidence still usable?
+python3 scripts/supply_chain.py run --project P --report records/supply-chain.report.json --cache DIR  # Trivy
+python3 scripts/ai_evaluation.py run --project P --report records/evaluation.report.json --cache DIR   # Promptfoo on statements
+python3 scripts/ci.py run --base TRUSTED --candidate CANDIDATE --cache DIR --results OUT  # the CI checks and gate, on two clean clones
+python3 scripts/verify_phase3b.py --cache DIR          # every Phase 3B criterion, writes evidence
+python3 scripts/verify_phase3b.py --check              # is the Phase 3B evidence still usable?
 ```
 
-The evidence of Phases 0 to 2B describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase3a.py` checks each in a clean clone of its merge.
+The evidence of Phases 0 to 3A describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase3b.py` checks each in a clean clone of its merge.
 
 ## Read only what the task needs
 
@@ -49,6 +52,7 @@ The evidence of Phases 0 to 2B describes their own merges, not later files, so t
 | Phase scope and acceptance | `docs/ROADMAP.md` |
 | One upstream group | that group's `README.md` |
 | One integration | `<group>/integrations/<name>/README.md` |
+| CI, the gate or branch protection | `03-independent-enforcement/ci/README.md` |
 | Upstream status, license, risks | `governance/upstream-registry.json` |
 | Evidence format | `verification/README.md` |
 
@@ -93,6 +97,10 @@ Where the project has `scripts/check_completion.py`, record verification with it
 ### Enforcement checks
 
 Where `uag-profile.json` has an `enforcement` section, `scripts/enforce.py run` must print PASS before you claim completion, and the claim must cite its recorded run. Your own judgement or statement never replaces a failed or blocked check. Do not switch a check off, add an exception, weaken a policy or rule, or pass the commit hook by (`--no-verify`, `SKIP`) without the owner's approval; report the finding instead. A finding that you believe is false needs proof and the owner's decision.
+
+The same holds for a `supply_chain` section and `scripts/supply_chain.py run`: a known vulnerability, an outdated database or an unassessed file is reported, never excepted by you. Where the profile has an `ai_evaluation` section, write your final statement to `claims/statements/` and run `scripts/ai_evaluation.py run`.
+
+Changes to workflows, policies, profiles, the CI policy or the tests that judge your work need the owner's review. Never approve them, set a commit status, or change branch protection yourself. A local run of act or `scripts/ci.py` is not evidence that GitHub ran anything.
 
 ### Library documentation
 

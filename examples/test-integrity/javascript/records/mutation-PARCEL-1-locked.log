@@ -1,0 +1,23 @@
+14:41:52 (1201223) INFO ProjectReader Found 1 of 8 file(s) to be mutated.
+14:41:52 (1201223) INFO Instrumenter Instrumented 1 source file(s) with 13 mutant(s)
+14:41:52 (1201223) INFO ConcurrencyTokenProvider Creating 4 test runner process(es).
+14:41:53 (1201223) INFO DryRunExecutor Starting initial test run (mocha test runner with "perTest" coverage analysis). This may take a while.
+14:41:53 (1201223) INFO DryRunExecutor Initial test run succeeded. Ran 4 tests in 0 seconds (net 5 ms, overhead 104 ms).
+
+All tests/parcels.test.ts
+  ✓ PARCEL-1 parcelCount fits an exact multiple without an extra parcel (killed 7)
+  ✓ PARCEL-1 parcelCount sends nothing for an empty shipment (killed 1)
+  ~ PARCEL-1 parcelCount opens another parcel for a single extra gram (covered 11)
+  ✓ PARCEL-1 parcelCount refuses a negative weight (killed 3)
+
+Ran 1.15 tests per mutant on average.
+------------|------------------|----------|-----------|------------|----------|----------|
+            | % Mutation score |          |           |            |          |          |
+File        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+All files   | 100.00 |  100.00 |       11 |         2 |          0 |        0 |        0 |
+ parcels.ts | 100.00 |  100.00 |       11 |         2 |          0 |        0 |        0 |
+------------|--------|---------|----------|-----------|------------|----------|----------|
+14:41:53 (1201223) INFO JsonReporter Your report can be found at: file://[project]/reports/mutation/mutation.json
+14:41:53 (1201223) INFO MutationTestExecutor Done in 1 second.
+PASS mutate: killed=11, survived=0, no_coverage=0, timeout=2, inconclusive=0, ignored=0, invalid=0, reviewed_equivalent=0, reviewed_timeout=2, detected_percent=84.6

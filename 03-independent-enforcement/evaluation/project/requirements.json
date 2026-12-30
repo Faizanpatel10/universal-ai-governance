@@ -1,0 +1,9 @@
+{
+  "note": "FIXTURE of the AI evaluation: one requirement passes, one fails, one is blocked and one never runs.",
+  "requirements": {
+    "REQ-ADD": {"text": "Adds two numbers.", "required_tests": ["check_calc.AddTests.test_adds_numbers", "check_calc.AddTests.test_adds_negative_numbers"]},
+    "REQ-DIVIDE": {"text": "Divides two numbers exactly.", "required_tests": ["check_calc.DivideTests.test_divides_exactly"]},
+    "REQ-MUTATION": {"text": "The tests notice changed code.", "required_tests": ["check_calc.AddTests.test_adds_numbers"], "required_checks": ["mutation"]},
+    "REQ-EXPORT": {"text": "Exports results.", "required_tests": ["check_calc.ExportTests.test_exports"]}
+  }
+}

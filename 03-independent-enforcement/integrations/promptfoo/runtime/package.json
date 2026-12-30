@@ -1,0 +1,15 @@
+{
+  "name": "uag-promptfoo-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@libsql/linux-x64-gnu": "0.5.29",
+    "promptfoo": "0.128.0"
+  },
+  "description": "Pins Promptfoo for scripts/ai_evaluation.py. The overrides concern two optional AWS packages that UAG never installs: with their current versions, npm writes a line that the Phase 0 secret scan mistakes for a credential.",
+  "overrides": {
+    "@aws-sdk/client-bedrock-runtime": "3.996.0",
+    "@aws-sdk/credential-provider-sso": "3.972.10"
+  }
+}
