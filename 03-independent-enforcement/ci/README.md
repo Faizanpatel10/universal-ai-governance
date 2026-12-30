@@ -50,6 +50,8 @@ Container and browser tests are not in CI; the policy says why. A required check
 
 A change to a protected file, a weaker policy or a removed test is not forbidden. It needs an approving review of **exactly this commit** by one of the `owners` in the trusted policy. After the approval, rerun the failed gate job.
 
+The gate job asks GitHub for the reviews with `gh` and `jq`, page by page. If a request fails or the answer is not a list of reviews, the job ends without a verdict; that is never taken for "no reviews". The workflow also tells the gate which commit was asked for, and the gate refuses to judge another one. `scripts/gate_rehearsal.py` runs these steps as they stand in the workflow, with the real `gh` and `jq` against a stand-in API.
+
 ## Untrusted code
 
 - `pull_request` is used, never `pull_request_target`. The token is read-only, and no secret exists.
@@ -89,7 +91,7 @@ jobs:
       pull-request: ${{ github.event.pull_request.number }}
 ```
 
-This has not been tried: no commit of this phase exists yet. `governance-verdict.yml` expects the framework in the same repository, so another project has to adapt it.
+This has not been tried: no commit of this phase is on GitHub yet. `governance-verdict.yml` expects the framework in the same repository, so another project has to adapt it.
 
 ## The first pull request
 

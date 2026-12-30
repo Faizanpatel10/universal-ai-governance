@@ -4,7 +4,7 @@
     ci.py plan    --base DIR                                          the checks, for a workflow matrix
     ci.py prepare --check NAME --cache DIR [--candidate DIR]          network: fetch the pinned tools it needs
     ci.py check   --check NAME --base DIR --candidate DIR --cache DIR --results DIR
-    ci.py gate    --base DIR --candidate DIR --results DIR --jobs JSON [--reviews FILE]
+    ci.py gate    --base DIR --candidate DIR --results DIR --jobs JSON [--reviews FILE] [--commit SHA]
     ci.py run     --base DIR --candidate DIR --cache DIR --results DIR [--reviews FILE]   all checks and the gate
     ci.py verdict --base DIR --repository OWNER/NAME --run ID         in governance-verdict.yml only
 
@@ -425,6 +425,18 @@ def read_results(folder):
     return found
 
 
+def read_reviews(path):
+    """The reviews as the workflow wrote them. Anything else than a list of complete reviews decides nothing."""
+    try:
+        reviews = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        reviews = None
+    if not isinstance(reviews, list) or not all(isinstance(r, dict) and isinstance(r.get("state"), str) and all(
+            k in r and isinstance(r[k], (str, type(None))) for k in ("user", "commit", "submitted_at")) for r in reviews):
+        raise Blocked("E_REVIEWS: the list of reviews cannot be read")
+    return reviews
+
+
 def conclude(policy, expected, found, jobs, reviews, folder):
     """Judge, print, and keep the verdict."""
     verdict = ci_results.gate(policy, expected, found, jobs, reviews)
@@ -537,6 +549,7 @@ def main(argv=None):
     parser.add_argument("--cache", type=Path, default=os.environ.get("UAG_CACHE"))
     parser.add_argument("--jobs", type=json.loads, default={}, help='conclusions of the jobs, {"NAME": "success"} or {"*": "failure"}')
     parser.add_argument("--repository")
+    parser.add_argument("--commit", help="the full commit that the candidate must be")
     parser.add_argument("--run", default="local", help="number of the workflow run")
     args = parser.parse_args(argv)
     needed = {"plan": ("base",), "prepare": ("check", "cache"), "check": ("check", "base", "candidate", "results"), "gate": ("base", "candidate", "results"),
@@ -565,7 +578,9 @@ def act(args):
         return 0
     if args.action == "check":
         return run_check(args.check, args.base, args.candidate, args.cache, args.results, args.run)
-    reviews = json.loads(args.reviews.read_text()) if args.reviews else []
+    reviews = read_reviews(args.reviews) if args.reviews else []
+    if args.commit is not None and revision(args.candidate)["commit"] != args.commit:
+        raise Blocked("E_OTHER_COMMIT: the candidate is not the commit this gate was asked about")
     jobs = args.jobs
     if args.action == "run":
         for old in args.results.glob("*.json"):

@@ -2,9 +2,9 @@
   "subject": "TEST-12",
   "supports": "INTEGRATED",
   "command": "python3 scripts/verify_remediation.py --cache DIR",
-  "commit": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
-  "tree_digest": "3252d026069a0d1b97bc24f03e05aceab8b0601aa6f1d5fcc0ae92ccff603dae",
-  "timestamp": "2026-12-30T17:51:42+00:00",
+  "commit": "b445fd39ac104effe141dbd9b07754e2ebc2624f",
+  "tree_digest": "76ed2c35bb7feed96b99278341a1d3f5353abbeb2a6df4591a1f85c2825a78bd",
+  "timestamp": "2026-12-30T18:48:27+00:00",
   "exit_code": 0,
   "status": "PASS",
   "version": [

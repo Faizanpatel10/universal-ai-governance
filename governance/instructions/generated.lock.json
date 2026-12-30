@@ -4,8 +4,8 @@
   "mode": "self",
   "sources": {
     "governance/instructions/framework.md": "d36bf50371c16209f92065fc4da7bd82aac2bb04b086be924b67829f7792ff2f",
-    "governance/RULES.md": "3625c5e7bd482fbdc4404f5e6e02c58e5c891411fd3797a2ef89a9ae1d4072cd",
-    "governance/instructions/project.md": "b67290c598bbf98a502d0794f57f471f82b8cbf9347e7f5b480dbd86a80705d8"
+    "governance/RULES.md": "a6db6a51d851dd01955fd0a14909ffe859a6ca064f766d2b324f14c8a9d7f8c5",
+    "governance/instructions/project.md": "7cfca3174b2153e60dd2b1aef9cccdc84decff195133680050a2ca597c7d99aa"
   },
   "files": {
     ".agents/rules/uag-governance.md": {
@@ -14,7 +14,7 @@
     },
     "AGENTS.md": {
       "placement": "file",
-      "sha256": "335da8d9487951408d02509f2c2cff13b82df59a2cd3dc2b309447638dd1f3ee"
+      "sha256": "81f72cd96fab2a59c0a71cb4bc075ece4eb7bd1b3f7269518b4911fa6b9347a2"
     },
     "CLAUDE.md": {
       "placement": "file",

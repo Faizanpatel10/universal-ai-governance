@@ -40,6 +40,7 @@ import ai_evaluation_results as ar
 import ci
 import ci_results
 import enforce
+import gate_rehearsal
 import supply_chain_results as sr
 import test_results
 import trivy_database
@@ -852,12 +853,35 @@ def check_ci_gate(ctx):
         folder = ci_run(ctx, steps, small, project, "protected change without approval", 1, "E_NOT_APPROVED")
         head = git_ok(ctx, project, "rev-parse", "HEAD").strip()
 
-        def review(user, commit_, state="APPROVED"):
-            return [{"user": user, "state": state, "commit": commit_, "submitted_at": "2026-12-30T00:00:00Z"}]
+        def review(user, commit_, state="APPROVED", minute=0):
+            return [{"user": {"login": user}, "state": state, "commit_id": commit_, "submitted_at": f"2026-12-30T00:{minute:02}:00Z"}]
+
+        def decide(label, last, expected, *codes, reviews=(), answers=None, commit=head):
+            """The gate job's own steps, with the real gh and jq against a stand-in API."""
+            copy = ctx.tmp / f"review-{re.sub(r'\W+', '-', label)}"
+            shutil.copytree(folder, copy)
+            (copy / "verdict.json").unlink()
+            with gate_rehearsal.Api(reviews, answers) as api:
+                name, done = gate_rehearsal.gate(ctx.root, ctx.scratch(f"job-{re.sub(r'\W+', '-', label)}"), api, commit=commit, base=small, candidate=project, results=copy)
+            steps.ran.append({"command": f"uag-checks.yml: {name} ({label})", "exit_code": done.returncode, "expected": expected})
+            steps.need(name == last and (done.returncode == expected if expected is not None else done.returncode != 0), f"{label}: {name} exited {done.returncode}: {done.stderr[-300:]}")
+            path = copy / "verdict.json"
+            found = {c for c, _ in json.loads(path.read_text())["problems"]} if path.is_file() else None
+            steps.need(found == (set(codes) if last == "Decide" and expected != 2 else None), f"{label}: the verdict has {found}")
+            shown[label] = "PASS" if expected == 0 else f"{ {1: 'FAIL', 2: 'BLOCKED'}.get(expected, 'job ended') }: {', '.join(codes) or 'no verdict'}"
+        comments = [r for n in range(120) for r in review(f"reader{n}", head, "COMMENTED")]
+        old = git_ok(ctx, project, "rev-parse", "HEAD^").strip()
         for label, expected, reviews in (("approved by an owner", 0, review("fixture-owner", head)), ("approved by somebody else", 1, review("agent", head)),
                                          ("approval of another commit", 1, review("fixture-owner", "0" * 40)), ("comment by an owner", 1, review("fixture-owner", head, "COMMENTED"))):
-            ci_run(ctx, steps, small, project, label, expected, *([] if expected == 0 else ["E_NOT_APPROVED"]), action="gate", results=folder, reviews=reviews)
-            shown[label] = "PASS" if expected == 0 else "FAIL: E_NOT_APPROVED"
+            decide(label, "Decide", expected, *([] if expected == 0 else ["E_NOT_APPROVED"]), reviews=reviews)
+        decide("no review at all", "Decide", 1, "E_NOT_APPROVED")
+        decide("approval of the commit before", "Decide", 1, "E_NOT_APPROVED", reviews=review("fixture-owner", old))
+        decide("approval on the second page", "Decide", 0, reviews=comments + review("fixture-owner", head))
+        decide("objection on the second page", "Decide", 1, "E_NOT_APPROVED", reviews=review("fixture-owner", head) + comments + review("fixture-owner", head, "CHANGES_REQUESTED", 1))
+        decide("gate asked about another commit", "Decide", 2, "E_OTHER_COMMIT", reviews=review("fixture-owner", head), commit=old)
+        for label, answers in (("API refuses the request", {1: (403, "[]")}), ("API fails on the second page", {2: (502, "[]")}), ("answer is not a list", {1: (200, "{}")}),
+                               ("empty answer", {1: (200, "")})):
+            decide(label, "Fetch the reviews", None, reviews=review("fixture-owner", head) + comments, answers=answers)
 
     def untrusted():
         project = attacker("no policy", lambda p: shutil.rmtree(p / "governance"))
@@ -866,7 +890,7 @@ def check_ci_gate(ctx):
         shown["trusted revision without a policy"] = "BLOCKED: E_NO_TRUSTED_REVISION"
     together([full, full_bad, gate, approvals, untrusted, *(lambda a=a: attack(a[0], a[1], *a[2], inside=a[3]) for a in attacks)], 4)
     steps.need(git_ok(ctx, harmless, "status", "--porcelain", "--ignored") == "", "a check changed the candidate")
-    return steps.outcome("scripts/ci.py run and gate on a disposable project, its attacks and tampered results", shown=shown,
+    return steps.outcome("scripts/ci.py run and gate on a disposable project, its attacks and tampered results; the gate job's own steps with gh and jq against a stand-in API", shown=shown,
                          note="run locally; no evidence that GitHub ran anything")
 
 

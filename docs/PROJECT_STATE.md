@@ -4,7 +4,7 @@ Last updated 2026-12-30. This file is a summary. Source code, Git history and ev
 
 ## Current phase
 
-Phase 3B, CI, supply chain checks and evaluation of agents' statements: authorized by the owner on 2026-12-30 and implemented on the branch `phase-3b/automated-enforcement`, created from the Phase 3A merge. It covers ENF-15 GitHub Actions Runner, ENF-16 Act, ENF-20 Trivy and ENF-21 Promptfoo. **Nothing from Phase 3B is committed, pushed or merged**; each needs the owner's approval. **Phase 3 is not complete**: GitHub has not run the workflows, and branch protection is only proposed. See `verification/phase-3-assessment.md`.
+Phase 3B, CI, supply chain checks and evaluation of agents' statements: authorized by the owner on 2026-12-30 and implemented on the branch `phase-3b/automated-enforcement`, created from the Phase 3A merge. It covers ENF-15 GitHub Actions Runner, ENF-16 Act, ENF-20 Trivy and ENF-21 Promptfoo. **Phase 3B is committed on this computer only, not pushed or merged**; each needs the owner's approval. **Phase 3 is not complete**: GitHub has not run the workflows, and branch protection is only proposed. See `verification/phase-3-assessment.md`.
 
 Phases 0 to 3A are merged into `main` and on the official remote:
 
@@ -36,6 +36,7 @@ Phases 4 to 6 are **not authorized**.
 - 2026-12-29: the owner authorized a remediation instead of accepting that risk: bounded checks of every document before Conftest, limits on its time, memory and output, and `BLOCKED` where the tools cannot be isolated from the network. One local commit is approved if all 18 criteria pass with current evidence. The 18 criteria are unchanged.
 - 2026-12-30: one commit of Phase 3A, its push and its merge through pull request 6.
 - 2026-12-30: Phase 3B authorized for ENF-15, ENF-16, ENF-20 and ENF-21 only. Not allowed: committing, pushing, merging, activating branch protection or rulesets, registering a runner or installing a service, paid API calls, and starting vulnerable containers. Advisories may not be suppressed silently.
+- 2026-12-30, later: the owner authorized one local commit of Phase 3B (`b445fd3`), then the correction of the gate job and, if the complete run has only P3B-AC16 and P3B-AC17 open, a second local commit. Still not allowed: pushing, merging, amending the first commit, branch protection and Phase 4.
 - From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
@@ -100,6 +101,11 @@ In the registry these twenty-one are `INTEGRATED` with verification `NOT_RUN`. N
   - `IMAGES.md` linked to a GitHub repository outside the approved upstreams, which Phase 0 forbids. It now names that repository without a link; the signature check in it still requires the exact identity.
   - A `.git`, `.hg` or `.svn` in a directory above the temporary directory made Semgrep use that directory's ignore rules and leave out `tests/` or every file. The run was `BLOCKED`, not passed, because `enforce.py` compares the files scanned with those expected. The scan now has a project root of its own. On this computer the cause was an empty `/tmp/.git`, of unknown origin; it was not touched.
   - The targeted checks before that run had left out the Phase 0 rule. Run P3B-AC03 alone before a complete run.
+- **The gate job could not work.** `uag-checks.yml` called `gh api` with `--slurp` and `--jq`, which `gh` refuses together, so the job would have failed for every pull request. It was found by reading the workflow before the first commit of this phase, `b445fd3`, which still contains it. The local checks never ran that step. The owner authorized the correction on 2026-12-30:
+  - `gh` now hands all pages to `jq`, in a shell where a failure of either ends the job. The step that reads the policy has that shell too.
+  - The gate refuses a malformed list of reviews, and a candidate that is not the commit the workflow asked about.
+  - The tests run the steps as they stand in the workflow. The agent also ran the corrected step once against GitHub, on public pull requests with several pages of reviews; that is a statement of the agent, not stored evidence.
+- **Where the complete run was made.** P3B-AC01 accepts the Phase 3A merge or a `HEAD` that holds exactly the verified files. With one commit made and a correction open, the working tree is neither. The run was therefore made in a disposable clone, in which a trial commit held the same files. The record names that trial commit, which exists nowhere else; `--check` compares the files.
 - The license check of Phase 3A takes any line that starts with `pattern:` for a Semgrep rule. The workflow therefore writes that option of `download-artifact` on one line with the others; the check is unchanged.
 - Two optional npm packages in the Promptfoo lock are held at older versions, because the current ones trip the secret scan of Phase 0. They are never installed.
 
@@ -173,7 +179,7 @@ Two AI reviews covered Phase 0. Phases 1A to 3B have had no independent review: 
 
 ## Open blockers
 
-- Hosted execution (P3B-AC16) needs the workflows on GitHub, which needs an approved commit and push.
+- Hosted execution (P3B-AC16) needs the workflows on GitHub, which needs an approved push.
 - Branch protection (P3B-AC17) needs the owner.
 
 ## Git
@@ -202,7 +208,7 @@ Two AI reviews covered Phase 0. Phases 1A to 3B have had no independent review: 
 ## Next steps
 
 1. `python3 scripts/verify_phase3b.py --check` says whether the evidence fits the files; `verification/evidence/phase-3b/record.json` has the result of the last complete run. The verdict can be `PARTIAL` at best before GitHub has run anything: P3B-AC16 and P3B-AC17 are `NOT_RUN` until then. A complete run needs a time without other Docker activity.
-2. Owner reviews Phase 3B and decides on a commit, a push and a pull request. That pull request cannot pass its own check: `main` has no CI policy yet, so the result is `BLOCKED` with `E_NO_TRUSTED_REVISION`. It has to be reviewed and merged by hand, once.
+2. Owner decides on a push and a pull request; Phase 3B is committed locally only. That pull request cannot pass its own check: `main` has no CI policy yet, so the result is `BLOCKED` with `E_NO_TRUSTED_REVISION`. It has to be reviewed and merged by hand, once.
 3. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
 4. Owner decides on a second identity and restricted credentials for the agent, then on the ruleset. The order of steps is in `03-independent-enforcement/ci/branch-protection.md`.
 5. After the first hosted runs, one passing and one failing: `python3 scripts/verify_phase3b.py --cache DIR --state committed`.

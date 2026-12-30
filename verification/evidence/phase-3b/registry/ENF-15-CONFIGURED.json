@@ -2,9 +2,9 @@
   "subject": "ENF-15",
   "supports": "CONFIGURED",
   "command": "python3 scripts/verify_phase3b.py --cache DIR --only upstream_pins",
-  "commit": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
-  "tree_digest": "791354537a407da2108894d1cad87c7f5a0f47a527882b579ececa2e229fdfda",
-  "timestamp": "2026-12-30T18:10:17+00:00",
+  "commit": "40d9ff3703719d9645ec1cc7e554a41882c8ba7c",
+  "tree_digest": "97004e523f3d6b910320f9d7de0bbb21c6a6a5aca4a4160193e054b955e1dffa",
+  "timestamp": "2026-12-30T20:06:43+00:00",
   "exit_code": 0,
   "status": "PASS",
   "version": [

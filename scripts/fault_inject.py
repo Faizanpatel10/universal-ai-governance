@@ -63,6 +63,8 @@ CR = ("scripts/ci_results.py", "test_ci.GateTests")
 CC = ("scripts/ci.py", "test_ci.ChangeTests")
 CB = ("scripts/ci.py", "test_ci.SandboxTests")
 CV = ("scripts/ci.py", "test_ci.VerdictTests")
+GW = (".github/workflows/uag-checks.yml", "test_gate_reviews")
+GC = ("scripts/ci.py", "test_gate_reviews")
 LC = ("scripts/local_ci.py", "test_ci.LocalJudgeTests")
 RC = ("scripts/runner_check.py", "test_ci.LocalJudgeTests")
 
@@ -492,6 +494,17 @@ FAULTS = [
     ("anyone may approve", CR, "for user, r in last.items() if user in owners}", "for user, r in last.items()}"),
     ("objection of an owner ignored", CR, 'if any(r["state"] == "CHANGES_REQUESTED" for r in mine.values()):', "if False:"),
     # Phase 3B: the comparison with the trusted revision
+    ("reviews asked for with options gh refuses together", GW, "/reviews\" |\n", "/reviews\" --jq . |\n"),
+    ("first page of reviews taken for all", GW, 'gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/reviews" |', 'gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/reviews" | jq -s . |'),
+    ("failed request for the reviews not noticed", GW, '        shell: bash  # with pipefail: a failed request must stop the job, not look like "no reviews"\n', ""),
+    ("failed request taken for no reviews", GW, "end' > reviews.json", "end' > reviews.json || echo '[]' > reviews.json"),
+    ("answer that is no list of reviews accepted", GW, 'if type == "array" and length > 0 and all(.[]; type == "array")', "if true"),
+    ("empty answer for the reviews accepted", GW, "jq -e 'if type == \"array\" and length > 0 and", "jq 'if type == \"array\" and"),
+    ("failed plan not noticed", GW, "        shell: bash  # with pipefail, which the default shell lacks\n", ""),
+    ("gate not told which commit to judge", GW, ' --commit "$CANDIDATE"', ""),
+    ("gate judges another commit", GC, 'if args.commit is not None and revision(args.candidate)["commit"] != args.commit:', "if False:"),
+    ("empty commit counts as none given", GC, "if args.commit is not None and", "if args.commit and"),
+    ("malformed reviews accepted", GC, "    if not isinstance(reviews, list) or not all(", "    if False and not all("),
     ("protected change not reported", CC, '    found = [("E_PROTECTED_CHANGE", p) for p in protected]', "    found = []"),
     ("removed check not reported", CC, """found = [("E_CHECK_REMOVED", f"{POLICY}: the check {name}") for name in lost(old["checks"], new.get("checks"))]""", "found = []"),
     ("removed test not reported", CC, 'found += [("E_TEST_REMOVED", name) for name in sorted(set(before) - set(after))]', "pass"),
@@ -579,7 +592,8 @@ def inject(number, fault, tmp):
         return f"matches {source.count(original)} places", label
     mutated = source.replace(original, replacement)
     try:
-        compile(mutated, target, "exec")
+        if target.endswith(".py"):  # the shell in a workflow is checked by test_fault_inject.py
+            compile(mutated, target, "exec")
     except SyntaxError as exc:
         return f"does not compile: {exc.msg}", label
     path.write_text(mutated, encoding="utf-8")

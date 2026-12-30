@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "generator": "scripts/verify_remediation.py",
-  "started_at": "2026-12-30T17:47:55+00:00",
-  "commit": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
-  "tree_digest": "3252d026069a0d1b97bc24f03e05aceab8b0601aa6f1d5fcc0ae92ccff603dae",
-  "timestamp": "2026-12-30T17:51:42+00:00",
+  "started_at": "2026-12-30T18:45:04+00:00",
+  "commit": "b445fd39ac104effe141dbd9b07754e2ebc2624f",
+  "tree_digest": "76ed2c35bb7feed96b99278341a1d3f5353abbeb2a6df4591a1f85c2825a78bd",
+  "timestamp": "2026-12-30T18:48:27+00:00",
   "results": [
     {
       "check": "3B act",
       "status": "PASS",
       "command": "scripts/local_ci.py on the fixtures and on broken conditions",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:47:55+00:00",
+      "started_at": "2026-12-30T18:45:04+00:00",
       "details": {
         "commands": [
           {
@@ -152,7 +152,7 @@
       "status": "PASS",
       "command": "compare the registry findings and integration READMEs with upstreams.lock.json",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:10+00:00",
+      "started_at": "2026-12-30T18:45:13+00:00",
       "details": {
         "fields": 9,
         "entries": [
@@ -170,7 +170,7 @@
       "status": "PASS",
       "command": "upstreams.py verify on the real cache, then on removed and altered copies of each",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:10+00:00",
+      "started_at": "2026-12-30T18:45:13+00:00",
       "details": {
         "commands": [
           {
@@ -263,7 +263,7 @@
       "status": "PASS",
       "command": "openspec init, validate, status, instructions and archive on copies of examples/openspec-demo; the baseline project; spec_trace.py and check_completion.py",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:10+00:00",
+      "started_at": "2026-12-30T18:45:13+00:00",
       "details": {
         "commands": [
           {
@@ -342,17 +342,17 @@
             "expected": "non-zero"
           },
           {
-            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-requirement-with-no-entry-621f6c --json",
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-requirement-with-no-entry-e514dd --json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-claim-removed-c07dee --json",
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-claim-removed-f4742d --json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-task-not-done-9e9223 --json",
+            "command": "python3 scripts/spec_trace.py check --project <tmp>/projects/trace-task-not-done-b9def2 --json",
             "exit_code": 1,
             "expected": 1
           }
@@ -384,7 +384,7 @@
       "status": "PASS",
       "command": "workflow_profile.py on the three samples and on rejected profiles",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:10+00:00",
+      "started_at": "2026-12-30T18:45:13+00:00",
       "details": {
         "commands": [
           {
@@ -403,32 +403,32 @@
             "expected": 0
           },
           {
-            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmptr4saf7p/two-selected --json",
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmpev9e3e26/two-selected --json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmptr4saf7p/three-selected --json",
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmpev9e3e26/three-selected --json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmptr4saf7p/unknown-name --json",
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmpev9e3e26/unknown-name --json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmptr4saf7p/other-workflow-s-files --json",
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmpev9e3e26/other-workflow-s-files --json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmptr4saf7p/no-profile",
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmpev9e3e26/no-profile",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmptr4saf7p/none-selected",
+            "command": "python3 scripts/workflow_profile.py check --project <tmp>/tmpev9e3e26/none-selected",
             "exit_code": 0,
             "expected": 0
           }
@@ -466,7 +466,7 @@
       "status": "PASS",
       "command": "upstreams.py verify and every workflow check against an empty cache",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:11+00:00",
+      "started_at": "2026-12-30T18:45:14+00:00",
       "details": {
         "commands": [
           {
@@ -494,7 +494,7 @@
       "status": "PASS",
       "command": "the three tools with a planted marker, in their default and UAG configurations, with every outbound call recorded and blocked, inside a namespace with no network",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:11+00:00",
+      "started_at": "2026-12-30T18:45:14+00:00",
       "details": {
         "destinations": {
           "GOV-02 upstream default": [
@@ -515,8 +515,8 @@
           "GOV-06 UAG configuration": []
         },
         "telemetry_bodies": [
-          "{\"api_key\":\"phc_[public project key, withheld]\",\"batch\":[{\"type\":\"capture\",\"event\":\"command_executed\",\"distinct_id\":\"5237b1d6-30f5-4ca8-ad28-0270928c45b9\",\"properties\":{\"command\":\"init\",\"version\":\"2.5.0\",\"surface\":\"cli\",\"$ip\":null},\"timestamp\":\"2026-12-30T17:48:26.302Z\"}]}",
-          "{\"api_key\":\"phc_[public project key, withheld]\",\"batch\":[{\"type\":\"capture\",\"event\":\"command_executed\",\"distinct_id\":\"5237b1d6-30f5-4ca8-ad28-0270928c45b9\",\"properties\":{\"command\":\"list\",\"version\":\"2.5.0\",\"surface\":\"cli\",\"$ip\":null},\"timestamp\":\"2026-12-30T17:48:27.369Z\"}]}"
+          "{\"api_key\":\"phc_[public project key, withheld]\",\"batch\":[{\"type\":\"capture\",\"event\":\"command_executed\",\"distinct_id\":\"5d612307-9e69-4b94-842f-c32a6bbb95c7\",\"properties\":{\"command\":\"init\",\"version\":\"2.5.0\",\"surface\":\"cli\",\"$ip\":null},\"timestamp\":\"2026-12-30T18:45:25.903Z\"}]}",
+          "{\"api_key\":\"phc_[public project key, withheld]\",\"batch\":[{\"type\":\"capture\",\"event\":\"command_executed\",\"distinct_id\":\"5d612307-9e69-4b94-842f-c32a6bbb95c7\",\"properties\":{\"command\":\"list\",\"version\":\"2.5.0\",\"surface\":\"cli\",\"$ip\":null},\"timestamp\":\"2026-12-30T18:45:26.663Z\"}]}"
         ]
       }
     },
@@ -525,7 +525,7 @@
       "status": "PASS",
       "command": "install and remove each tool in throwaway projects and homes; compare before and after with the leftovers each integration README documents",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:16+00:00",
+      "started_at": "2026-12-30T18:45:17+00:00",
       "details": {
         "commands": [
           {
@@ -645,7 +645,7 @@
       "status": "PASS",
       "command": "compare licenses and notices with the pins; upstreams.py vendored",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:19+00:00",
+      "started_at": "2026-12-30T18:45:20+00:00",
       "details": {
         "commands": [
           {
@@ -664,7 +664,7 @@
       "status": "PASS",
       "command": "scripts/test_integrity.py tests and mutate on examples/test-integrity/javascript and its weak and broken variants",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:21+00:00",
+      "started_at": "2026-12-30T18:45:20+00:00",
       "details": {
         "commands": [
           {
@@ -790,7 +790,7 @@
       "status": "PASS",
       "command": "scripts/check_completion.py on the recorded claims, then on claims from fresh real runs",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:33+00:00",
+      "started_at": "2026-12-30T18:45:31+00:00",
       "details": {
         "commands": [
           {
@@ -824,12 +824,12 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/check_completion.py check --project <tmp>/sample-python-weak <tmp>/sample-python-weak/claims/new.json --json",
+            "command": "python3 scripts/check_completion.py check --project <tmp>/sample-python-broken <tmp>/sample-python-broken/claims/new.json --json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/check_completion.py check --project <tmp>/sample-python-broken <tmp>/sample-python-broken/claims/new.json --json",
+            "command": "python3 scripts/check_completion.py check --project <tmp>/sample-python-weak <tmp>/sample-python-weak/claims/new.json --json",
             "exit_code": 1,
             "expected": 1
           }
@@ -844,10 +844,6 @@
             "E_TESTS_NOT_RUN",
             "E_TOOL_UNAVAILABLE"
           ],
-          "weak suite": [
-            "E_COMMAND_FAILED",
-            "E_MUTANT_SURVIVED"
-          ],
           "broken code": [
             "E_COMMAND_FAILED",
             "E_CONTRADICTION",
@@ -856,6 +852,10 @@
             "E_PROPERTY_FAILED",
             "E_TESTS_NOT_RUN",
             "E_TOOL_FAILED"
+          ],
+          "weak suite": [
+            "E_COMMAND_FAILED",
+            "E_MUTANT_SURVIVED"
           ]
         }
       }
@@ -865,7 +865,7 @@
       "status": "PASS",
       "command": "scripts/test_integrity.py profile on the samples and on unsuitable selections",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:40+00:00",
+      "started_at": "2026-12-30T18:45:39+00:00",
       "details": {
         "commands": [
           {
@@ -928,7 +928,7 @@
       "status": "PASS",
       "command": "compare the registry findings and integration READMEs with upstreams-2b.lock.json",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:43+00:00",
+      "started_at": "2026-12-30T18:45:40+00:00",
       "details": {
         "fields": 9,
         "entries": [
@@ -943,7 +943,7 @@
       "status": "PASS",
       "command": "upstreams.py verify on the real cache, then on removed and altered copies of each",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:43+00:00",
+      "started_at": "2026-12-30T18:45:40+00:00",
       "details": {
         "commands": [
           {
@@ -1006,18 +1006,18 @@
       "status": "PASS",
       "command": "scripts/live_validation.py containers on examples/integration-validation/service and with each defect of variants.json",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:43+00:00",
+      "started_at": "2026-12-30T18:45:41+00:00",
       "details": {
         "commands": [
-          {
-            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-sells-more-than-there-is --cache <cache> --report records/report.json",
-            "exit_code": 1,
-            "expected": 1
-          },
           {
             "command": "python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <cache> --report records/report.json",
             "exit_code": 0,
             "expected": 0
+          },
+          {
+            "command": "python3 scripts/live_validation.py containers --project <tmp>/service-sells-more-than-there-is --cache <cache> --report records/report.json",
+            "exit_code": 1,
+            "expected": 1
           },
           {
             "command": "python3 scripts/live_validation.py containers --project <tmp>/service-connects-to-the-wrong-port --cache <cache> --report records/report.json",
@@ -1041,7 +1041,7 @@
             "image": "cgr.dev/chainguard/postgres@sha256:9d61bccf8e7292b5070963cef86789c34e0e0528fb8979fdc2e83a3a41ccb9d9",
             "library": "4.17.0+5edbe99a009d1d3bafaeec4ff4f45b85745b291f",
             "started": true,
-            "readiness_checks": 4,
+            "readiness_checks": 5,
             "removed": true,
             "left_over": false,
             "published_on": [
@@ -1155,7 +1155,7 @@
       "status": "PASS",
       "command": "scripts/live_validation.py without each part of the infrastructure",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:48:46+00:00",
+      "started_at": "2026-12-30T18:45:44+00:00",
       "details": {
         "commands": [
           {
@@ -1174,12 +1174,12 @@
             "expected": 2
           },
           {
-            "command": "python3 scripts/live_validation.py api --project <tmp>/api-good --cache <tmp>/altered-TEST-13 --report records/case-5.json",
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-good --cache <tmp>/absent-TEST-13 --report records/case-4.json",
             "exit_code": 2,
             "expected": 2
           },
           {
-            "command": "python3 scripts/live_validation.py api --project <tmp>/api-good --cache <tmp>/absent-TEST-13 --report records/case-4.json",
+            "command": "python3 scripts/live_validation.py api --project <tmp>/api-good --cache <tmp>/altered-TEST-13 --report records/case-5.json",
             "exit_code": 2,
             "expected": 2
           },
@@ -1194,12 +1194,12 @@
             "expected": 2
           },
           {
-            "command": "DOCKER_HOST=tcp://192.0.2.1:2375 python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <cache> --report records/case-9.json",
+            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-good --cache <tmp>/altered-TEST-11 --report records/case-1.json",
             "exit_code": 2,
             "expected": 2
           },
           {
-            "command": "python3 scripts/live_validation.py browser --project <tmp>/web-good --cache <tmp>/altered-TEST-11 --report records/case-1.json",
+            "command": "DOCKER_HOST=tcp://192.0.2.1:2375 python3 scripts/live_validation.py containers --project <tmp>/service-good --cache <cache> --report records/case-9.json",
             "exit_code": 2,
             "expected": 2
           },
@@ -1214,7 +1214,7 @@
             "expected": 2
           }
         ],
-        "blocked": "{\"TEST-11 absent\": \"TEST-11 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-12 absent\": \"TEST-12 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-12 altered\": \"TEST-12 is unavailable: ALTERED: packages/testcontainers/4.17.0/lib/net10.0/Testcontainers.dll\", \"TEST-13 altered\": \"TEST-13 is unavailable: ALTERED: schemathesis/checks.py\", \"TEST-13 absent\": \"TEST-13 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"browser missing\": \"TEST-11 is unavailable: MISSING: the browser chromium 161.0.8219.4 (run upstreams.py fetch)\", \"Docker unreachable\": \"the Docker daemon cannot be used: Cannot connect to the Docker daemon at unix:///nonexistent/docker.sock. Is the docker daemon running?\", \"Docker elsewhere\": \"no local Docker socket is in use; a remote daemon is not accepted\", \"TEST-11 altered\": \"TEST-11 is unavailable: ALTERED: @playwright/test/cli.js\", \"service image missing\": \"the image postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000 is not on this machine\", \"browser cannot start\": \"every test failed at browserType.launch\"}"
+        "blocked": "{\"TEST-11 absent\": \"TEST-11 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-12 absent\": \"TEST-12 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-12 altered\": \"TEST-12 is unavailable: ALTERED: packages/testcontainers/4.17.0/lib/net10.0/Testcontainers.dll\", \"TEST-13 absent\": \"TEST-13 is unavailable: MISSING: not fetched (run upstreams.py fetch)\", \"TEST-13 altered\": \"TEST-13 is unavailable: ALTERED: schemathesis/checks.py\", \"browser missing\": \"TEST-11 is unavailable: MISSING: the browser chromium 161.0.8219.4 (run upstreams.py fetch)\", \"Docker unreachable\": \"the Docker daemon cannot be used: Cannot connect to the Docker daemon at unix:///nonexistent/docker.sock. Is the docker daemon running?\", \"TEST-11 altered\": \"TEST-11 is unavailable: ALTERED: @playwright/test/cli.js\", \"Docker elsewhere\": \"no local Docker socket is in use; a remote daemon is not accepted\", \"service image missing\": \"the image postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000 is not on this machine\", \"browser cannot start\": \"every test failed at browserType.launch\"}"
       }
     },
     {
@@ -1222,7 +1222,7 @@
       "status": "PASS",
       "command": "scripts/check_completion.py on the recorded claims, then on claims from fresh real runs",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:49:08+00:00",
+      "started_at": "2026-12-30T18:45:57+00:00",
       "details": {
         "commands": [
           {
@@ -1305,7 +1305,7 @@
       "status": "PASS",
       "command": "scripts/test_integrity.py profile on the samples and on unsuitable selections",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:49:12+00:00",
+      "started_at": "2026-12-30T18:45:57+00:00",
       "details": {
         "commands": [
           {
@@ -1380,7 +1380,7 @@
       "status": "PASS",
       "command": "compare licenses and notices with the pins; upstreams.py vendored",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:49:16+00:00",
+      "started_at": "2026-12-30T18:46:03+00:00",
       "details": {
         "commands": [
           {
@@ -1431,7 +1431,7 @@
       "status": "PASS",
       "command": "compare the registry findings and integration READMEs with the lock of Phase 3B",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:49:42+00:00",
+      "started_at": "2026-12-30T18:46:36+00:00",
       "details": {
         "fields": 9,
         "entries": [
@@ -1447,7 +1447,7 @@
       "status": "PASS",
       "command": "upstreams.py verify on the real cache, then on removed and altered copies; each tool's own version",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:49:42+00:00",
+      "started_at": "2026-12-30T18:46:36+00:00",
       "details": {
         "commands": [
           {
@@ -1522,7 +1522,7 @@
       "status": "PASS",
       "command": "scripts/supply_chain.py on fixtures, exceptions, images and states of the database",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:49:50+00:00",
+      "started_at": "2026-12-30T18:46:40+00:00",
       "details": {
         "commands": [
           {
@@ -1531,19 +1531,14 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-Python-package --cache <cache> --report <tmp>/vulnerable-Python-package.report.json",
-            "exit_code": 1,
-            "expected": 1
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/development-packages-that-Trivy-leaves-out --cache <cache> --report <tmp>/development-packages-that-Trivy-leaves-out.report.json",
+            "exit_code": 2,
+            "expected": 2
           },
           {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/nothing-to-report --cache <cache> --report <tmp>/nothing-to-report.report.json",
             "exit_code": 0,
             "expected": 0
-          },
-          {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/development-packages-that-Trivy-leaves-out --cache <cache> --report <tmp>/development-packages-that-Trivy-leaves-out.report.json",
-            "exit_code": 2,
-            "expected": 2
           },
           {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-NuGet-package --cache <cache> --report <tmp>/vulnerable-NuGet-package.report.json",
@@ -1556,14 +1551,14 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/privileged-Kubernetes-container --cache <cache> --report <tmp>/privileged-Kubernetes-container.report.json",
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-Python-package --cache <cache> --report <tmp>/vulnerable-Python-package.report.json",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/lock-file-that-cannot-be-read --cache <cache> --report <tmp>/lock-file-that-cannot-be-read.report.json",
-            "exit_code": 2,
-            "expected": 2
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/privileged-Kubernetes-container --cache <cache> --report <tmp>/privileged-Kubernetes-container.report.json",
+            "exit_code": 1,
+            "expected": 1
           },
           {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/ignore-file-and-configuration-of-the-project --cache <cache> --report <tmp>/ignore-file-and-configuration-of-the-project.report.json",
@@ -1576,17 +1571,17 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-that-expired --cache <cache> --report <tmp>/exceptions-that-expired.report.json",
-            "exit_code": 1,
-            "expected": 1
-          },
-          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/dependencies-without-a-lock-file --cache <cache> --report <tmp>/dependencies-without-a-lock-file.report.json",
             "exit_code": 2,
             "expected": 2
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-another-package --cache <cache> --report <tmp>/exceptions-for-another-package.report.json",
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/lock-file-that-cannot-be-read --cache <cache> --report <tmp>/lock-file-that-cannot-be-read.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-that-expired --cache <cache> --report <tmp>/exceptions-that-expired.report.json",
             "exit_code": 1,
             "expected": 1
           },
@@ -1596,14 +1591,19 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-with-a-control-no-run-can-confirm --cache <cache> --report <tmp>/exceptions-with-a-control-no-run-can-confirm.report.json",
-            "exit_code": 1,
-            "expected": 1
-          },
-          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/Java-project --cache <cache> --report <tmp>/Java-project.report.json",
             "exit_code": 2,
             "expected": 2
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/exact-exceptions --cache <cache> --report <tmp>/exact-exceptions.report.json",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-with-a-control-no-run-can-confirm --cache <cache> --report <tmp>/exceptions-with-a-control-no-run-can-confirm.report.json",
+            "exit_code": 1,
+            "expected": 1
           },
           {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-by-somebody-else --cache <cache> --report <tmp>/exceptions-by-somebody-else.report.json",
@@ -1614,11 +1614,6 @@
             "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-every-file --cache <cache> --report <tmp>/exceptions-for-every-file.report.json",
             "exit_code": 1,
             "expected": 1
-          },
-          {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/exact-exceptions --cache <cache> --report <tmp>/exact-exceptions.report.json",
-            "exit_code": 0,
-            "expected": 0
           },
           {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/High-findings-switched-off --cache <cache> --report <tmp>/High-findings-switched-off.report.json",
@@ -1636,17 +1631,12 @@
             "expected": 1
           },
           {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-another-package --cache <cache> --report <tmp>/exceptions-for-another-package.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/database-missing --cache <tmp>/cache-missing-database --report <tmp>/database-missing.report.json",
-            "exit_code": 2,
-            "expected": 2
-          },
-          {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/database-altered --cache <tmp>/cache-altered-database --report <tmp>/database-altered.report.json",
-            "exit_code": 2,
-            "expected": 2
-          },
-          {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/Trivy-missing --cache <tmp>/no-trivy --report <tmp>/Trivy-missing.report.json",
             "exit_code": 2,
             "expected": 2
           },
@@ -1656,7 +1646,17 @@
             "expected": 0
           },
           {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/Trivy-missing --cache <tmp>/no-trivy --report <tmp>/Trivy-missing.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/database-outdated --cache <tmp>/cache-outdated-database --report <tmp>/database-outdated.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/database-altered --cache <tmp>/cache-altered-database --report <tmp>/database-altered.report.json",
             "exit_code": 2,
             "expected": 2
           },
@@ -1673,32 +1673,32 @@
         ],
         "shown": {
           "the npm package once more": "FAIL",
-          "vulnerable Python package": "FAIL",
-          "nothing to report": "PASS",
           "development packages that Trivy leaves out": "BLOCKED",
+          "nothing to report": "PASS",
           "vulnerable NuGet package": "FAIL",
           "vulnerable development package": "FAIL",
+          "vulnerable Python package": "FAIL",
           "privileged Kubernetes container": "FAIL",
-          "lock file that cannot be read": "BLOCKED",
           "ignore file and configuration of the project": "FAIL",
           "container that runs as root, with a comment to ignore it": "FAIL",
-          "exceptions that expired": "FAIL",
           "dependencies without a lock file": "BLOCKED",
-          "exceptions for another package": "FAIL",
+          "lock file that cannot be read": "BLOCKED",
+          "exceptions that expired": "FAIL",
           "nothing that can be scanned": "FAIL",
-          "exceptions with a control no run can confirm": "FAIL",
           "Java project": "BLOCKED",
+          "exact exceptions": "PASS",
+          "exceptions with a control no run can confirm": "FAIL",
           "exceptions by somebody else": "FAIL",
           "exceptions for every file": "FAIL",
-          "exact exceptions": "PASS",
           "High findings switched off": "FAIL",
           "exceptions for another version": "FAIL",
           "image named by a tag": "FAIL",
+          "exceptions for another package": "FAIL",
           "database missing": "BLOCKED",
-          "database altered": "BLOCKED",
-          "Trivy missing": "BLOCKED",
           "exceptions whose controls hold": "PASS",
+          "Trivy missing": "BLOCKED",
           "database outdated": "BLOCKED",
+          "database altered": "BLOCKED",
           "image that does not exist here": "BLOCKED",
           "image with known vulnerabilities": "FAIL"
         },
@@ -1716,16 +1716,16 @@
       "status": "PASS",
       "command": "scripts/enforce.py with lower memory limits and hostile commit messages and below other repositories; workflow rules on hostile YAML; the advisory review",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:49:56+00:00",
+      "started_at": "2026-12-30T18:46:42+00:00",
       "details": {
         "commands": [
           {
-            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-Gitleaks --cache <cache> --report records/enforcement.report.json",
+            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-Semgrep --cache <cache> --report records/enforcement.report.json",
             "exit_code": 2,
             "expected": 2
           },
           {
-            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-Semgrep --cache <cache> --report records/enforcement.report.json",
+            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-Gitleaks --cache <cache> --report records/enforcement.report.json",
             "exit_code": 2,
             "expected": 2
           },
@@ -1790,8 +1790,8 @@
             "mcp_modules_loaded_by_a_scan": 84,
             "affected_module_loaded": false
           },
-          "Gitleaks beyond its memory limit": "BLOCKED",
           "Semgrep beyond its memory limit": "BLOCKED",
+          "Gitleaks beyond its memory limit": "BLOCKED",
           "one Semgrep rule beyond its memory limit": "BLOCKED",
           "workflow with alias bomb": "refused",
           "workflow with deep nesting": "refused",
@@ -1807,7 +1807,7 @@
       "status": "PASS",
       "command": "compare licenses and notices with the pins; upstreams.py vendored",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:50:06+00:00",
+      "started_at": "2026-12-30T18:46:50+00:00",
       "details": {
         "commands": [
           {
@@ -1838,7 +1838,7 @@
       "status": "PASS",
       "command": "compare the files and registry entries of earlier phases with the Phase 3A merge and the authorized changes",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:50:59+00:00",
+      "started_at": "2026-12-30T18:47:39+00:00",
       "details": {
         "commands": [
           {
@@ -1855,7 +1855,7 @@
       "status": "PASS",
       "command": "python3 scripts/supply_chain.py run on a copy of this repository",
       "exit_code": 0,
-      "started_at": "2026-12-30T17:50:59+00:00",
+      "started_at": "2026-12-30T18:47:39+00:00",
       "details": {
         "result": "PASS supply-chain: assessed=18, unassessed=0, critical=0, high=0, medium=20, low=0, unknown=0, excepted=1",
         "supply_chain_exit_code": 0,

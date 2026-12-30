@@ -20,7 +20,7 @@ Universal AI Governance is a framework for reliable, verifiable AI-assisted deve
 
 ## Commands
 
-Python standard library only, plus Node.js 24 for the Context7, GSD Core, OpenSpec, StrykerJS, Playwright and Promptfoo runtimes, util-linux `unshare` for running the workflow and test tools without network, and a local Docker daemon for the Testcontainers sample, act and image scans. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
+Python standard library only, plus Node.js 24 for the Context7, GSD Core, OpenSpec, StrykerJS, Playwright and Promptfoo runtimes, `gh` and `jq` for the tests of the gate job, util-linux `unshare` for running the workflow and test tools without network, and a local Docker daemon for the Testcontainers sample, act and image scans. Run from the repository root. `DIR` is a cache directory outside the repository for the pinned upstreams.
 
 ```sh
 python3 scripts/validate_inventory.py                  # registry against the approved 21

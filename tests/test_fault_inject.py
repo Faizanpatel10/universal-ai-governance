@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import fault_inject  # noqa: E402
 import fixtures  # noqa: E402
+import gate_rehearsal  # noqa: E402
 import verify_phase0 as vp  # noqa: E402
 
 
@@ -55,6 +56,21 @@ class FaultInjectionResultTests(unittest.TestCase):
         ):
             with self.subTest(case=case):
                 self.assertTrue(vp.judge_fault_injection(log, code)[1])
+
+
+class WorkflowFaultTests(unittest.TestCase):
+    def test_a_fault_in_the_workflow_leaves_a_script_that_the_shell_can_read(self):
+        """Otherwise a syntax error would count as detection."""
+        faults = [f for f in fault_inject.FAULTS if f[1] == fault_inject.GW]
+        self.assertTrue(faults)
+        for label, (target, _), old, new in faults:
+            with self.subTest(label), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / target
+                path.parent.mkdir(parents=True)
+                path.write_text((fault_inject.ROOT / target).read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+                for name in ("Read the required checks from the trusted policy", "Fetch the reviews", "Decide"):
+                    done = subprocess.run(["bash", "-n"], input=gate_rehearsal.step(tmp, name)["script"], capture_output=True, text=True)
+                    self.assertEqual(done.returncode, 0, done.stderr)
 
 
 if __name__ == "__main__":

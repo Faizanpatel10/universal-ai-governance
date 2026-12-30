@@ -363,6 +363,17 @@ detected  weakened policy needs no approval
 detected  approval of another commit accepted
 detected  anyone may approve
 detected  objection of an owner ignored
+detected  reviews asked for with options gh refuses together
+detected  first page of reviews taken for all
+detected  failed request for the reviews not noticed
+detected  failed request taken for no reviews
+detected  answer that is no list of reviews accepted
+detected  empty answer for the reviews accepted
+detected  failed plan not noticed
+detected  gate not told which commit to judge
+detected  gate judges another commit
+detected  empty commit counts as none given
+detected  malformed reviews accepted
 detected  protected change not reported
 detected  removed check not reported
 detected  removed test not reported
@@ -402,6 +413,6 @@ detected  protected path without code owner accepted
 detected  another failing check hidden behind the vulnerabilities
 detected  unassessed target hidden behind the vulnerabilities
 detected  runner service for this repository accepted
-DETECTED 404/404 injected faults
+DETECTED 415/415 injected faults
 scripts/serve_and_run.py:68: SyntaxWarning: 'return' in a 'finally' block
   process.terminate()
