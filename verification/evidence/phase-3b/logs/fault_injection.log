@@ -388,6 +388,15 @@ detected  candidate's index rewritten while it is copied
 detected  tools writable in the sandbox
 detected  environment passed into the sandbox
 detected  changed workflow files trusted
+detected  folders of GitHub's list taken for changes
+detected  links and submodules left out like folders
+detected  mode of a file not compared
+detected  link in place of the .github folder not seen
+detected  list that GitHub cut off accepted
+detected  list for another tree accepted
+detected  missing or altered entry not noticed
+detected  mode and type of an entry not compared
+detected  incomplete list of jobs accepted
 detected  digest of an artifact not checked
 detected  run of another workflow accepted
 detected  workflow commands in candidate text
@@ -413,6 +422,6 @@ detected  protected path without code owner accepted
 detected  another failing check hidden behind the vulnerabilities
 detected  unassessed target hidden behind the vulnerabilities
 detected  runner service for this repository accepted
-DETECTED 415/415 injected faults
+DETECTED 424/424 injected faults
 scripts/serve_and_run.py:68: SyntaxWarning: 'return' in a 'finally' block
   process.terminate()

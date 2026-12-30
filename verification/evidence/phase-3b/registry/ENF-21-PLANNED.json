@@ -2,9 +2,9 @@
   "subject": "ENF-21",
   "supports": "PLANNED",
   "command": "python3 scripts/verify_phase3b.py --cache DIR --only research_recorded protection_proposal",
-  "commit": "440f899aad45622041d9e27eacf3309bc4d188dc",
-  "tree_digest": "58444b09e9ab0f76e3be0653de0a9a9bcbfa3068578702e73fcffe8fcf6264bb",
-  "timestamp": "2026-12-30T20:28:11+00:00",
+  "commit": "18a5c0cc924aef5f3449dc7949f51faff8e0770c",
+  "tree_digest": "03e893929ddb058ecee7ab820b5c47e62f148b3c6c10e6294bf4605fd9f4cd33",
+  "timestamp": "2026-12-30T21:15:45+00:00",
   "exit_code": 0,
   "status": "PASS",
   "version": [
