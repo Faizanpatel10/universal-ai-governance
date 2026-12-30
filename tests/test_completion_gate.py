@@ -267,7 +267,7 @@ class ResultFileTests(ResultFileCase):
 
     def test_an_unavailable_tool_rejects_the_claim(self):
         self.sample("javascript", "PARCEL-1")
-        (self.project / "records/mutation-PARCEL-1.report.json").write_text('{"blocked": "node is not installed"}')
+        (self.project / "records/mutation-PARCEL-1-locked.report.json").write_text('{"blocked": "node is not installed"}')
         self.resign()
         self.assertEqual(self.codes(), {"E_TOOL_UNAVAILABLE", "E_CHECK_MISSING"})
 
@@ -341,7 +341,8 @@ class LiveReportTests(ResultFileCase):
     def live(self, form):
         folder, claim = self.CASES[form]
         self.sample(folder, claim, ROOT / "examples" / "integration-validation")
-        self.report = f"records/{form}-{claim}.report.json"
+        record = json.loads((self.project / f"claims/{claim}.json").read_text(encoding="utf-8"))["evidence"][0]
+        self.report = record.replace(".json", ".report.json")
 
     def test_the_recorded_claims_are_accepted(self):
         for form in self.CASES:

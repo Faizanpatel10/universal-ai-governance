@@ -7,8 +7,8 @@
 run executes a verification command inside the project, keeps its full output and records
 the exit code, the tests the output says ran, and a digest of the project's files before and
 after. With --results it also keeps the machine-readable file the command wrote (FORMAT is one of
-pytest-junit, mocha-json, vstest-trx, mutation, properties, browser, containers, api, enforcement; see
-test_results.py, live_results.py and enforcement_results.py) and judges that
+pytest-junit, mocha-json, vstest-trx, mutation, properties, browser, containers, api, enforcement,
+supply_chain, ai_evaluation; see test_results.py and the modules it names) and judges that
 file instead of the output. FILE is relative to the project and must be under records/. check
 accepts a completion claim only when evidence of that kind supports all of it:
 
@@ -19,14 +19,15 @@ accepts a completion claim only when evidence of that kind supports all of it:
   E_CONTRADICTION      exit code, log, recorded counts and claimed counts disagree
   E_TESTS_NOT_RUN      no tests ran, a test was skipped, or a required test did not pass
   E_CHECK_MISSING      a check in required_checks (mutation, properties, browser, containers, api,
-                       enforcement) has no evidence in the claim. In a project whose profile has an
-                       enforcement section, every claim needs enforcement evidence, listed or not
+                       enforcement, supply_chain, ai_evaluation) has no evidence in the claim. In a
+                       project whose profile has an enforcement or supply_chain section, every claim
+                       needs evidence of that kind, listed or not
   E_NOT_APPLICABLE     the check does not apply to the project, so it can support no claim
   E_TOOL_UNAVAILABLE   the tool could not be run, so there is no result
   E_STALE              project files changed after the evidence was recorded
   E_NO_FAILING_FIRST   a red_green requirement without a recorded failing run before the change
 
-and the codes of test_results.py, live_results.py and enforcement_results.py for the other reports, among them
+and the codes of the modules that judge the other reports, among them
 E_MUTANT_SURVIVED, E_SERVER_ERROR, E_BROWSER_FAILED and E_INCONCLUSIVE. A browser test, a .NET test in a
 containers report and an API operation ("GET /items") may be named in required_tests. The policy for these
 reports is read from the project's uag-profile.json, not from the claim.
@@ -48,6 +49,7 @@ are meaningful or whether the requirement is the right one.
 """
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -57,6 +59,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import enforcement_results
+import supply_chain_results
 import test_integrity
 import test_results
 
@@ -234,9 +237,9 @@ def blocked_reason(text):
 def judge_report(project, ref, record):
     """(problems, counts, test outcomes) of such a report, judged again from it and today's policy."""
     form = record["results"]["format"]
-    if form == "enforcement":
-        policy, problems = enforcement_results.load(project)
-        problems = problems or ([] if policy else [("E_NOT_APPLICABLE", "the profile has no enforcement section")])
+    if form in test_results.PROFILE_CHECKS:
+        policy, problems = importlib.import_module(test_results.PROFILE_CHECKS[form]).load(project)
+        problems = problems or ([] if policy is not None else [("E_NOT_APPLICABLE", f"the profile has no {form} section")])
     else:
         testing, problems = test_integrity.load_testing(project)
         policy = testing.get(form, {}) if testing else {}
@@ -300,8 +303,8 @@ def check(project, claim_path):
     wanted = set(spec.get("required_checks") or [])
     if wanted - set(test_results.REPORT_FORMATS):
         problems.append(("E_UNSUPPORTED_CLAIM", f"{requirement} requires unknown checks {sorted(wanted)}"))
-    if enforcement_results.required(project):
-        wanted.add("enforcement")  # the profile decides that, not the claim or the requirement
+    # The profile decides these, not the claim or the requirement.
+    wanted |= {form for form, judge in (("enforcement", enforcement_results), ("supply_chain", supply_chain_results)) if judge.required(project)}
     refs = claim.get("evidence")
     if not isinstance(refs, list) or not refs:
         return "REJECTED", problems + [("E_NO_EVIDENCE", "the claim cites no evidence")], None

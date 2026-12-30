@@ -1,0 +1,185 @@
+# The required checks and the final gate, for any project that has a governance/ci-policy.json.
+#
+# Three checkouts, which never mix:
+#   framework  the programs that judge, from a trusted revision
+#   base       the trusted revision of the project: its policy says what is required
+#   candidate  the revision under test: data, except for its tests, which run in a sandbox
+#
+# See 03-independent-enforcement/ci/README.md.
+name: uag-checks
+
+on:
+  workflow_call:
+    inputs:
+      base:
+        description: Commit of the trusted revision of the project
+        required: true
+        type: string
+      candidate:
+        description: Commit to check
+        required: true
+        type: string
+      candidate-repository:
+        description: Repository of the candidate, which may be a fork
+        required: true
+        type: string
+      framework-repository:
+        description: Repository of Universal AI Governance. Empty when the project is that repository.
+        default: ""
+        type: string
+      framework-ref:
+        description: Full commit of Universal AI Governance that the project trusts
+        default: ""
+        type: string
+      pull-request:
+        description: Number of the pull request, whose reviews may approve protected changes
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Fetch the trusted revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base }}
+          path: base
+          persist-credentials: false
+      - name: Fetch the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.framework-repository || github.repository }}
+          ref: ${{ inputs.framework-ref || inputs.base }}
+          path: framework
+          persist-credentials: false
+      - name: Read the required checks from the trusted policy
+        id: plan
+        shell: bash  # with pipefail, which the default shell lacks
+        run: python3 framework/scripts/ci.py plan --base base | tee -a "$GITHUB_OUTPUT"
+
+  check:
+    name: check (${{ matrix.check }})
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      CHECK: ${{ matrix.check }}
+      RUN: ${{ github.run_id }}
+      CACHE: ${{ github.workspace }}/cache
+    steps:
+      - name: Fetch the trusted revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base }}
+          path: base
+          persist-credentials: false
+      - name: Fetch the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.framework-repository || github.repository }}
+          ref: ${{ inputs.framework-ref || inputs.base }}
+          path: framework
+          persist-credentials: false
+      - name: Fetch the candidate with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.candidate-repository }}
+          ref: ${{ inputs.candidate }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.15.0"
+      - name: Allow the sandbox on this disposable machine
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Fetch the pinned tools
+        run: python3 framework/scripts/ci.py prepare --check "$CHECK" --cache "$CACHE" --candidate candidate
+      - name: Check
+        run: python3 framework/scripts/ci.py check --check "$CHECK" --base base --candidate candidate --cache "$CACHE" --results results --run "$RUN"
+      - name: Keep the result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uag-result-${{ matrix.check }}
+          path: results/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  gate:
+    name: gate
+    needs: [plan, check]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      JOBS: '{"*": "${{ needs.check.result }}"}'
+      RUN: ${{ github.run_id }}
+      PULL_REQUEST: ${{ inputs.pull-request }}
+      CANDIDATE: ${{ inputs.candidate }}
+    steps:
+      - name: Fetch the trusted revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.base }}
+          path: base
+          persist-credentials: false
+      - name: Fetch the framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.framework-repository || github.repository }}
+          ref: ${{ inputs.framework-ref || inputs.base }}
+          path: framework
+          persist-credentials: false
+      - name: Fetch the candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.candidate-repository }}
+          ref: ${{ inputs.candidate }}
+          path: candidate
+          persist-credentials: false
+      - name: Fetch the results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        # on one line: the Phase 3A license check takes a line that starts with "pattern:" for a Semgrep rule
+        with: {pattern: "uag-result-*", path: results}
+      - name: Fetch the reviews
+        shell: bash  # with pipefail: a failed request must stop the job, not look like "no reviews"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$PULL_REQUEST" ]; then
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/reviews" |
+              jq -e 'if type == "array" and length > 0 and all(.[]; type == "array")
+                then [.[][] | {user: .user.login, state, commit: .commit_id, submitted_at}]
+                else error("the answer is not a list of reviews") end' > reviews.json
+          else
+            echo '[]' > reviews.json
+          fi
+      - name: Decide
+        run: python3 framework/scripts/ci.py gate --base base --candidate candidate --results results --jobs "$JOBS" --reviews reviews.json --run "$RUN" --commit "$CANDIDATE"
+      - name: Keep the verdict
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uag-verdict
+          path: results/verdict.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90

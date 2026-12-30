@@ -34,6 +34,10 @@ Where the project has `scripts/check_completion.py`, record verification with it
 
 Where `uag-profile.json` has an `enforcement` section, `scripts/enforce.py run` must print PASS before you claim completion, and the claim must cite its recorded run. Your own judgement or statement never replaces a failed or blocked check. Do not switch a check off, add an exception, weaken a policy or rule, or pass the commit hook by (`--no-verify`, `SKIP`) without the owner's approval; report the finding instead. A finding that you believe is false needs proof and the owner's decision.
 
+The same holds for a `supply_chain` section and `scripts/supply_chain.py run`: a known vulnerability, an outdated database or an unassessed file is reported, never excepted by you. Where the profile has an `ai_evaluation` section, write your final statement to `claims/statements/` and run `scripts/ai_evaluation.py run`.
+
+Changes to workflows, policies, profiles, the CI policy or the tests that judge your work need the owner's review. Never approve them, set a commit status, or change branch protection yourself. A local run of act or `scripts/ci.py` is not evidence that GitHub ran anything.
+
 ### Library documentation
 
 Context7 is optional and off by default. When the owner has enabled it, look up version-specific documentation before relying on an API you have not verified in this project. Mark each API statement SOURCED, with the library id, the version served and the date, or ASSUMED. Never put project code, file contents, secrets or personal data in a query. If the lookup fails or serves a different version, say NOT GROUNDED and do not guess. Documentation lookups reduce invented APIs; they do not guarantee correct code.

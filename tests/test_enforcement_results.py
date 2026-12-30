@@ -122,6 +122,14 @@ class SecretTests(Case):
                 self.report["checks"]["policy"]["told"]["secrets"] = verdict
                 self.assert_judged(verdict, code)
 
+    def test_a_history_that_cannot_be_read_is_blocked_however_far_the_scan_got(self):
+        for scanned in (-1, 0, 1):
+            with self.subTest(scanned=scanned):
+                self.setUp()
+                self.scan(1, errors=["fatal: unable to read an object"], control=False, scanned=scanned)
+                self.report["checks"]["policy"]["told"]["secrets"] = "BLOCKED"
+                self.assert_judged("BLOCKED", "E_SCAN_INCOMPLETE", "E_TOOL_FAILED")
+
     def test_the_history_is_needed_only_if_the_profile_says_so(self):
         del self.report["checks"]["secrets"]["scans"][1]
         self.report["checks"]["policy"]["told"]["secrets"] = "BLOCKED"

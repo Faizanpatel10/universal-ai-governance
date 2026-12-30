@@ -6,7 +6,7 @@ using Xunit;
 
 namespace StockLedger.Tests;
 
-/// <summary>One disposable PostgreSQL 17 server for the tests of a class.</summary>
+/// <summary>One disposable PostgreSQL 19 server for the tests of a class.</summary>
 public sealed class Database : IAsyncLifetime
 {
     public const int Port = 5432;
@@ -30,7 +30,7 @@ public sealed class Database : IAsyncLifetime
 
     /// <summary>The pinned image, already on this machine, on a free port of the loopback interface.</summary>
     public static ContainerBuilder Server(TimeSpan limit) => new ContainerBuilder(
-            "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325")
+            "cgr.dev/chainguard/postgres@sha256:9d61bccf8e7292b5070963cef86789c34e0e0528fb8979fdc2e83a3a41ccb9d9")
         .WithImagePullPolicy(PullPolicy.Never)
         .WithLabel("uag.run", Environment.GetEnvironmentVariable("UAG_RUN") ?? "none")
         .WithPortBinding(Port, true)

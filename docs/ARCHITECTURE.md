@@ -19,14 +19,15 @@ It cannot guarantee zero hallucinations or defect-free software.
 | Test integrity | Mutation and property-based testing, judged results | Exists for C#, Python, JavaScript and TypeScript; see below |
 | Running applications | Browser, real-service and API contract tests, judged results | Exists for a web page, a .NET service with a container, and an HTTP API with an OpenAPI file; see below |
 | Local enforcement | Static analysis, secret detection and policies that a completion claim cannot override | Exists, run locally or by an optional hook; can be skipped by whoever commits; see below |
-| Independent enforcement | CI and policy outside the agent's control | Planned, Phase 3B |
+| Supply chain and statements | Known vulnerabilities and misconfigurations; an agent's final statement against the records | Exists, run locally; see below |
+| Independent enforcement | CI and policy outside the agent's control | Workflows, gate and verdict written and tried locally. GitHub has not run them, and no branch protection is active; see below |
 | Human approval | Owner authorizes commits, pushes, phases and requirement changes | Procedure only |
 
 ## Repository layout
 
-Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them; `02-testing-and-validation/integrations/` and `03-independent-enforcement/integrations/` do the same for the test and enforcement tools. `03-independent-enforcement/policies/` and `rules/` hold this project's own Rego policies and Semgrep rules.
+Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them; `02-testing-and-validation/integrations/` and `03-independent-enforcement/integrations/` do the same for the test and enforcement tools. `03-independent-enforcement/policies/` and `rules/` hold this project's own Rego policies and Semgrep rules, `workflow-policies/` the rules for workflows, `evaluation/` the fixtures and assertions for Promptfoo, `ci/` the documents of CI. `.github/workflows/` holds the workflows, `governance/ci-policy.json` what they must run.
 
-Deferred until they have content: `workflows/`, `adapters/`, `profiles/` and `gates/` directories, and `agents/`, `templates/` and `.github/`.
+Deferred until they have content: `workflows/`, `adapters/`, `profiles/` and `gates/` directories, and `agents/` and `templates/`.
 
 The proposed layout is otherwise unchanged. One addition: the registry lives at `governance/upstream-registry.json`. It is JSON so the validator needs only the standard library.
 
@@ -114,7 +115,24 @@ Implemented in Phase 3A. A project opts in with an `enforcement` section in `uag
 | `scripts/check_completion.py` | Keeps the report as evidence and judges it again, under today's profile, policies and rules |
 | `scripts/local_hook.py` | Installs and removes an opt-in pre-commit hook for one clone, and keeps an existing one |
 
-The order matters: the scans run first, the policies see their results, the gate sees all three. None of it is independent. Someone with write access can skip the hook, edit the profile or forge a report; that needs CI and branch protection, Phase 3B. Commands, profile and limits: [the integrations README](../03-independent-enforcement/integrations/README.md).
+The order matters: the scans run first, the policies see their results, the gate sees all three. None of it is independent. Someone with write access can skip the hook, edit the profile or forge a report; that needs CI and branch protection, below. Commands, profile and limits: [the integrations README](../03-independent-enforcement/integrations/README.md).
+
+## Continuous integration
+
+Written in Phase 3B. **Not yet run by GitHub, and not binding without branch protection.** Design, trust boundaries and limits: [the CI README](../03-independent-enforcement/ci/README.md).
+
+| Part | Role |
+|---|---|
+| `governance/ci-policy.json` | Required checks, protected paths and owners. Read from the trusted revision only |
+| `.github/workflows/governance.yml`, `uag-checks.yml` | Run the checks on a pull request with a read-only token. `uag-checks.yml` is reusable |
+| `.github/workflows/governance-verdict.yml` | From the default branch: judges a finished run again through the API and sets the status `uag/verdict` |
+| `scripts/ci.py` | Carries out a check with trusted programs, on the candidate as data. The candidate's own code runs only in a sandbox |
+| `scripts/ci_results.py` | The gate. A missing, failed, blocked, cancelled, skipped, contradictory or stale result keeps it closed; protected changes need an owner's approval of that commit |
+| `scripts/supply_chain.py`, `supply_chain_results.py`, `trivy_database.py` | Trivy on lock files, configuration and images, and the state of its database |
+| `scripts/ai_evaluation.py`, `ai_evaluation_results.py` | Promptfoo on an agent's statements and on fixtures. It calls no model |
+| `scripts/local_ci.py`, `scripts/runner_check.py` | Rehearse a workflow with act; check the pinned runner. Neither gives evidence for a claim |
+
+The judge comes from the trusted revision, and the candidate cannot write results. What is missing for independent enforcement is that GitHub refuses a merge without them: [the proposal](../03-independent-enforcement/ci/branch-protection.md).
 
 ## Agent compatibility
 
@@ -137,7 +155,7 @@ The record format and its limits are in [verification/README.md](../verification
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0 to 3A run |
+| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0 to 3B run |
 | Other Python versions, other Linux architectures, macOS, Windows | Unverified |
 
 ## Failure modes

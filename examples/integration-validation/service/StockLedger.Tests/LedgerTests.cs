@@ -20,7 +20,7 @@ public sealed class LedgerTests(Database database) : IClassFixture<Database>
         Assert.NotEqual(Database.Port, database.PublishedPort);
         await using var connection = new NpgsqlConnection(database.ConnectionString);
         await connection.OpenAsync();
-        Assert.Equal(17, connection.PostgreSqlVersion.Major);
+        Assert.Equal(19, connection.PostgreSqlVersion.Major);
     }
 
     [Fact]

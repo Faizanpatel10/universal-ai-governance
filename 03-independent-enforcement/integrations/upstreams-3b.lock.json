@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "observed": "2026-12-30",
+  "note": "Exact upstream versions used by Phase 3B. Nothing listed here is copied into this repository; scripts/upstreams.py fetches it into a cache outside the repository and verifies these hashes.",
+  "copied_into_repository": {},
+  "upstreams": {
+    "ENF-15": {
+      "kind": "binary",
+      "name": "GitHub Actions Runner",
+      "url": "https://github.com/actions/runner",
+      "version": "2.339.1",
+      "source_tag": "v2.339.1",
+      "source_commit": "2c08e0f25a4a47d58d3b7a04f70bb13cd84861e6",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2019 GitHub",
+      "license_note": "The archive holds no license text; the text is LICENSE in the repository at source_commit.",
+      "archive": {
+        "url": "https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-linux-x64-2.339.1.tar.gz",
+        "sha256": "54f810059f43463d2caf9d57fec2fc04fab8f57fd207c6d77be57ff7f07ba11f",
+        "note": "Equals the hash in the release notes and the digest GitHub reports for the asset, both read on 2026-12-30. The project publishes no build attestation for it."
+      },
+      "files_note": "SHA-256 of files of the archive. The program states source_commit itself when run with --commit.",
+      "files": {
+        "bin/Runner.Listener": "73b6a2795e74e051cd8e4956c742fd820012eff7d3253d4fa1a459f4d2653335",
+        "bin/Runner.Listener.dll": "3f5dc5941d9210aee149a4b5487ac4f67930e0461af762f6bfb2bfae4ac5ca9a",
+        "bin/Runner.Worker": "6520b7b8e17223c8307fd695a90f7ba4811ffd14ef8b99cdfb5a4f35dfa1bd39",
+        "bin/Runner.Worker.dll": "28907c42c718ad9997adcb0033ce0e7617ccb9092ceb8839cca5f70f6e9c3883",
+        "bin/Runner.Sdk.dll": "02c49089d0a9a21c2e4e136a10f633f4d9794299d6014bfdfae4a9b0cb3d59e0",
+        "config.sh": "4ad01727c3f29a0b6473d625412af6bdefc6c077763a6410f359c764fc0b3ae8",
+        "run.sh": "b39d7e0ca921a3189f7fe4e0a2f686b46719d4ccc2647f156f14407ec4517e8f"
+      }
+    },
+    "ENF-16": {
+      "kind": "binary",
+      "name": "Act",
+      "url": "https://github.com/nektos/act",
+      "version": "0.2.99",
+      "source_tag": "v0.2.99",
+      "source_commit": "9ae6f10002ba61c3af7112d2a2df1458e22d872a",
+      "license": "MIT",
+      "license_holder": "Copyright (c) 2019",
+      "archive": {
+        "url": "https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_x86_64.tar.gz",
+        "sha256": "244abf6b011257ae959be907d618a8243863991020190c9107e151b545e32cdd",
+        "note": "Equals the project's checksums file. Immutable release; its GitHub attestation names source_commit and the workflow release.yml of nektos/act (gh attestation verify, 2026-12-30)."
+      },
+      "images": [
+        "cgr.dev/chainguard/python@sha256:c6925a0e006d1af22d2aef250d0dc6720b0d58c183860c2f34ab67c5887e24fb"
+      ],
+      "images_note": "Python 3.15.3 on Wolfi (Chainguard's free image cgr.dev/chainguard/python:latest-dev on 2026-12-30), linux/amd64. Its signature names the release workflow of github.com/chainguard-images/images (signature, transparency log entry and SLSA provenance checked with cosign 3.1.7 on 2026-12-30). Jobs of local workflows run in it, as user 65532. It replaced the Docker Official Image python:3.14-alpine, which had 5 High findings and no fixed release. Debian-based images do not work with act and Docker 28.5: their /var/run is an absolute link, and Docker refuses act's copy through it.",
+      "files_note": "SHA-256 of files of the archive.",
+      "files": {
+        "act": "4f6a6c31cf94ac7537ff1a83b8eac66c04616e0a4f6486261eac8010f471688a",
+        "LICENSE": "da3ece2d2daf5c812c8606d2922094f51818258d4ce0e041b4ee8409ba3b381f"
+      }
+    },
+    "ENF-20": {
+      "kind": "binary",
+      "name": "Trivy",
+      "url": "https://github.com/aquasecurity/trivy",
+      "version": "0.77.0",
+      "source_tag": "v0.77.0",
+      "source_commit": "4443afacf0ed5869ea54462418ba06d9aaecdc0d",
+      "license": "Apache-2.0",
+      "license_holder": "Copyright 2019-2020 Aqua Security Software Ltd.",
+      "license_note": "The holder is named in NOTICE in the repository, which must be kept if Trivy is redistributed. UAG does not redistribute it.",
+      "archive": {
+        "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz",
+        "sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+        "note": "Equals the project's checksums file. Immutable release; its GitHub attestation names source_commit and the workflow reusable-release.yaml of aquasecurity/trivy (gh attestation verify, 2026-12-30). Not one of the versions compromised in March 2026 (CVE-2026-33634: 0.69.4)."
+      },
+      "database": {
+        "registry": "ghcr.io",
+        "repository": "aquasecurity/trivy-db",
+        "tag": "2",
+        "note": "Rebuilt every few hours, so no fixed hash can be pinned. scripts/trivy_database.py checks the download against the digests of the registry, records them, and checks the files and their age before each scan. The project publishes no attestation for it."
+      },
+      "images": [
+        "python@sha256:4f79a90d95a1db6161796422967843b3f5ece7fd5c9b7347faa717f9492ddc8a"
+      ],
+      "images_note": "Scanned by the verifier because it has known High findings: a scanner that calls it clean does not work. Never started. Docker Official Image python:3.14-alpine of 2026-12-30.",
+      "files_note": "SHA-256 of files of the archive.",
+      "files": {
+        "trivy": "ced1c210b96d6c27142c6d08b2abcd5a818cc3248c9d98deb23e8f93ed39ac37",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      }
+    },
+    "ENF-21": {
+      "kind": "npm",
+      "name": "Promptfoo",
+      "url": "https://github.com/promptfoo/promptfoo",
+      "package": "promptfoo",
+      "version": "0.128.0",
+      "source_tag": "0.128.0",
+      "source_commit": "b6605ddad940b7768fcfae9a18258ca550fbaf2a",
+      "integrity": "sha512-+c17BKaVzPvDZsBDt6JK8RB3v/ll2Wu9y3dNmIYLFEpovl2Z5CHbK3C+ErdWaEqIzo2Tsu8JHddge6oB7aRTeg==",
+      "license": "MIT",
+      "license_holder": "Copyright (c) Promptfoo 2025",
+      "runtime": "03-independent-enforcement/integrations/promptfoo/runtime",
+      "omit_optional": true,
+      "runtime_note": "The lock also names @libsql/linux-x64-gnu, which Promptfoo needs and lists only as an optional dependency of a dependency. The other optional packages, mostly SDKs of model vendors, are left out.",
+      "provenance_note": "The npm provenance attestation names source_commit and the workflow release-please.yml of promptfoo/promptfoo; npm audit signatures verified every installed package (2026-12-30).",
+      "files_note": "SHA-256 of files of the npm package.",
+      "files": {
+        "package.json": "2dd7de8f702c6c953a2485132a247c4f4c97795a8cb24647250576829b3902ba",
+        "dist/src/entrypoint.js": "b6a98eba8c0bbc6b8ec5b1d98f554a63f8de00c5f1b8d42eb07937168aafabe0",
+        "dist/src/main.js": "eff75a2051de4263f3455b2b62b9947017ca481ae29f74b28ff1d636e0b74c59",
+        "LICENSE": "bf813686553f451e1b833fbd827488aee49b60b189626915bf3108d10b754e44"
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+# Judges a finished run of governance.yml and sets the commit status "uag/verdict".
+#
+# GitHub takes this file from the default branch, whatever the pull request contains. It has the right to
+# set a commit status, so it must never fetch or run anything of the candidate: it reads the results
+# through GitHub's API as data. See 03-independent-enforcement/ci/README.md.
+name: governance-verdict
+
+on:
+  workflow_run:
+    workflows: [governance]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: governance-verdict-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  verdict:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Fetch the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Judge the run and set the status
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci.py verdict --base . --repository "$GITHUB_REPOSITORY" --run "$RUN" --results "$RUNNER_TEMP/verdict"

@@ -1,0 +1,24 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "STOCK-1",
+  "command": [
+    "python3",
+    "../../../scripts/live_validation.py",
+    "containers",
+    "--report",
+    "records/containers-STOCK-1-pg19.report.json"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-30T14:26:31.339823+00:00",
+  "finished_at": "2026-12-30T14:27:00.256115+00:00",
+  "project_digest": "015e8fd46fa4f531b9491eadb9e5a79c964646cb586df08cfbe95e9c02a36a70",
+  "project_digest_after": "015e8fd46fa4f531b9491eadb9e5a79c964646cb586df08cfbe95e9c02a36a70",
+  "log": "records/containers-STOCK-1-pg19.log",
+  "log_sha256": "70b8fde8515e1a9eacb50a21f84343d3f91d73f7cb6e06a45df4c4e0a897a934",
+  "tests": null,
+  "results": {
+    "format": "containers",
+    "file": "records/containers-STOCK-1-pg19.report.json",
+    "sha256": "b1070a7916f07c767101d5685ede285954af635907f662c4383392ae089268eb"
+  }
+}

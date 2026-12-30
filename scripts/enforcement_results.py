@@ -65,8 +65,8 @@ PLACE = {"static": ("line",), "secrets": ("value", "context")}
 
 # Profile
 
-def load(project):
-    """(enforcement section or None, problems). None without a problem: the project does not use enforcement."""
+def load_profile(project):
+    """(profile or None, problems). None without a problem: there is no profile."""
     path = Path(project) / PROFILE
     if not path.is_file():
         return None, []
@@ -76,8 +76,14 @@ def load(project):
         return None, [("E_PROFILE", f"{PROFILE} is refused: {exc}")]
     if not isinstance(profile, dict):
         return None, [("E_PROFILE", f"{PROFILE} is not a JSON object")]
-    if "enforcement" not in profile:
-        return None, []
+    return profile, []
+
+
+def load(project):
+    """(enforcement section or None, problems). None without a problem: the project does not use enforcement."""
+    profile, problems = load_profile(project)
+    if profile is None or "enforcement" not in profile:
+        return None, problems
     section = profile["enforcement"]
     checks = section.get("checks") if isinstance(section, dict) else None
     if not isinstance(checks, dict) or not all(isinstance(c, dict) for c in checks.values()):
@@ -181,7 +187,7 @@ def judge_secrets(entry, section):
             problems.append(("E_TOOL_FAILED", f"Gitleaks ({scope}) did not report its control"))
         elif scan["exit_code"] == 0:
             problems.append(("E_CONTRADICTION", f"Gitleaks ({scope}) exited 0 although it reported findings"))
-        if not scan["scanned"]:
+        if scan["scanned"] <= 0 and not scan["errors"]:  # after an error the count says how far it got, which varies
             problems.append(("E_ZERO_RESULT", f"Gitleaks ({scope}): nothing was scanned"))
     found = [f for scan in entry["scans"] for f in scan["findings"]]
     problems += [("E_SECRET", f"{f['file']}:{f['line']} {f['rule']}{' in commit ' + f['commit'][:12] if f['commit'] else ''}")

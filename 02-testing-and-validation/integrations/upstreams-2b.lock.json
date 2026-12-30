@@ -60,9 +60,9 @@
       "restore": "examples/integration-validation/service",
       "restore_project": "StockLedger.Tests",
       "images": [
-        "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+        "cgr.dev/chainguard/postgres@sha256:9d61bccf8e7292b5070963cef86789c34e0e0528fb8979fdc2e83a3a41ccb9d9"
       ],
-      "images_note": "PostgreSQL 17.12 on Alpine 3.25 (Docker Official Image postgres:17-alpine on 2026-12-28), by the digest of its multi-platform index.",
+      "images_note": "PostgreSQL 19.0 on Wolfi (Chainguard's free image cgr.dev/chainguard/postgres:latest on 2026-12-30), by the digest of its multi-platform index. Signature, transparency log entry and SLSA provenance name the release workflow of github.com/chainguard-images/images (cosign 3.1.7, 2026-12-30). It replaced postgres:17-alpine, which had 33 High or Critical findings.",
       "files_note": "SHA-256 of files in the cache entry.",
       "files": {
         "packages/testcontainers/4.17.0/LICENSE": "defe81b29379cd310c24132e904947a6e9083a41a51e2ae79e43c63393dced3d",

@@ -1,0 +1,23 @@
+# FIXTURE for scripts/local_ci.py. Its second step fails on purpose. Never run by GitHub.
+name: fixture-failure
+on: push
+permissions: {contents: read}
+defaults: {run: {shell: sh}}
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Passes
+        run: "true"
+      - name: Fails
+        run: exit 3
+      - name: Never reached
+        run: echo unreachable
+  after:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Skipped with its job
+        run: echo unreachable

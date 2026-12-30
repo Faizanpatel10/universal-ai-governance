@@ -52,10 +52,12 @@ NOT_THE_PROJECT = {".git", "node_modules", ".venv", "__pycache__"}
 FILES, CONTROL, FACTS = "files", "uag-control", "uag-facts.json"
 TIMEOUT = 600
 MB = 1024 * 1024
-# (seconds, bytes of memory or None, bytes per written file, which includes the captured output).
-# The scanners need memory and reports in proportion to the project; Conftest sees at most safe_documents.MAX_TOTAL.
-LIMITS = {"conftest": (60, 1024 * MB, 8 * MB)}
-SCANNER_LIMITS = (TIMEOUT, None, 256 * MB)
+# (seconds, bytes of private memory per process, bytes per written file, which includes the captured output).
+# On this repository Gitleaks used 0.1 GB. semgrep-core reserves 3 GB when it starts and uses 0.14 GB of it, so its
+# real limit is SEMGREP_MEMORY, which it applies itself and reports as an error; the limit here is for what that misses.
+LIMITS = {"conftest": (60, 1024 * MB, 8 * MB), "semgrep": (TIMEOUT, 6144 * MB, 256 * MB)}
+SCANNER_LIMITS = (TIMEOUT, 2048 * MB, 256 * MB)
+SEMGREP_MEMORY = 1024  # MiB for one rule on one file
 LOG_OPTIONS = "--full-history --all --diff-merges=first-parent --diff-filter=tuxdb"
 
 
@@ -121,6 +123,13 @@ def isolation():
     raise Blocked("the tools cannot be isolated from the network (unshare -rn), and they do not run without that")
 
 
+class NotAllowed(Blocked):
+    """A command that UAG never needs and that nothing here may start."""
+
+
+SEMGREP_COMMANDS = ("scan", "--version")  # "semgrep mcp" and others reach code that is known to be vulnerable; see ADVISORIES.md
+
+
 class Tools:
     """Runs pinned tools from the cache: no network, a private home, none of the caller's settings, fixed limits."""
 
@@ -133,6 +142,8 @@ class Tools:
             raise Blocked(f"{upstream} is unavailable: {'; '.join(found[:3])}")
 
     def __call__(self, name, *command, cwd):
+        if Path(command[0]).name in ("semgrep", "pysemgrep") and command[1:2] not in [(c,) for c in SEMGREP_COMMANDS]:
+            raise NotAllowed(f"only 'semgrep scan' may be started, not 'semgrep {' '.join(map(str, command[1:2]))}'")
         home = self.tmp / f"home-{name}"
         (home / "tmp").mkdir(parents=True, exist_ok=True)
         env = {"PATH": f"{self.cache / 'ENF-18/venv/bin'}:/usr/local/bin:/usr/bin:/bin", "HOME": str(home), "LANG": "C.UTF-8",
@@ -148,7 +159,8 @@ class Tools:
 def limits(name):
     """The prlimit prefix. Every process of the tool inherits it."""
     seconds, memory, written = LIMITS.get(name, SCANNER_LIMITS)
-    return ["prlimit", "--core=0", f"--fsize={written}", *([f"--data={memory}", f"--cpu={seconds}"] if memory else []), "--"]
+    # The scanners use several processors at once, so for them only the elapsed time is limited.
+    return ["prlimit", "--core=0", f"--fsize={written}", *([f"--data={memory}"] if memory else []), *([f"--cpu={seconds}"] if name == "conftest" else []), "--"]
 
 
 def limited(name, command, cwd, env, home):
@@ -209,11 +221,12 @@ def static(tools, source, names, section):
         (scan / FILES / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / name, scan / FILES / name)
     controls = write_cases(scan / CONTROL, "vulnerable")
+    (scan / ".git").mkdir()  # Semgrep's project root. Without it, one in a parent directory decides which files are left out
     (scan / ".semgrepignore").write_text("")  # replaces Semgrep's default list, which leaves out tests/ and more
     out = tools.tmp / "semgrep.json"
     code, _, _ = tools("semgrep", "semgrep", "scan", "--config", er.ROOT / er.RULES, "--json", f"--output={out}", "--quiet",
                        "--metrics=off", "--disable-version-check", "--error", "--strict", "--disable-nosem", "--no-git-ignore",
-                       "--max-target-bytes=0", "--timeout=60", "--jobs=2", ".", cwd=scan)
+                       "--max-target-bytes=0", "--timeout=60", f"--max-memory={SEMGREP_MEMORY}", "--jobs=2", ".", cwd=scan)
     raw = read_report(out, "Semgrep", code)
     exceptions, found, fired = section.get("exceptions", []), [], {}
     for r in raw["results"]:

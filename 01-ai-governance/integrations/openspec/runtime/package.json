@@ -4,6 +4,6 @@
   "description": "Pinned OpenSpec CLI for Universal AI Governance. Installed outside the repository by scripts/upstreams.py.",
   "license": "MIT",
   "dependencies": {
-    "@fission-ai/openspec": "2.4.2"
+    "@fission-ai/openspec": "2.5.0"
   }
 }

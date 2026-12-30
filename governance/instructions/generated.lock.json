@@ -3,9 +3,9 @@
   "generator": "scripts/agent_instructions.py",
   "mode": "self",
   "sources": {
-    "governance/instructions/framework.md": "de68eb9dfddb3bed707e7f52efc30554c0fad0e7a9a7abdf0e6934aa3b71b996",
-    "governance/RULES.md": "3625c5e7bd482fbdc4404f5e6e02c58e5c891411fd3797a2ef89a9ae1d4072cd",
-    "governance/instructions/project.md": "156d7805739789b6cec6b9e1d2ed46edaf8de5310e896523413ec741c32fafbd"
+    "governance/instructions/framework.md": "d36bf50371c16209f92065fc4da7bd82aac2bb04b086be924b67829f7792ff2f",
+    "governance/RULES.md": "a6db6a51d851dd01955fd0a14909ffe859a6ca064f766d2b324f14c8a9d7f8c5",
+    "governance/instructions/project.md": "7cfca3174b2153e60dd2b1aef9cccdc84decff195133680050a2ca597c7d99aa"
   },
   "files": {
     ".agents/rules/uag-governance.md": {
@@ -14,7 +14,7 @@
     },
     "AGENTS.md": {
       "placement": "file",
-      "sha256": "3f167d3da0c0115f37872122a7e09ce7fdfdab917d4a323a1e12070b6d62b3e6"
+      "sha256": "81f72cd96fab2a59c0a71cb4bc075ece4eb7bd1b3f7269518b4911fa6b9347a2"
     },
     "CLAUDE.md": {
       "placement": "file",

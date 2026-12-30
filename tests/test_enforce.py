@@ -115,6 +115,42 @@ class RunTests(Case):
         self.assertEqual(self.run_it(), 4, self.out)
         self.assertEqual(self.report["schema"], "uag-not-applicable/1")
 
+    def test_a_parent_directory_does_not_decide_which_files_are_scanned(self):
+        """The stand-in leaves files out as the real Semgrep does; scripts/verify_phase3b.py shows it with the real one."""
+        (self.project / "tests").mkdir()
+        (self.project / "tests/helper.py").write_text("x = 1\n")
+        self.commit()
+        answer, roots = self.tools, []
+
+        def like_semgrep(this, name, *command, cwd):
+            if name == "semgrep":
+                root = next((p for p in (cwd, *cwd.parents) if any((p / n).exists() for n in (".git", ".hg", ".svn"))), cwd)
+                roots.append(root == cwd)
+                own_list = root == cwd and (cwd / ".semgrepignore").is_file() and (cwd / ".semgrepignore").read_text() == ""
+                files = [p.relative_to(cwd).as_posix() for p in (cwd / enforce.FILES).rglob("*") if p.is_file()]
+                answer.semgrep = {"paths": {"scanned": [f for f in files if own_list or "/tests/" not in f]}}
+            return answer(this, name, *command, cwd=cwd)
+        self.tools = like_semgrep
+        for number, (marker, folder) in enumerate(((".git", True), (".git", False), (".hg", True), (".svn", True))):
+            with self.subTest(marker=marker, folder=folder):
+                parent = self.tmp / f"parent{number}"
+                parent.mkdir()
+                (parent / marker).mkdir() if folder else (parent / marker).write_text("gitdir: /nowhere\n")
+                with mock.patch.object(tempfile, "tempdir", str(parent)):
+                    self.assertEqual(self.run_it(), 0, self.out)
+                entry = self.report["checks"]["static"]
+                self.assertEqual((entry["expected_files"], entry["scanned"]), (["a.py", "tests/helper.py"],) * 2)
+        self.assertEqual(roots, [True] * 4)
+
+    def test_a_file_that_semgrep_leaves_out_blocks_although_nothing_was_found(self):
+        (self.project / "tests").mkdir()
+        (self.project / "tests/helper.py").write_text("x = 1\n")
+        self.commit()
+        self.tools.semgrep = {"paths": {"scanned": ["files/a.py"]}}
+        self.assertEqual(self.run_it(), 2, self.out)
+        self.assertIn("E_SCAN_INCOMPLETE: not scanned: tests/helper.py", self.out)
+        self.assertIn("static=BLOCKED", self.out)
+
     def test_an_earlier_report_does_not_outlive_a_failed_run(self):
         self.assertEqual(self.run_it(), 0, self.out)
         (self.project / er.PROFILE).write_text("{")
@@ -276,6 +312,13 @@ class LimitTests(unittest.TestCase):
         self.assertEqual(self.limited((20, 1024 * enforce.MB, 10**6), *program)[0], 0)
         self.assertNotEqual(self.limited((20, 128 * enforce.MB, 10**6), *program)[0], 0)
 
+    def test_every_tool_has_a_limit_of_time_memory_and_output(self):
+        for name in ("conftest", "semgrep", "gitleaks-files-all", "gitleaks-history-all", "gitleaks-version", "trivy"):
+            options = dict(o.lstrip("-").split("=") for o in enforce.limits(name)[1:-1])
+            self.assertTrue(int(options.get("data", 0)) > 0 and int(options.get("fsize", 0)) > 0 and enforce.LIMITS.get(name, enforce.SCANNER_LIMITS)[0], name)
+            self.assertLessEqual(int(options["data"]), 6144 * enforce.MB, name)
+        self.assertLess(enforce.SEMGREP_MEMORY * enforce.MB, enforce.LIMITS["semgrep"][1])
+
     def test_conftest_has_a_limit_of_each_kind(self):
         self.assertTrue(all(enforce.LIMITS["conftest"]))
         self.assertEqual({o.split("=")[0] for o in enforce.limits("conftest")}, {"prlimit", "--core", "--fsize", "--data", "--cpu", "--"})
@@ -289,6 +332,18 @@ class IsolationTests(unittest.TestCase):
             (Path(tmp) / er.PROFILE).write_text(json.dumps({"schema": "uag-profile/1", "enforcement": fixtures.ENFORCEMENT}))
             code = enforce.main(["run", "--project", tmp, "--cache", tmp, "--report", "records/r.json"])
             return code, out.getvalue(), json.loads((Path(tmp) / "records/r.json").read_text())
+
+    def test_only_a_semgrep_scan_can_be_started(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(enforce, "isolation", lambda: ["alone"]), \
+                mock.patch.object(enforce, "limited", return_value=(0, "", "")) as started:
+            tools = enforce.Tools(tmp, tmp)
+            for command in (("semgrep", "mcp"), ("semgrep",), ("/x/venv/bin/semgrep", "ci"), (Path("/x/pysemgrep"), "mcp", "scan")):
+                with self.assertRaises(enforce.NotAllowed):
+                    tools("anything", *command, cwd=tmp)
+            started.assert_not_called()
+            tools("semgrep", "semgrep", "scan", cwd=tmp)
+            tools("version", Path("/x/semgrep"), "--version", cwd=tmp)
+            self.assertEqual(started.call_count, 2)
 
     def test_without_isolation_the_run_is_blocked_and_no_tool_starts(self):
         for name, prefix in (("no namespace", []), ("a prefix that isolates nothing", ["env"]), ("a prefix that fails", ["false"])):

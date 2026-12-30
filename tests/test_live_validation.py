@@ -83,15 +83,17 @@ class CapabilityTests(LiveCase):
 
 
 class ExitCodeTests(LiveCase):
-    """main() with the upstream check and the adapter replaced by stand-ins."""
+    """main() with the upstream check, the Docker daemon and the adapter replaced by stand-ins."""
 
     def run_main(self, action, project, change=None, adapter=None):
         folder, claim = ACTIONS[action]
-        report = json.loads((SAMPLES / folder / f"records/{action}-{claim}.report.json").read_text(encoding="utf-8"))
+        record = json.loads((SAMPLES / folder / f"claims/{claim}.json").read_text(encoding="utf-8"))["evidence"][0]
+        report = json.loads((SAMPLES / folder / record.replace(".json", ".report.json")).read_text(encoding="utf-8"))
         if change:
             change(report)
         stand_in = adapter or (lambda run, policy, pin, seed: (report["tool_exit_code"], report))
         with mock.patch.object(ti, "missing", return_value=[]), mock.patch.dict(lv.ADAPTERS, {action: stand_in}), \
+                mock.patch.object(lv, "docker_ready", return_value=("unix:///stand-in", "0")), \
                 contextlib.redirect_stdout(io.StringIO()) as out:
             code = lv.main([action, "--project", str(project), "--cache", str(self.tmp), "--report", "records/r.json"])
         path = project / "records/r.json"
@@ -319,7 +321,8 @@ class SupervisorTests(LiveCase):
 
     def test_another_process_at_the_address_is_not_mistaken_for_the_application(self):
         port = lv.free_port()
-        other = subprocess.Popen([sys.executable, "-c", SERVER, str(port)], stdout=subprocess.PIPE)
+        other = subprocess.Popen([sys.executable, "-c", SERVER, str(port)], stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL)  # its request log would land in the middle of unittest's own lines
         self.addCleanup(lambda: (other.kill(), other.wait(), other.stdout.close()))
         other.stdout.readline()
         code, status, _ = self.supervise([sys.executable, "-c", SERVER, "PORT"], port=port)

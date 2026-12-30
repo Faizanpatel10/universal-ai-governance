@@ -50,8 +50,23 @@ N = ("scripts/enforcement_results.py", "test_enforcement_results")
 O = ("scripts/enforce.py", "test_enforce")
 J = ("scripts/local_hook.py", "test_local_hook")
 Q = ("scripts/verify_phase3a.py", "test_verify_phase3a")
+QB = ("scripts/verify_phase3b.py", "test_verify_phase3b")
 Z = ("scripts/check_completion.py", "test_completion_gate.EnforcementTests")
 X = ("scripts/safe_documents.py", "test_safe_documents")
+SR = ("scripts/supply_chain_results.py", "test_supply_chain")
+VR = ("scripts/verify_remediation.py", "test_verify_remediation")
+SC = ("scripts/supply_chain.py", "test_supply_chain")
+TD = ("scripts/trivy_database.py", "test_supply_chain.DatabaseTests")
+AR = ("scripts/ai_evaluation_results.py", "test_ai_evaluation")
+AE = ("scripts/ai_evaluation.py", "test_ai_evaluation")
+CR = ("scripts/ci_results.py", "test_ci.GateTests")
+CC = ("scripts/ci.py", "test_ci.ChangeTests")
+CB = ("scripts/ci.py", "test_ci.SandboxTests")
+CV = ("scripts/ci.py", "test_ci.VerdictTests")
+GW = (".github/workflows/uag-checks.yml", "test_gate_reviews")
+GC = ("scripts/ci.py", "test_gate_reviews")
+LC = ("scripts/local_ci.py", "test_ci.LocalJudgeTests")
+RC = ("scripts/runner_check.py", "test_ci.LocalJudgeTests")
 
 # (description, target, exact original text, replacement)
 FAULTS = [
@@ -345,6 +360,7 @@ FAULTS = [
     ("secret ignored", N, 'for f in found if f["exception"] is None]\n', "for f in []]\n"),
     ("silent Gitleaks scan ignored", N, '        elif not scan["control"]:', "        elif False:"),
     ("history scan not required", N, '    for scope in ("files", "history") if history else ("files",):', '    for scope in ("files",):'),
+    ("verdict on an unreadable history depends on timing", N, ' and not scan["errors"]:', ":"),
     ("Gitleaks log errors ignored", N, 'for text in scan["errors"]]', "for text in []]"),
     ("unused exception accepted", N, 'if entry["check"] == check and not any(', "if False and not any("),
     ("exception for another finding accepted", N, "        if number is not None and not (", "        if False and not ("),
@@ -363,6 +379,9 @@ FAULTS = [
     ("earlier enforcement report kept", O, "    path.unlink(missing_ok=True)", "    str(path)"),
     ("missing enforcement tool used", O, "        if found:\n            raise Blocked(f\"{upstream}", "        if False:\n            raise Blocked(f\"{upstream}"),
     ("nosemgrep honoured", O, '"--disable-nosem", ', ""),
+    ("parent directory decides what Semgrep scans", O, '    (scan / ".git").mkdir()', '    str(scan / ".git")'),
+    ("Semgrep's default ignore list used", O, '    (scan / ".semgrepignore").write_text("")', '    str(scan / ".semgrepignore")'),
+    ("file left out of the scan not expected", O, '"expected_files": covered,', '"expected_files": [n for n in covered if not n.startswith("tests/")],'),
     ("Gitleaks errors not collected", O, 're.search(r"\\b(ERR|FTL)\\b", line)', "False"),
     ("exception for one condition only", O, "'condition = \"AND\"'", "'condition = \"OR\"'"),
     ("exception for any line", O, '(e["rule"], e["file"], e["line"].strip()) == (rule, name, line)', '(e["rule"], e["file"]) == (rule, name)'),
@@ -373,7 +392,7 @@ FAULTS = [
     ("shared hooks changed", J, 'if git(project, "config", "core.hooksPath").returncode == 0:', "if False:"),
     ("hook store written to the home directory", J, '"PRE_COMMIT_HOME": store', '"UNUSED": store'),
     ("foreign hook removed", J, '    if not is_ours(hook):\n        raise Refused("E_NOT', '    if False:\n        raise Refused("E_NOT'),
-    ("claim without enforcement evidence accepted", Z, "    if enforcement_results.required(project):", "    if False:"),
+    ("claim without enforcement evidence accepted", Z, "if judge.required(project)}", "if False}"),
     ("altered Conftest or Gitleaks accepted", U, 'return altered_files(dest / "bin", entry["files"])', "return []"),
     # Phase 3A: documents, limits and isolation
     ("report without isolation accepted", N, 'if report.get("network") != "none":', "if False:"),
@@ -386,7 +405,7 @@ FAULTS = [
     ("document read again after the check", O, "            found[name] = checked[0]", "            found[name] = (source / name).read_bytes()"),
     ("changed document not noticed", O, "if any((folder / name).read_bytes() != data for name, data in contents.items()):", "if False:"),
     ("output limit not judged", O, "if any(path.stat().st_size >= written for path in paths):", "if False:"),
-    ("memory not limited", O, 'f"--data={memory}", ', ""),
+    ("memory not limited", O, '*([f"--data={memory}"] if memory else []), ', ""),
     ("processes left running", O, "os.killpg(process.pid, signal.SIGKILL)", "process.kill()"),
     ("overflowing number accepted", X, "if not math.isfinite(value) or value == 0", "if value == 0"),
     ("vanishing number accepted", X, "or value == 0 and re.search(", "or False and re.search("),
@@ -407,6 +426,126 @@ FAULTS = [
     ("unapproved Phase 3A commit accepted", Q, "steps.need(not beyond,", "steps.need(True,"),
     ("failed Phase 3A check supports a status", Q, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
     ("installed enforcement hook accepted", Q, 'steps.need(after.get("enforcement hook in this repository") == "absent",', "steps.need(True,"),
+    # Phase 3B: vulnerabilities and misconfigurations
+    ("severity ignored", SR, 'if number is None and finding["severity"] in failing:', "if False:"),
+    ("fail_on may leave out HIGH", SR, "if not MINIMUM <= failing <= set(SEVERITIES):", "if False:"),
+    ("silent control accepted", SR, "        if silent:", "        if False:"),
+    ("development packages left out unnoticed", SC, 'elif base == "Pipfile.lock" and develops(source / name):', "elif False:"),
+    ("Trivy's own errors accepted", SR, 'if scan["exit_code"] not in (0, FOUND):', "if False:"),
+    ("scan that failed passed over", SR, """problems.append(("E_SCAN_FAILED", f"{scan['scope']}: {scan['failed']}"))""", "pass"),
+    ("step passes with a check that did not", VR, 'passed = all(status.get(n) == "PASS" for n in names)', "passed = any(status.get(n) == \"PASS\" for n in names)"),
+    ("finding without a fix not read", VR, "(?:, |$)", "(?:, )"),
+    ("missing scan accepted", SR, "if scopes.count(wanted) != 1:", "if False:"),
+    ("unusable database accepted", SR, 'if state != "OK":', "if False:"),
+    ("unassessed target called clean", SR, 'if entry["target"] not in accepted:', "if False:"),
+    ("exception for any target", SR, '(e["id"], e["target"], e["package"], e["version"]) == wanted', '(e["id"], e["package"], e["version"]) == (wanted[0], *wanted[2:])'),
+    ("exception for any version", SR, '(e["id"], e["target"], e["package"], e["version"]) == wanted', '(e["id"], e["target"], e["package"]) == wanted[:3]'),
+    ("exception without its controls", SR, 'if why != "confirmed"}', "if False}"),
+    ("control nobody can confirm accepted", SR, 'elif name == "exceptions" and controls(entry) - CONFIRMABLE:', "elif False:"),
+    ("refusal of other Semgrep commands not tried", SC, """        return f"'semgrep {command}' was not refused"\n""", "        continue\n"),
+    ("network seen by a tool accepted", SC, '(code, seen) == (0, ["lo"])', "True"),
+    ("any Semgrep command started", O, 'raise NotAllowed(f"only', 'str(f"only'),
+    ("unlisted change of an earlier file accepted", QB, "for n in sorted(different - set(changes))]", "for n in ()]"),
+    ("authorized file changed further", QB, 'or vp.sha256_file(path) != change["after"]', ""),
+    ("authorized change missing", QB, "for n in sorted(set(changes) - different)]", "for n in ()]"),
+    ("list names evidence", QB, 'if not path.startswith(AUTHORIZED_PLACES) or "/records/" in path and change["before"] is not None:', "if False:"),
+    ("edited list accepted", QB, "if vp.sha256_file(root / AUTHORIZED) != AUTHORIZED_SHA256:", "if False:"),
+    ("authorized entry changed further", QB, 'if (entry_hash(merged), entry_hash(entry)) != (change["before"], change["after"]):', "if False:"),
+    ("earlier evidence dropped from an entry", QB, 'if entry["evidence"][:len(merged["evidence"])] == merged["evidence"] else', "if True else"),
+    ("any entry may be listed", QB, "if change is None or label not in AUTHORIZED_ENTRIES:", "if change is None:"),
+    ("expired exception accepted", SR, '(is_date(entry["expires"]) or date.min) <= today', "False"),
+    ("unused exception accepted", SR, "if number not in seen:", "if False:"),
+    ("self-approved exception accepted", SR, 'entry["approved_by"] not in section.get("approvers", []) or ', ""),
+    ("image without digest accepted", SR, "if not IMAGE.fullmatch(image) if path == image else", "if False if path == image else"),
+    ("old database accepted as evidence", SR, 'if age > timedelta(hours=section.get("database_max_age_hours", MAX_AGE_HOURS)):', "if False:"),
+    ("inline ignore comments obeyed", SC, 'target.write_bytes(IGNORES.sub(rb"\\1-ignore", data))', "target.write_bytes(data)"),
+    ("dependencies without a lock not mentioned", SC, "if beside and not present & set(beside):", "if False:"),
+    ("image outside the project accepted", SC, "if path.is_symlink() or not path.resolve().is_relative_to(Path(project).resolve()) or not path.is_file():", "if not path.is_file():"),
+    ("altered database accepted", TD, "        if changed:", "        if False:"),
+    ("outdated database accepted", TD, "if now - built > timedelta(hours=max_age_hours):", "if False:"),
+    ("database from the future accepted", TD, "if built > now + timedelta(hours=1):", "if False:"),
+    ("digest of the manifest not checked", TD, "if digest != announced:", "if False:"),
+    ("digest of the database not checked", TD, """if f"sha256:{sha256(archive)}" != layer["digest"]:""", "if False:"),
+    # Phase 3B: evaluation of statements
+    ("failed assertion on a statement accepted", AR, """problems.append((f"E_STATEMENT_{assertion.upper()}", f"{name}: {result['reason']}"))""", "pass"),
+    ("fixture judged otherwise accepted", AR, 'if fixture["id"] in judged and failed != sorted(fixture["violates"]):', "if False:"),
+    ("project without statements passes", AR, 'if report["scope"] == "project" and not report["statements"] and not report["refused"]:', "if False:"),
+    ("missing assertion accepted", AR, 'if set(entry["assertions"]) != set(ASSERTIONS):', "if False:"),
+    ("Promptfoo judged another answer", AR, 'if entry["output_matches"] is not True:', "if False:"),
+    ("Promptfoo exit code not compared", AR, 'elif (report["exit_code"] == FAILED) != any_failed:', "elif False:"),
+    ("self-test accepted as evidence", AR, 'if report.get("scope") != "project":', "if False:"),
+    ("statement with unknown fields accepted", AE, "            if unknown:", "            if False:"),
+    ("altered record believed", AE, 'if record.get("exit_code") == 0 and not codes else "FAIL"', 'if record.get("exit_code") == 0 else "FAIL"'),
+    ("answer given to Promptfoo as a variable", AE, '"tests": [{"vars": {"number": n}} for n in numbers]', '"tests": [{"vars": {"number": name}} for n, name in numbers.items()]'),
+    # Phase 3B: the gate
+    ("missing check accepted", CR, 'problems.append(("E_CHECK_MISSING", f"{name}: no result (job: {conclusion})"))', "pass"),
+    ("cancelled or skipped job accepted", CR, "        if conclusion in CONCLUSIONS:", "        if False:"),
+    ("failed check accepted", CR, '    if result["status"] != PASS:', "    if False:"),
+    ("status not derived from the steps", CR, """if result["status"] != worst([*(step_status(s) for s in steps), *([FAIL] if result["problems"] else [])]):""", "if False:"),
+    ("two results for one check accepted", CR, "        if len(found) > 1:", "        if False:"),
+    ("result for another commit accepted", CR, "if result[part][key] != expected[part][key]]", "if False]"),
+    ("result of another run accepted", CR, 'if result["run"] != expected["run"]:', "if False:"),
+    ("dirty tree accepted", CR, 'if result["candidate"]["clean"] is not True:', "if False:"),
+    ("report not judged again", CR, 'if test_results.EXIT_CODES[verdict] != step["exit_code"]:', "if False:"),
+    ("log not read again", CR, 'if "expected" in step and step["exit_code"] == 0:', "if False:"),
+    ("job and result not compared", CR, 'if conclusion == "success" and result["status"] != PASS or', "if"),
+    ("weakened policy needs no approval", CR, "    if needs_approval and not owners:", "    if False:"),
+    ("approval of another commit accepted", CR, ' and r["commit"] == commit)', ")"),
+    ("anyone may approve", CR, "for user, r in last.items() if user in owners}", "for user, r in last.items()}"),
+    ("objection of an owner ignored", CR, 'if any(r["state"] == "CHANGES_REQUESTED" for r in mine.values()):', "if False:"),
+    # Phase 3B: the comparison with the trusted revision
+    ("reviews asked for with options gh refuses together", GW, "/reviews\" |\n", "/reviews\" --jq . |\n"),
+    ("first page of reviews taken for all", GW, 'gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/reviews" |', 'gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST/reviews" | jq -s . |'),
+    ("failed request for the reviews not noticed", GW, '        shell: bash  # with pipefail: a failed request must stop the job, not look like "no reviews"\n', ""),
+    ("failed request taken for no reviews", GW, "end' > reviews.json", "end' > reviews.json || echo '[]' > reviews.json"),
+    ("answer that is no list of reviews accepted", GW, 'if type == "array" and length > 0 and all(.[]; type == "array")', "if true"),
+    ("empty answer for the reviews accepted", GW, "jq -e 'if type == \"array\" and length > 0 and", "jq 'if type == \"array\" and"),
+    ("failed plan not noticed", GW, "        shell: bash  # with pipefail, which the default shell lacks\n", ""),
+    ("gate not told which commit to judge", GW, ' --commit "$CANDIDATE"', ""),
+    ("gate judges another commit", GC, 'if args.commit is not None and revision(args.candidate)["commit"] != args.commit:', "if False:"),
+    ("empty commit counts as none given", GC, "if args.commit is not None and", "if args.commit and"),
+    ("malformed reviews accepted", GC, "    if not isinstance(reviews, list) or not all(", "    if False and not all("),
+    ("protected change not reported", CC, '    found = [("E_PROTECTED_CHANGE", p) for p in protected]', "    found = []"),
+    ("removed check not reported", CC, """found = [("E_CHECK_REMOVED", f"{POLICY}: the check {name}") for name in lost(old["checks"], new.get("checks"))]""", "found = []"),
+    ("removed test not reported", CC, 'found += [("E_TEST_REMOVED", name) for name in sorted(set(before) - set(after))]', "pass"),
+    ("skipped test not reported", CC, 'found += [("E_TEST_SKIPPED", name) for name, skipped in after.items() if skipped and not before.get(name)]', "pass"),
+    ("added exception not reported", CC, "for key in lists if lost(new.get(section, {}).get(key), old.get(section, {}).get(key))]", "for key in lists if False]"),
+    ("removed section not reported", CC, "if s in old and s not in new]", "if False]"),
+    ("dropped required test not reported", CC, "for e in lost(spec.get(key), now.get(key))]", "for e in ()]"),
+    # Phase 3B: the sandbox and the privileged workflow
+    ("home and results visible in the sandbox", CB, "for path in /home /root /run /var/tmp /tmp; do", "for path in /var/tmp; do"),
+    ("home visible in the sandbox", CB, "for path in /home /root /run /var/tmp /tmp; do", "for path in /root /run /var/tmp /tmp; do"),
+    ("results in /var/tmp visible in the sandbox", CB, "for path in /home /root /run /var/tmp /tmp; do", "for path in /home /root /run /tmp; do"),
+    ("candidate's index rewritten while it is copied", CC, '"GIT_OPTIONAL_LOCKS": "0"', '"GIT_OPTIONAL_LOCKS": "1"'),
+    ("tools writable in the sandbox", CB, '; mount -o remount,bind,ro "$path"; done', "; done"),
+    ("environment passed into the sandbox", CB, 'env = {"PATH": "/usr/local/bin', 'env = {**os.environ, "PATH": "/usr/local/bin'),
+    ("changed workflow files trusted", CV, "    if theirs != {p: v for p, v in tree(base).items()", "    if False and theirs != {p: v for p, v in tree(base).items()"),
+    ("digest of an artifact not checked", CV, """if f"sha256:{hashlib.sha256(data).hexdigest()}" != digest:""", "if False:"),
+    ("run of another workflow accepted", CV, 'if run["path"].partition("@")[0] != f"{WORKFLOWS}/governance.yml" or run["event"] != "pull_request" or not pulls:', "if not pulls:"),
+    ("workflow commands in candidate text", CV, '.replace("::", ": :")', ""),
+    # Phase 3B: act and the runner
+    ("job that did not run accepted", LC, 'problems.append(("E_JOB_MISSING", f"{name} did not run"))', "pass"),
+    ("failed job accepted", LC, '        elif result != "success":', "        elif False:"),
+    ("container with power over the host accepted", LC, 'problems += [("E_UNSAFE_CONTAINER", text) for text in container["unsafe"]]', "pass"),
+    ("leftovers accepted", LC, 'problems += [("E_NOT_CLEANED_UP", name) for name in report["still_there"]]', "pass"),
+    ("runner of another commit accepted", RC, 'if (report["version"], report["commit"]) != (report["pinned_version"], report["pinned_commit"]):', "if False:"),
+    ("registered runner accepted", RC, '    if report["credentials"]:', "    if False:"),
+    ("runner that hides a failure accepted", RC, """if (job["exit_code"], str(job["conclusion"]).lower()) != (code, conclusion) or not job["step_ran"]:""", "if False:"),
+    ("scanner memory not limited", O, "SCANNER_LIMITS = (TIMEOUT, 2048 * MB, 256 * MB)", "SCANNER_LIMITS = (TIMEOUT, None, 256 * MB)"),
+    ("Phase 3B VERIFIED accepted", QB, 'steps.need(claim == ("INTEGRATED", "NOT_RUN"),', "steps.need(True,"),
+    ("entry outside Phase 3B changed", QB, "return [] if entry == merged else", "return [] if True else"),
+    ("unapproved Phase 3B commit accepted", QB, "steps.need(not beyond,", "steps.need(True,"),
+    ("failed Phase 3B check supports a status", QB, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
+    ("missing workflow on GitHub taken for a pass", QB, 'open_criterion("NOT_RUN", "GitHub does not know', 'open_criterion("PASS", "GitHub does not know'),
+    ("one verdict on GitHub is enough", QB, 'if {"success", "failure"} <= set(states.values()):', "if states:"),
+    ("inactive branch protection taken for a pass", QB, 'open_criterion("NOT_RUN", "GitHub reports no active rule', 'open_criterion("PASS", "GitHub reports no active rule'),
+    ("missing rule on GitHub accepted", QB, "for name in sorted(RULES - set(by_type))", "for name in ()"),
+    ("status from any app accepted", QB, "if required.get(name) != GITHUB_ACTIONS", "if name not in required"),
+    ("bypass in the proposal accepted", QB, '(["somebody may bypass the rules"] if bypass else [])', "[]"),
+    ("protected path without code owner accepted", QB, "steps.need(not uncovered,", "steps.need(True,"),
+    ("another failing check hidden behind the vulnerabilities", QB, 'if failing != ["dependencies"] or results', "if results"),
+    ("unassessed target hidden behind the vulnerabilities", QB, '- {"E_VULNERABILITY"})', '- {"E_VULNERABILITY", "E_UNASSESSED"})'),
+    ("runner service for this repository accepted", QB, 'steps.need(not own_services(), "a runner service', 'steps.need(True, "a runner service'),
 ]
 
 
@@ -453,7 +592,8 @@ def inject(number, fault, tmp):
         return f"matches {source.count(original)} places", label
     mutated = source.replace(original, replacement)
     try:
-        compile(mutated, target, "exec")
+        if target.endswith(".py"):  # the shell in a workflow is checked by test_fault_inject.py
+            compile(mutated, target, "exec")
     except SyntaxError as exc:
         return f"does not compile: {exc.msg}", label
     path.write_text(mutated, encoding="utf-8")

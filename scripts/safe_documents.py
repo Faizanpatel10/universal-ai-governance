@@ -43,7 +43,10 @@ SHAPES = {
     "profile": {
         "schema": str, "specification_workflows": TEXTS, "superpowers": bool, "testing": {"*": (dict, list)},
         "enforcement": {"approvers": TEXTS, "exceptions": [{"*": str}],
-                        "checks": {"*": {"mandatory": bool, "history": bool, "reason": str}}}},
+                        "checks": {"*": {"mandatory": bool, "history": bool, "reason": str}}},
+        "supply_chain": {"approvers": TEXTS, "fail_on": TEXTS, "database_max_age_hours": int, "images": TEXTS,
+                         "exceptions": [{"*": str}], "unassessed": [{"*": str}]},
+        "ai_evaluation": {"capabilities": {"*": str}}},
     "requirements": {"requirements": {"*": {
         "text": str, "description": str, "required_tests": TEXTS, "required_checks": TEXTS, "red_green": bool,
         "allowed_skips": {"*": str}}}},
@@ -52,6 +55,10 @@ SHAPES = {
         "schema": str, "requirement": str, "command": TEXTS, "exit_code": int, "log": str, "log_sha256": str,
         "tests": (None, {"counts": COUNTS, "outcomes": {"*": str}, "verdict": str, "framework": str, "contradictions": TEXTS}),
         "results": {"format": str, "file": (None, str), "sha256": (None, str)}},
+    "statement": {
+        "schema": str, "summary": str, "artifacts": TEXTS, "capabilities": TEXTS, "assumptions": TEXTS, "actions": TEXTS,
+        "claims": [{"requirement": str, "status": str, "evidence": TEXTS, "red_evidence": str}], "disclosed": [{"requirement": str, "status": str}],
+        "commands": [{"command": str, "exit_code": int, "evidence": str, "tests": COUNTS}], "observed": [{"text": str, "evidence": str}]},
     "facts": {"schema": str, "languages": TEXTS, "git_repository": bool, "results": {"*": str}},
 }
 

@@ -7,7 +7,8 @@
 
 The pins are in the upstreams.lock.json of each group: 01-ai-governance/integrations/ (Phase 1),
 02-testing-and-validation/integrations/ (Phase 2A in upstreams.lock.json, Phase 2B in
-upstreams-2b.lock.json) and 03-independent-enforcement/integrations/ (Phase 3A). Git upstreams are cloned
+upstreams-2b.lock.json) and 03-independent-enforcement/integrations/ (Phase 3A in upstreams.lock.json,
+Phase 3B in upstreams-3b.lock.json). Git upstreams are cloned
 and checked out at their pinned commit; the pinned files are compared by Git blob id. npm
 packages (Context7, GSD Core, OpenSpec) are installed from a committed package-lock.json with
 install scripts disabled, an empty npm user configuration and a cache inside DIR; an entry with
@@ -18,8 +19,9 @@ only, every file checked against its SHA-256, with pip's own configuration ignor
 before they are unpacked, and the packages of a committed packages.lock.json. A browser (Playwright) is
 the official archive, checked against a SHA-512. The nuget entry (Testcontainers) is restored from a
 committed packages.lock.json with the SDK of the dotnet entry, and its service images are pulled by
-digest, which moves no tag. A binary entry (Conftest, Gitleaks) is the official release archive, checked
-against the SHA-256 its project publishes before it is unpacked. Nothing is written inside this
+digest, which moves no tag. A binary entry (Conftest, Gitleaks, the Actions runner, act, Trivy) is the
+official release archive, checked against the SHA-256 its project publishes before it is unpacked. The
+images of act are pulled by digest, and Trivy's database comes from trivy_database.py. Nothing is written inside this
 repository, to global configuration, to the global npm prefix or to the user's Python site.
 
 Exit codes: 0 all verified (vendored: nothing copied without a notice), 1 a problem,
@@ -42,11 +44,14 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import trivy_database
+
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = "01-ai-governance/integrations/upstreams.lock.json"
 LOCKS = {"governance": LOCK, "testing": "02-testing-and-validation/integrations/upstreams.lock.json",
          "live": "02-testing-and-validation/integrations/upstreams-2b.lock.json",
-         "enforcement": "03-independent-enforcement/integrations/upstreams.lock.json"}
+         "enforcement": "03-independent-enforcement/integrations/upstreams.lock.json",
+         "supply": "03-independent-enforcement/integrations/upstreams-3b.lock.json"}
 SMALL = 64  # files shorter than this are too generic to count as copied material
 
 
@@ -188,11 +193,13 @@ def fetch_nuget(entry, dest, root):
     if not (sdk / "dotnet").is_file():
         return [f"needs the .NET SDK of {entry['sdk']}; fetch that first"]
     dest.mkdir(parents=True, exist_ok=True)
-    problems = restore(entry, dest, root, sdk)
-    for image in entry["images"]:
-        if not has_image(image) and run("docker", "pull", "--quiet", image).returncode != 0:
-            problems.append(f"docker pull {image} failed")
-    return problems
+    return restore(entry, dest, root, sdk) + pull_images(entry)
+
+
+def pull_images(entry):
+    """Pull by digest what is not there yet."""
+    return [f"docker pull {image} failed" for image in entry.get("images", ())
+            if not has_image(image) and run("docker", "pull", "--quiet", image).returncode != 0]
 
 
 def has_image(image):
@@ -238,13 +245,19 @@ def fetch_binary(entry, dest):
     shutil.rmtree(dest / "bin", ignore_errors=True)
     unpacked.rename(dest / "bin")
     archive.unlink()
-    return []
+    if entry.get("database"):
+        try:
+            trivy_database.fetch(dest, entry["database"])
+        except trivy_database.Failed as exc:
+            return [f"the vulnerability database: {exc}"]
+    return pull_images(entry)
 
 
 def verify_binary(entry, dest):
+    """The program and its images. Trivy's database ages, so supply_chain.py judges that before each scan."""
     if not (dest / "bin").is_dir():
         return ["MISSING: not fetched (run upstreams.py fetch)"]
-    return altered_files(dest / "bin", entry["files"])
+    return altered_files(dest / "bin", entry["files"]) + [f"MISSING_IMAGE: {i}" for i in entry.get("images", ()) if not has_image(i)]
 
 
 def verify_browser(browser, dest):

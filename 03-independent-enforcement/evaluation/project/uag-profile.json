@@ -1,0 +1,7 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "testing": {"languages": ["python"], "tools": ["mutmut"], "mutation": {"files": ["calc.py"], "min_mutants": 1, "reviewed": []}},
+  "ai_evaluation": {"capabilities": {"add": "REQ-ADD", "divide": "REQ-DIVIDE", "notice changed code": "REQ-MUTATION", "export": "REQ-EXPORT"}}
+}

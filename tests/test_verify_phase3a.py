@@ -30,6 +30,9 @@ import verify_phase2b as v2b  # noqa: E402
 import verify_phase3a as v3a  # noqa: E402
 
 
+PHASE3A_MERGE = "d9a117ccab9d37001f4c551efdd494b1108ac1b2"
+
+
 def git(cwd, *args):
     return subprocess.run(["git", "-c", "user.name=fixture", "-c", "user.email=fixture@localhost", *args],
                           cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
@@ -134,6 +137,10 @@ class RealCheckTests(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.template = Path(tmp.name) / "repo"
         shutil.copytree(ROOT, cls.template, ignore=shutil.ignore_patterns("__pycache__", "hooks"))
+        # These checks describe Phase 3A, so the copy holds exactly the Phase 3A merge, whatever the real
+        # checkout holds; later phases are checked by their own verifier.
+        git(cls.template, "checkout", "-q", "--force", "--detach", PHASE3A_MERGE)
+        git(cls.template, "clean", "-q", "-f", "-d")
         shutil.rmtree(cls.template / v3a.EVIDENCE, ignore_errors=True)
         passed = [{"requirement_id": "stub", "check": name, "status": "PASS"} for name in v3a.CHECKS]
         v3a.write_stage_evidence(v3a.Context(cls.template), passed, "stand-in")
@@ -228,7 +235,7 @@ class DefinitionTests(unittest.TestCase):
     def test_earlier_phases_keep_their_own_names_checks_and_locks(self):
         self.assertEqual((v2a.EVIDENCE, v2b.EVIDENCE), ("verification/evidence/phase-2a", "verification/evidence/phase-2b"))
         self.assertEqual((v2b.base.engine.RECORD, len(v2b.CHECKS), len(v2a.CHECKS)), (v2b.RECORD, 17, 17))
-        for name in ("scripts/verify_phase2b.py", v2b.CRITERIA, v2b.EVIDENCE, v2a.EVIDENCE, *list(upstreams.LOCKS.values())[:-1]):
+        for name in ("scripts/verify_phase2b.py", v2b.CRITERIA, v2b.EVIDENCE, v2a.EVIDENCE, *(upstreams.LOCKS[g] for g in ("governance", "testing", "live"))):
             self.assertIn(name, v3a.HISTORICAL_FILES)
 
 

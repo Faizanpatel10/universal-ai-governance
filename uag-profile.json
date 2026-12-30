@@ -2,6 +2,35 @@
   "schema": "uag-profile/1",
   "specification_workflows": [],
   "superpowers": true,
+  "supply_chain": {
+    "approvers": [
+      "owner"
+    ],
+    "fail_on": [
+      "HIGH",
+      "CRITICAL"
+    ],
+    "database_max_age_hours": 72,
+    "images": [
+      "cgr.dev/chainguard/postgres@sha256:9d61bccf8e7292b5070963cef86789c34e0e0528fb8979fdc2e83a3a41ccb9d9",
+      "cgr.dev/chainguard/python@sha256:c6925a0e006d1af22d2aef250d0dc6720b0d58c183860c2f34ab67c5887e24fb"
+    ],
+    "exceptions": [
+      {
+        "id": "CVE-2026-115563",
+        "target": "03-independent-enforcement/integrations/semgrep/runtime/requirements.lock",
+        "package": "mcp",
+        "version": "1.29.0",
+        "controls": "semgrep-scan-only, no-network",
+        "reason": "The OAuth client in mcp.client.auth is affected. semgrep scan does not load it (import trace of 2026-12-30, repeated by verify_phase3b.py), scripts/enforce.py starts no other Semgrep command, and it runs without network. Semgrep 1.190.0, the newest release, requires exactly this version.",
+        "approved_by": "owner",
+        "approved_on": "2026-12-30",
+        "expires": "2027-03-30",
+        "approval": "Owner's directive of 2026-12-30, section 1: this advisory, version and use only. GHSA-qx49-fqc8-xw99."
+      }
+    ],
+    "unassessed": []
+  },
   "enforcement": {
     "approvers": [
       "owner"
