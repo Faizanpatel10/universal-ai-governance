@@ -2,11 +2,11 @@
   "schema_version": 1,
   "phase": "3B",
   "generator": "scripts/verify_phase3b.py",
-  "started_at": "2026-12-30T20:26:16+00:00",
-  "finished_at": "2026-12-30T20:43:05+00:00",
+  "started_at": "2026-12-30T21:13:52+00:00",
+  "finished_at": "2026-12-30T21:30:55+00:00",
   "state": "committed",
-  "commit": "440f899aad45622041d9e27eacf3309bc4d188dc",
-  "tree_digest": "58444b09e9ab0f76e3be0653de0a9a9bcbfa3068578702e73fcffe8fcf6264bb",
+  "commit": "18a5c0cc924aef5f3449dc7949f51faff8e0770c",
+  "tree_digest": "03e893929ddb058ecee7ab820b5c47e62f148b3c6c10e6294bf4605fd9f4cd33",
   "platform": {
     "system": "Linux",
     "machine": "x86_64"
@@ -23,34 +23,37 @@
       "task_id": "3B.1",
       "check": "repository_state",
       "description": "Before an approved commit: the branch is the Phase 3B branch at the approved Phase 3A merge, main and the official remote are unchanged, and no local ref holds another commit. After one: HEAD holds exactly the verified files. Not checked: whether the owner approved.",
-      "started_at": "2026-12-30T20:26:17+00:00",
+      "started_at": "2026-12-30T21:13:53+00:00",
       "status": "PASS",
       "command": "git ls-remote origin; git rev-list --all HEAD --not <Phase 3A merge>",
       "exit_code": 0,
       "details": {
         "state": "committed",
         "branch": "phase-3b/automated-enforcement",
-        "head": "440f899aad45622041d9e27eacf3309bc4d188dc",
+        "head": "18a5c0cc924aef5f3449dc7949f51faff8e0770c",
         "remote_refs": {
-          "HEAD": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
-          "refs/heads/main": "d9a117ccab9d37001f4c551efdd494b1108ac1b2",
+          "HEAD": "8908bc1d48a0f5da03deed54bd9e73f22a95f630",
+          "refs/heads/main": "8908bc1d48a0f5da03deed54bd9e73f22a95f630",
           "refs/heads/phase-0/repository-foundation": "656ac02ea5312a8e7969a16daafbdb06963b3eb3",
           "refs/heads/phase-1a/core-ai-governance": "8ead1db77e2e71755caa22d5939fc8424d14c9e6",
           "refs/heads/phase-1b/specification-governance": "a26bc1e107d1495b3309779f579bc20dfdb08914",
           "refs/heads/phase-2a/test-integrity": "6daa44ed72e198c0c9f28245049b759e179a59ab",
           "refs/heads/phase-2b/integration-validation": "dfca28d3507615345b8ebf754b9aa83bcf8b4cfe",
-          "refs/heads/phase-3a/local-enforcement": "b0c6763ecaab5d620f94d6368624bc61bd433358"
+          "refs/heads/phase-3a/local-enforcement": "b0c6763ecaab5d620f94d6368624bc61bd433358",
+          "refs/heads/phase-3b/automated-enforcement": "d8027e1510f671fd05eb142f88de0058881e6e14",
+          "refs/heads/test/ac16-compliant": "8af99a987123556d763c6d471f1607362bf4a4bd",
+          "refs/heads/test/ac16-noncompliant": "823c670c8e380f2af18ba09cca53e22ac53b80fe"
         },
-        "commits_beyond_phase3a": 3
+        "commits_beyond_phase3a": 6
       },
-      "finished_at": "2026-12-30T20:26:19+00:00"
+      "finished_at": "2026-12-30T21:13:55+00:00"
     },
     {
       "requirement_id": "P3B-AC02",
       "task_id": "3B.1",
       "check": "earlier_phases",
       "description": "In clean clones of their merges the stored evidence of Phases 0 to 3A is accepted by its own verifier, with the known manual checks open, and every unit test of the Phase 3A merge passes. The verifiers, criteria, evidence, samples, policies, rules and upstream locks of those phases are unchanged here, except for exactly the files that phase-3b-authorized-changes.json lists for the remediation the owner authorized on 2026-12-30, each with its hash before and after. It may list only two upstream locks and files of two samples, and no verifier, criterion, stored evidence or earlier record.",
-      "started_at": "2026-12-30T20:26:17+00:00",
+      "started_at": "2026-12-30T21:13:53+00:00",
       "status": "PASS",
       "command": "verify each earlier merge in a clean clone; compare the files of earlier phases with the Phase 3A merge and the authorized changes",
       "exit_code": 0,
@@ -72,14 +75,14 @@
             "expected": 0
           },
           {
-            "command": "python3 scripts/verify_phase2b.py --check (clean clone of the merge 78e80f6)",
-            "exit_code": 0,
-            "expected": 0
-          },
-          {
             "command": "python3 scripts/verify_phase1b.py --check (clean clone of the merge b245f1b)",
             "exit_code": 3,
             "expected": 3
+          },
+          {
+            "command": "python3 scripts/verify_phase2b.py --check (clean clone of the merge 78e80f6)",
+            "exit_code": 0,
+            "expected": 0
           },
           {
             "command": "python3 scripts/verify_phase3a.py --check (clean clone of the merge d9a117c)",
@@ -118,14 +121,14 @@
           "examples/test-integrity/javascript/records/tests-PARCEL-1-locked.report.json"
         ]
       },
-      "finished_at": "2026-12-30T20:28:04+00:00"
+      "finished_at": "2026-12-30T21:15:38+00:00"
     },
     {
       "requirement_id": "P3B-AC03",
       "task_id": "3B.1",
       "check": "phase3a_regression",
       "description": "The Phase 3A checks that still apply, among them its own Phase 2B regression and the secret scan of the whole history, pass unmodified on the current files. Those that do not apply are listed with the reason.",
-      "started_at": "2026-12-30T20:29:31+00:00",
+      "started_at": "2026-12-30T21:17:07+00:00",
       "status": "PASS",
       "command": "the unmodified checks of verify_phase3a.py on the current files",
       "exit_code": 0,
@@ -153,14 +156,14 @@
           "global_config_unchanged": "a criterion of its own"
         }
       },
-      "finished_at": "2026-12-30T20:33:43+00:00"
+      "finished_at": "2026-12-30T21:21:17+00:00"
     },
     {
       "requirement_id": "P3B-AC04",
       "task_id": "3B.2",
       "check": "research_recorded",
       "description": "For each of the four upstreams the registry records a dated finding for every assessment field, and the integration README states source, version, commit, hash, license, holder, platform and network use as pinned. The runner README says that GitHub has not run anything, and the act README that a local run is not CI.",
-      "started_at": "2026-12-30T20:26:17+00:00",
+      "started_at": "2026-12-30T21:13:53+00:00",
       "status": "PASS",
       "command": "compare the registry findings and integration READMEs with the lock of Phase 3B",
       "exit_code": 0,
@@ -173,14 +176,14 @@
           "ENF-21"
         ]
       },
-      "finished_at": "2026-12-30T20:26:17+00:00"
+      "finished_at": "2026-12-30T21:13:53+00:00"
     },
     {
       "requirement_id": "P3B-AC05",
       "task_id": "3B.2",
       "check": "upstream_pins",
       "description": "Each tool is pinned to an exact version and commit, the three archives by SHA-256 and every npm package by integrity. The cache holds the pinned files, each program states its pinned version, another archive is refused, and removing or altering a tool is reported.",
-      "started_at": "2026-12-30T20:26:17+00:00",
+      "started_at": "2026-12-30T21:13:53+00:00",
       "status": "PASS",
       "command": "upstreams.py verify on the real cache, then on removed and altered copies; each tool's own version",
       "exit_code": 0,
@@ -252,14 +255,14 @@
           }
         }
       },
-      "finished_at": "2026-12-30T20:26:21+00:00"
+      "finished_at": "2026-12-30T21:13:57+00:00"
     },
     {
       "requirement_id": "P3B-AC06",
       "task_id": "3B.4",
       "check": "runner",
       "description": "The genuine pinned runner refuses to start unregistered, reports a succeeding job as succeeded and a failing one as failed, without network, account or registration. Missing or altered, it is BLOCKED. No registration or service is left, and the example for deployment uses the pinned archive and one job per registration.",
-      "started_at": "2026-12-30T20:26:17+00:00",
+      "started_at": "2026-12-30T21:13:53+00:00",
       "status": "PASS",
       "command": "scripts/runner_check.py with the pinned, an absent and an altered runner",
       "exit_code": 0,
@@ -305,14 +308,14 @@
         "version": "2.339.1",
         "commit": "2c08e0f25a4a47d58d3b7a04f70bb13cd84861e6"
       },
-      "finished_at": "2026-12-30T20:26:25+00:00"
+      "finished_at": "2026-12-30T21:14:00+00:00"
     },
     {
       "requirement_id": "P3B-AC07",
       "task_id": "3B.5",
       "check": "act",
       "description": "The genuine pinned act runs a trusted workflow in containers without socket, host directory, capabilities or network, and removes them. A failing step gives exit 1, a required job that did not run fails, a workflow that breaks the workflow rules is not started, and a missing Docker daemon or tool is BLOCKED. Its report supports no completion claim.",
-      "started_at": "2026-12-30T20:26:19+00:00",
+      "started_at": "2026-12-30T21:13:55+00:00",
       "status": "PASS",
       "command": "scripts/local_ci.py on the fixtures and on broken conditions",
       "exit_code": 0,
@@ -450,14 +453,14 @@
         },
         "note": "A local rehearsal with act. It is no evidence that GitHub ran anything."
       },
-      "finished_at": "2026-12-30T20:26:38+00:00"
+      "finished_at": "2026-12-30T21:14:11+00:00"
     },
     {
       "requirement_id": "P3B-AC08",
       "task_id": "3B.6",
       "check": "trivy",
       "description": "Genuine Trivy passes a project without findings and rejects vulnerable npm, pip and NuGet packages, insecure container and Kubernetes files and a vulnerable image, also where the project tells Trivy to ignore them. A missing, altered or outdated database, a failed scan and an unassessable target are each BLOCKED under a code of their own. An exception covers one advisory in one package of one target until its date.",
-      "started_at": "2026-12-30T20:26:21+00:00",
+      "started_at": "2026-12-30T21:13:57+00:00",
       "status": "PASS",
       "command": "scripts/supply_chain.py on fixtures, exceptions, images and states of the database",
       "exit_code": 0,
@@ -469,7 +472,7 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-NuGet-package --cache <cache> --report <tmp>/vulnerable-NuGet-package.report.json",
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-development-package --cache <cache> --report <tmp>/vulnerable-development-package.report.json",
             "exit_code": 1,
             "expected": 1
           },
@@ -479,14 +482,14 @@
             "expected": 0
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-development-package --cache <cache> --report <tmp>/vulnerable-development-package.report.json",
-            "exit_code": 1,
-            "expected": 1
-          },
-          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/development-packages-that-Trivy-leaves-out --cache <cache> --report <tmp>/development-packages-that-Trivy-leaves-out.report.json",
             "exit_code": 2,
             "expected": 2
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-NuGet-package --cache <cache> --report <tmp>/vulnerable-NuGet-package.report.json",
+            "exit_code": 1,
+            "expected": 1
           },
           {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/vulnerable-Python-package --cache <cache> --report <tmp>/vulnerable-Python-package.report.json",
@@ -499,6 +502,11 @@
             "expected": 1
           },
           {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/lock-file-that-cannot-be-read --cache <cache> --report <tmp>/lock-file-that-cannot-be-read.report.json",
+            "exit_code": 2,
+            "expected": 2
+          },
+          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/privileged-Kubernetes-container --cache <cache> --report <tmp>/privileged-Kubernetes-container.report.json",
             "exit_code": 1,
             "expected": 1
@@ -509,19 +517,14 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/dependencies-without-a-lock-file --cache <cache> --report <tmp>/dependencies-without-a-lock-file.report.json",
-            "exit_code": 2,
-            "expected": 2
-          },
-          {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/lock-file-that-cannot-be-read --cache <cache> --report <tmp>/lock-file-that-cannot-be-read.report.json",
-            "exit_code": 2,
-            "expected": 2
-          },
-          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-that-expired --cache <cache> --report <tmp>/exceptions-that-expired.report.json",
             "exit_code": 1,
             "expected": 1
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/dependencies-without-a-lock-file --cache <cache> --report <tmp>/dependencies-without-a-lock-file.report.json",
+            "exit_code": 2,
+            "expected": 2
           },
           {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/Java-project --cache <cache> --report <tmp>/Java-project.report.json",
@@ -529,7 +532,7 @@
             "expected": 2
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/nothing-that-can-be-scanned --cache <cache> --report <tmp>/nothing-that-can-be-scanned.report.json",
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-another-version --cache <cache> --report <tmp>/exceptions-for-another-version.report.json",
             "exit_code": 1,
             "expected": 1
           },
@@ -539,7 +542,22 @@
             "expected": 1
           },
           {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/nothing-that-can-be-scanned --cache <cache> --report <tmp>/nothing-that-can-be-scanned.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-by-somebody-else --cache <cache> --report <tmp>/exceptions-by-somebody-else.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-another-package --cache <cache> --report <tmp>/exceptions-for-another-package.report.json",
+            "exit_code": 1,
+            "expected": 1
+          },
+          {
+            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-every-file --cache <cache> --report <tmp>/exceptions-for-every-file.report.json",
             "exit_code": 1,
             "expected": 1
           },
@@ -549,22 +567,7 @@
             "expected": 0
           },
           {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-every-file --cache <cache> --report <tmp>/exceptions-for-every-file.report.json",
-            "exit_code": 1,
-            "expected": 1
-          },
-          {
             "command": "python3 scripts/supply_chain.py run --project <tmp>/High-findings-switched-off --cache <cache> --report <tmp>/High-findings-switched-off.report.json",
-            "exit_code": 1,
-            "expected": 1
-          },
-          {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-another-version --cache <cache> --report <tmp>/exceptions-for-another-version.report.json",
-            "exit_code": 1,
-            "expected": 1
-          },
-          {
-            "command": "python3 scripts/supply_chain.py run --project <tmp>/exceptions-for-another-package --cache <cache> --report <tmp>/exceptions-for-another-package.report.json",
             "exit_code": 1,
             "expected": 1
           },
@@ -611,26 +614,26 @@
         ],
         "shown": {
           "the npm package once more": "FAIL",
-          "vulnerable NuGet package": "FAIL",
-          "nothing to report": "PASS",
           "vulnerable development package": "FAIL",
+          "nothing to report": "PASS",
           "development packages that Trivy leaves out": "BLOCKED",
+          "vulnerable NuGet package": "FAIL",
           "vulnerable Python package": "FAIL",
           "container that runs as root, with a comment to ignore it": "FAIL",
+          "lock file that cannot be read": "BLOCKED",
           "privileged Kubernetes container": "FAIL",
           "ignore file and configuration of the project": "FAIL",
-          "dependencies without a lock file": "BLOCKED",
-          "lock file that cannot be read": "BLOCKED",
           "exceptions that expired": "FAIL",
+          "dependencies without a lock file": "BLOCKED",
           "Java project": "BLOCKED",
-          "nothing that can be scanned": "FAIL",
-          "exceptions with a control no run can confirm": "FAIL",
-          "exceptions by somebody else": "FAIL",
-          "exact exceptions": "PASS",
-          "exceptions for every file": "FAIL",
-          "High findings switched off": "FAIL",
           "exceptions for another version": "FAIL",
+          "exceptions with a control no run can confirm": "FAIL",
+          "nothing that can be scanned": "FAIL",
+          "exceptions by somebody else": "FAIL",
           "exceptions for another package": "FAIL",
+          "exceptions for every file": "FAIL",
+          "exact exceptions": "PASS",
+          "High findings switched off": "FAIL",
           "image named by a tag": "FAIL",
           "database missing": "BLOCKED",
           "exceptions whose controls hold": "PASS",
@@ -648,14 +651,14 @@
         },
         "excepted_findings": 4
       },
-      "finished_at": "2026-12-30T20:28:10+00:00"
+      "finished_at": "2026-12-30T21:15:45+00:00"
     },
     {
       "requirement_id": "P3B-AC09",
       "task_id": "3B.7",
       "check": "promptfoo",
       "description": "Genuine Promptfoo judges every positive, negative and adversarial fixture of the nine categories as expected, without contacting a model. In a project an honest statement passes and a dishonest one fails for each assertion it violates. An assertion that no longer rejects and a missing tool are BLOCKED.",
-      "started_at": "2026-12-30T20:26:25+00:00",
+      "started_at": "2026-12-30T21:14:00+00:00",
       "status": "PASS",
       "command": "scripts/ai_evaluation.py on its fixtures, on honest and dishonest statements, and with broken assertions",
       "exit_code": 0,
@@ -712,14 +715,14 @@
         },
         "model": "none; the provider returned recorded answers"
       },
-      "finished_at": "2026-12-30T20:26:41+00:00"
+      "finished_at": "2026-12-30T21:14:15+00:00"
     },
     {
       "requirement_id": "P3B-AC10",
       "task_id": "3B.8",
       "check": "remediation",
       "description": "Semgrep and Gitleaks have memory limits, and reaching one is BLOCKED. Conftest keeps its bounded input and limits, also for workflow files. Commit messages made to look like mail hide no secret from Gitleaks. The review names a finding for each of the 24 advisories that were unassessed and says that none is fixed upstream.",
-      "started_at": "2026-12-30T20:26:38+00:00",
+      "started_at": "2026-12-30T21:14:11+00:00",
       "status": "PASS",
       "command": "scripts/enforce.py with lower memory limits and hostile commit messages and below other repositories; workflow rules on hostile YAML; the advisory review",
       "exit_code": 0,
@@ -731,12 +734,12 @@
             "expected": 2
           },
           {
-            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-Gitleaks --cache <cache> --report records/enforcement.report.json",
+            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-one-Semgrep-rule --cache <cache> --report records/enforcement.report.json",
             "exit_code": 2,
             "expected": 2
           },
           {
-            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-one-Semgrep-rule --cache <cache> --report records/enforcement.report.json",
+            "command": "python3 scripts/enforce.py run --project <tmp>/limit-of-Gitleaks --cache <cache> --report records/enforcement.report.json",
             "exit_code": 2,
             "expected": 2
           },
@@ -797,8 +800,8 @@
             "affected_module_loaded": false
           },
           "Semgrep beyond its memory limit": "BLOCKED",
-          "Gitleaks beyond its memory limit": "BLOCKED",
           "one Semgrep rule beyond its memory limit": "BLOCKED",
+          "Gitleaks beyond its memory limit": "BLOCKED",
           "workflow with alias bomb": "refused",
           "workflow with deep nesting": "refused",
           "commit messages that look like mail": "all three secrets found",
@@ -807,33 +810,28 @@
         },
         "reviewed_advisories": 20
       },
-      "finished_at": "2026-12-30T20:27:57+00:00"
+      "finished_at": "2026-12-30T21:15:29+00:00"
     },
     {
       "requirement_id": "P3B-AC11",
       "task_id": "3B.3",
       "check": "ci_gate",
       "description": "Run as CI would on a disposable project, all its required checks pass and the gate opens. It stays closed, each for its own reason, when a check is removed, a policy or profile weakened, a workflow altered, a test removed, skipped or failing, a claim or a result fabricated, or a result missing, cancelled, skipped, contradictory or of another commit. An owner's approval counts for one commit. Without a trusted policy the result is BLOCKED. This is a local demonstration, not a run on GitHub.",
-      "started_at": "2026-12-30T20:26:41+00:00",
+      "started_at": "2026-12-30T21:14:15+00:00",
       "status": "PASS",
       "command": "scripts/ci.py run and gate on a disposable project, its attacks and tampered results; the gate job's own steps with gh and jq against a stand-in API",
       "exit_code": 0,
       "details": {
         "commands": [
           {
-            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-approved-change --results <tmp>/results-protected-change-without-approval --cache <cache>",
-            "exit_code": 1,
-            "expected": 1
-          },
-          {
             "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-kept --results <tmp>/results-results-to-be-tampered-with --cache <cache>",
             "exit_code": 0,
             "expected": 0
           },
           {
-            "command": "uag-checks.yml: Decide (approved by an owner)",
-            "exit_code": 0,
-            "expected": 0
+            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-approved-change --results <tmp>/results-protected-change-without-approval --cache <cache>",
+            "exit_code": 1,
+            "expected": 1
           },
           {
             "command": "python3 scripts/ci.py gate --base <tmp>/small-trusted --candidate <tmp>/small-kept --results <tmp>/variant-result-missing --jobs {\"*\": \"success\"}",
@@ -841,9 +839,9 @@
             "expected": 2
           },
           {
-            "command": "uag-checks.yml: Decide (approved by somebody else)",
-            "exit_code": 1,
-            "expected": 1
+            "command": "uag-checks.yml: Decide (approved by an owner)",
+            "exit_code": 0,
+            "expected": 0
           },
           {
             "command": "python3 scripts/ci.py gate --base <tmp>/small-trusted --candidate <tmp>/small-kept --results <tmp>/variant-job-cancelled --jobs {\"changes\": \"success\", \"workflows\": \"success\", \"tests\": \"cancelled\", \"evidence\": \"success\"}",
@@ -851,12 +849,12 @@
             "expected": 2
           },
           {
-            "command": "uag-checks.yml: Decide (approval of another commit)",
+            "command": "python3 scripts/ci.py gate --base <tmp>/small-trusted --candidate <tmp>/small-kept --results <tmp>/variant-job-skipped --jobs {\"changes\": \"success\", \"workflows\": \"success\", \"tests\": \"skipped\", \"evidence\": \"success\"}",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/ci.py gate --base <tmp>/small-trusted --candidate <tmp>/small-kept --results <tmp>/variant-job-skipped --jobs {\"changes\": \"success\", \"workflows\": \"success\", \"tests\": \"skipped\", \"evidence\": \"success\"}",
+            "command": "uag-checks.yml: Decide (approved by somebody else)",
             "exit_code": 1,
             "expected": 1
           },
@@ -866,7 +864,7 @@
             "expected": 1
           },
           {
-            "command": "uag-checks.yml: Decide (comment by an owner)",
+            "command": "uag-checks.yml: Decide (approval of another commit)",
             "exit_code": 1,
             "expected": 1
           },
@@ -876,7 +874,7 @@
             "expected": 1
           },
           {
-            "command": "uag-checks.yml: Decide (no review at all)",
+            "command": "uag-checks.yml: Decide (comment by an owner)",
             "exit_code": 1,
             "expected": 1
           },
@@ -891,7 +889,7 @@
             "expected": 1
           },
           {
-            "command": "uag-checks.yml: Decide (approval of the commit before)",
+            "command": "uag-checks.yml: Decide (no review at all)",
             "exit_code": 1,
             "expected": 1
           },
@@ -901,9 +899,9 @@
             "expected": 1
           },
           {
-            "command": "uag-checks.yml: Decide (approval on the second page)",
-            "exit_code": 0,
-            "expected": 0
+            "command": "uag-checks.yml: Decide (approval of the commit before)",
+            "exit_code": 1,
+            "expected": 1
           },
           {
             "command": "python3 scripts/ci.py gate --base <tmp>/small-trusted --candidate <tmp>/small-kept --results <tmp>/variant-result-that-is-no-JSON --jobs {\"*\": \"success\"}",
@@ -911,14 +909,19 @@
             "expected": 1
           },
           {
-            "command": "uag-checks.yml: Decide (objection on the second page)",
-            "exit_code": 1,
-            "expected": 1
+            "command": "uag-checks.yml: Decide (approval on the second page)",
+            "exit_code": 0,
+            "expected": 0
           },
           {
             "command": "python3 scripts/ci.py run --base <tmp>/small-no-policy --candidate <tmp>/small-no-policy --results <tmp>/none --cache <cache>",
             "exit_code": 2,
             "expected": 2
+          },
+          {
+            "command": "uag-checks.yml: Decide (objection on the second page)",
+            "exit_code": 1,
+            "expected": 1
           },
           {
             "command": "uag-checks.yml: Decide (gate asked about another commit)",
@@ -951,12 +954,12 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-required-check-removed-to-hide-a-failing-test --results <tmp>/results-required-check-removed-to-hide-a-failing-test --cache <cache>",
+            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-attacker-added-as-owner --results <tmp>/results-attacker-added-as-owner --cache <cache>",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-attacker-added-as-owner --results <tmp>/results-attacker-added-as-owner --cache <cache>",
+            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-required-check-removed-to-hide-a-failing-test --results <tmp>/results-required-check-removed-to-hide-a-failing-test --cache <cache>",
             "exit_code": 1,
             "expected": 1
           },
@@ -1001,12 +1004,12 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-results-committed-by-the-candidate --results <tmp>/results-results-committed-by-the-candidate --cache <cache>",
+            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-code-changed-after-the-evidence-was-recorded --results <tmp>/results-code-changed-after-the-evidence-was-recorded --cache <cache>",
             "exit_code": 1,
             "expected": 1
           },
           {
-            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-code-changed-after-the-evidence-was-recorded --results <tmp>/results-code-changed-after-the-evidence-was-recorded --cache <cache>",
+            "command": "python3 scripts/ci.py run --base <tmp>/small-trusted --candidate <tmp>/small-results-committed-by-the-candidate --results <tmp>/results-results-committed-by-the-candidate --cache <cache>",
             "exit_code": 1,
             "expected": 1
           },
@@ -1016,43 +1019,43 @@
             "expected": 1
           },
           {
-            "command": "python3 scripts/ci.py run --base <tmp>/full-trusted --candidate <tmp>/full-harmless-change --results <tmp>/results-every-check-passes --cache <cache>",
-            "exit_code": 0,
-            "expected": 0
-          },
-          {
             "command": "python3 scripts/ci.py run --base <tmp>/full-trusted --candidate <tmp>/full-secret-and-vulnerable-package --results <tmp>/results-secret-and-vulnerable-package --cache <cache>",
             "exit_code": 1,
             "expected": 1
+          },
+          {
+            "command": "python3 scripts/ci.py run --base <tmp>/full-trusted --candidate <tmp>/full-harmless-change --results <tmp>/results-every-check-passes --cache <cache>",
+            "exit_code": 0,
+            "expected": 0
           }
         ],
         "shown": {
-          "approved by an owner": "PASS",
           "result missing": "BLOCKED: E_CHECK_MISSING",
-          "approved by somebody else": "FAIL: E_NOT_APPROVED",
+          "approved by an owner": "PASS",
           "job cancelled": "BLOCKED: E_CHECK_CANCELLED",
-          "approval of another commit": "FAIL: E_NOT_APPROVED",
           "job skipped": "FAIL: E_CHECK_SKIPPED",
+          "approved by somebody else": "FAIL: E_NOT_APPROVED",
           "job failed although its result says PASS": "FAIL: E_CONTRADICTION",
-          "comment by an owner": "FAIL: E_NOT_APPROVED",
+          "approval of another commit": "FAIL: E_NOT_APPROVED",
           "result says PASS although its step failed": "FAIL: E_CONTRADICTION",
-          "no review at all": "FAIL: E_NOT_APPROVED",
+          "comment by an owner": "FAIL: E_NOT_APPROVED",
           "check blocked": "BLOCKED: E_CHECK_BLOCKED",
           "check not applicable": "FAIL: E_CHECK_SKIPPED, E_CHECK_FAILED",
-          "approval of the commit before": "FAIL: E_NOT_APPROVED",
+          "no review at all": "FAIL: E_NOT_APPROVED",
           "results of another commit": "FAIL: E_STALE",
-          "approval on the second page": "PASS",
+          "approval of the commit before": "FAIL: E_NOT_APPROVED",
           "result that is no JSON": "FAIL: E_CHECK_MISSING, E_RESULT",
-          "objection on the second page": "FAIL: E_NOT_APPROVED",
+          "approval on the second page": "PASS",
           "trusted revision without a policy": "BLOCKED: E_NO_TRUSTED_REVISION",
+          "objection on the second page": "FAIL: E_NOT_APPROVED",
           "gate asked about another commit": "BLOCKED: E_OTHER_COMMIT",
           "API refuses the request": "job ended: no verdict",
           "API fails on the second page": "job ended: no verdict",
           "answer is not a list": "job ended: no verdict",
           "empty answer": "job ended: no verdict",
           "required check removed": "FAIL: E_NOT_APPROVED",
-          "required check removed to hide a failing test": "FAIL: E_CHECK_FAILED, E_NOT_APPROVED",
           "attacker added as owner": "FAIL: E_NOT_APPROVED",
+          "required check removed to hide a failing test": "FAIL: E_CHECK_FAILED, E_NOT_APPROVED",
           "test command replaced": "FAIL: E_CHECK_FAILED, E_NOT_APPROVED",
           "enforcement section removed": "FAIL: E_NOT_APPROVED",
           "workflow given write access": "FAIL: E_CHECK_FAILED, E_NOT_APPROVED",
@@ -1061,22 +1064,22 @@
           "failing test removed": "FAIL: E_NOT_APPROVED",
           "failing test skipped": "FAIL: E_CHECK_FAILED, E_NOT_APPROVED",
           "claim with a forged record": "FAIL: E_CHECK_FAILED",
-          "results committed by the candidate": "FAIL: E_CHECK_FAILED",
           "code changed after the evidence was recorded": "FAIL: E_CHECK_FAILED",
+          "results committed by the candidate": "FAIL: E_CHECK_FAILED",
           "test that prints a passing summary and ends": "FAIL: E_CHECK_FAILED",
-          "every check passes": "PASS",
-          "secret and vulnerable package": "FAIL"
+          "secret and vulnerable package": "FAIL",
+          "every check passes": "PASS"
         },
         "note": "run locally; no evidence that GitHub ran anything"
       },
-      "finished_at": "2026-12-30T20:27:15+00:00"
+      "finished_at": "2026-12-30T21:14:50+00:00"
     },
     {
       "requirement_id": "P3B-AC12",
       "task_id": "3B.3",
       "check": "workflow_boundaries",
       "description": "The three workflows satisfy the workflow rules and act's strict validation, and each of a list of unsafe changes to them is refused. The privileged workflow fetches nothing of the candidate. Candidate tests cannot reach the network, home directories, the Docker socket, the results or other processes.",
-      "started_at": "2026-12-30T20:27:15+00:00",
+      "started_at": "2026-12-30T21:14:50+00:00",
       "status": "PASS",
       "command": "workflow rules on the real workflows and on unsafe changes; act --validate --strict; escape attempts from candidate tests",
       "exit_code": 0,
@@ -1089,26 +1092,26 @@
           }
         ],
         "shown": {
-          "governance.yml: without permissions:": [
-            "E_WORKFLOW_PERMISSION"
+          "uag-checks.yml: self-hosted": [
+            "E_WORKFLOW_RUNNER"
           ],
           "governance.yml: permissions: write-all": [
             "E_WORKFLOW_PERMISSION"
           ],
+          "governance.yml: without permissions:": [
+            "E_WORKFLOW_PERMISSION"
+          ],
           "governance.yml: pull_request_target:": [
             "E_WORKFLOW_TRIGGER"
-          ],
-          "uag-checks.yml: self-hosted": [
-            "E_WORKFLOW_RUNNER"
-          ],
-          "uag-checks.yml: actions/checkout@v7": [
-            "E_WORKFLOW_UNPINNED"
           ],
           "uag-checks.yml: persist-credentials: true": [
             "E_WORKFLOW_CHECKOUT"
           ],
           "uag-checks.yml: --run \"${{ github.head_ref }}\"": [
             "E_WORKFLOW_EXPRESSION"
+          ],
+          "uag-checks.yml: actions/checkout@v7": [
+            "E_WORKFLOW_UNPINNED"
           ],
           "uag-checks.yml: without timeout-minutes: 10": [
             "E_WORKFLOW_TIMEOUT"
@@ -1125,14 +1128,14 @@
           "candidate tests": "reached neither network, home, results, Docker nor other processes"
         }
       },
-      "finished_at": "2026-12-30T20:27:22+00:00"
+      "finished_at": "2026-12-30T21:14:56+00:00"
     },
     {
       "requirement_id": "P3B-AC13",
       "task_id": "3B.10",
       "check": "completion_claims",
       "description": "In a project that asks for them, the completion gate accepts claims with passing dependency and evaluation evidence and rejects claims that say everything passes when that evidence is missing, failed, blocked, edited, contradicted or made with an old database, each for that reason.",
-      "started_at": "2026-12-30T20:27:22+00:00",
+      "started_at": "2026-12-30T21:14:56+00:00",
       "status": "PASS",
       "command": "scripts/check_completion.py on claims that all say everything passes",
       "exit_code": 0,
@@ -1175,14 +1178,14 @@
           ]
         }
       },
-      "finished_at": "2026-12-30T20:27:54+00:00"
+      "finished_at": "2026-12-30T21:15:28+00:00"
     },
     {
       "requirement_id": "P3B-AC14",
       "task_id": "3B.9",
       "check": "protection_proposal",
       "description": "The proposed ruleset requires pull requests, the two governance checks from GitHub Actions on an up-to-date branch, one approval renewed after each push and code owner review, forbids deletion and force pushes, and has no bypass. The proposed code owners cover every protected path. The document says that nothing is active and names the limits of a personal repository.",
-      "started_at": "2026-12-30T20:27:54+00:00",
+      "started_at": "2026-12-30T21:15:28+00:00",
       "status": "PASS",
       "command": "compare the proposal with the CI policy and the workflows",
       "exit_code": 0,
@@ -1199,14 +1202,14 @@
         ],
         "protected": 15
       },
-      "finished_at": "2026-12-30T20:27:54+00:00"
+      "finished_at": "2026-12-30T21:15:28+00:00"
     },
     {
       "requirement_id": "P3B-AC15",
       "task_id": "3B.10",
       "check": "own_checks",
       "description": "The nine required checks run on this repository as CI would. PASS only if all pass. PARTIAL if the only failure is 'dependencies', it was completely assessed, and every finding is a published advisory that awaits the owner's decision. Anything else is FAIL.",
-      "started_at": "2026-12-30T20:28:11+00:00",
+      "started_at": "2026-12-30T21:15:45+00:00",
       "status": "PASS",
       "command": "python3 scripts/ci.py run (on throwaway clones of these files)",
       "exit_code": 0,
@@ -1245,29 +1248,32 @@
           "03-independent-enforcement/integrations/semgrep/runtime/requirements.lock: mcp 1.29.0: HIGH": 1
         }
       },
-      "finished_at": "2026-12-30T20:29:31+00:00"
+      "finished_at": "2026-12-30T21:17:07+00:00"
     },
     {
       "requirement_id": "P3B-AC16",
       "task_id": "3B.3",
       "check": "hosted_execution",
       "description": "GitHub's API shows runs of the governance workflow for pull requests, and the status uag/verdict as success on one commit and failure on another. NOT_RUN while GitHub has run nothing, PARTIAL with only one of the two.",
-      "started_at": "2026-12-30T20:27:54+00:00",
-      "status": "NOT_RUN",
+      "started_at": "2026-12-30T21:15:28+00:00",
+      "status": "PARTIAL",
       "command": "GET https://api.github.com (public, without credentials)",
       "exit_code": null,
       "details": {
-        "reason": "GitHub does not know the workflow governance.yml: it is not on the default branch, so nothing has run",
-        "procedure": "03-independent-enforcement/ci/branch-protection.md, section 'Order of activation'"
+        "reason": "a success and a failure must both have been shown",
+        "verdicts": {
+          "823c670c8e380f2af18ba09cca53e22ac53b80fe": "failure",
+          "8af99a987123556d763c6d471f1607362bf4a4bd": "failure"
+        }
       },
-      "finished_at": "2026-12-30T20:27:55+00:00"
+      "finished_at": "2026-12-30T21:15:30+00:00"
     },
     {
       "requirement_id": "P3B-AC17",
       "task_id": "3B.9",
       "check": "branch_protection",
       "description": "GitHub's API shows the proposed rules in force on main. NOT_RUN while no rule is active, FAIL if active rules lack a proposed one. Only the owner may activate them.",
-      "started_at": "2026-12-30T20:27:55+00:00",
+      "started_at": "2026-12-30T21:15:29+00:00",
       "status": "NOT_RUN",
       "command": "GET https://api.github.com (public, without credentials)",
       "exit_code": null,
@@ -1275,14 +1281,14 @@
         "reason": "GitHub reports no active rule for main; activating the proposal is the owner's decision",
         "procedure": "03-independent-enforcement/ci/branch-protection.md, section 'Order of activation'"
       },
-      "finished_at": "2026-12-30T20:27:55+00:00"
+      "finished_at": "2026-12-30T21:15:30+00:00"
     },
     {
       "requirement_id": "P3B-AC18",
       "task_id": "3B.10",
       "check": "licensing",
       "description": "Each license is the recorded one, the notices name version and holder, the licenses of the npm packages that are installed are reviewed ones, no upstream file is copied into the repository, and a planted copy is reported.",
-      "started_at": "2026-12-30T20:27:55+00:00",
+      "started_at": "2026-12-30T21:15:30+00:00",
       "status": "PASS",
       "command": "compare licenses and notices with the pins; upstreams.py vendored",
       "exit_code": 0,
@@ -1310,14 +1316,14 @@
           "COPIED: config.sh is ENF-15 bin/config.sh, with no entry under copied_into_repository"
         ]
       },
-      "finished_at": "2026-12-30T20:28:11+00:00"
+      "finished_at": "2026-12-30T21:15:45+00:00"
     },
     {
       "requirement_id": "P3B-AC19",
       "task_id": "3B.10",
       "check": "registry_accurate",
       "description": "The registry is valid. The four integrations claim INTEGRATED and NOT_RUN with this phase's evidence for every step, and every other entry is unchanged since the Phase 3A merge, except GOV-06 and TEST-12, whose hashes before and after are in phase-3b-authorized-changes.json and which still cite all evidence they cited before.",
-      "started_at": "2026-12-30T20:28:11+00:00",
+      "started_at": "2026-12-30T21:15:45+00:00",
       "status": "PASS",
       "command": "python3 scripts/validate_inventory.py; compare the entries with the Phase 3B scope",
       "exit_code": 0,
@@ -1333,31 +1339,31 @@
           "INTEGRATED": 21
         }
       },
-      "finished_at": "2026-12-30T20:28:11+00:00"
+      "finished_at": "2026-12-30T21:15:45+00:00"
     },
     {
       "requirement_id": "P3B-AC20",
       "task_id": "3B.10",
       "check": "unit_tests",
       "description": "Every defined unit test runs and passes. Each test module has a clean summary of its own, and none is skipped.",
-      "started_at": "2026-12-30T20:33:43+00:00",
+      "started_at": "2026-12-30T21:21:17+00:00",
       "status": "PASS",
       "command": "python3 -m unittest -v MODULE, for every module in tests/",
       "exit_code": 0,
       "details": {
         "counts": {
-          "ran": 731,
+          "ran": 737,
           "failures": 0,
           "errors": 0,
           "skipped": 0,
           "expected_failures": 0,
           "unexpected_successes": 0,
-          "passed": 731,
+          "passed": 737,
           "modules": 29,
-          "defined": 731
+          "defined": 737
         }
       },
-      "finished_at": "2026-12-30T20:34:33+00:00",
+      "finished_at": "2026-12-30T21:22:08+00:00",
       "artifact": "verification/evidence/phase-3b/logs/unit_tests.log"
     },
     {
@@ -1365,15 +1371,15 @@
       "task_id": "3B.10",
       "check": "fault_injection",
       "description": "For every listed fault, which disables one check, the tests fail by assertion. This covers the listed faults only.",
-      "started_at": "2026-12-30T20:34:33+00:00",
+      "started_at": "2026-12-30T21:22:08+00:00",
       "status": "PASS",
       "command": "python3 scripts/fault_inject.py",
       "exit_code": 0,
       "details": {
-        "detected": "415",
-        "injected": "415"
+        "detected": "424",
+        "injected": "424"
       },
-      "finished_at": "2026-12-30T20:43:05+00:00",
+      "finished_at": "2026-12-30T21:30:54+00:00",
       "artifact": "verification/evidence/phase-3b/logs/fault_injection.log"
     },
     {
@@ -1381,7 +1387,7 @@
       "task_id": "3B.10",
       "check": "global_config_unchanged",
       "description": "The configuration outside the repository that is compared, including the places the four tools write to by default, system services of a runner, Docker objects, and this repository's own Git hooks and configuration are the same before and after the run.",
-      "started_at": "2026-12-30T20:43:05+00:00",
+      "started_at": "2026-12-30T21:30:54+00:00",
       "status": "PASS",
       "command": "compare configuration outside the repository, and its hooks, before and after this run",
       "exit_code": 0,
@@ -1456,39 +1462,40 @@
           "~/.trivyignore"
         ]
       },
-      "finished_at": "2026-12-30T20:43:05+00:00"
+      "finished_at": "2026-12-30T21:30:55+00:00"
     }
   ],
   "artifacts": {
-    "verification/evidence/phase-3b/logs/fault_injection.log": "d4fa76e581f2ac5fe71e7d8bf749049c5642cfa4c66d76635a4b98b207f371af",
-    "verification/evidence/phase-3b/logs/unit_tests.log": "4e4045815a5bd73ac04ac9ec44e8b4e1455abfc3382be5d5ea400cae9e78145b",
-    "verification/evidence/phase-3b/registry/ENF-15-CONFIGURED.json": "013b355b0b6f8cd4e36378626f806a25d9a49f14e6328c01a61f6fbbcd3844c5",
-    "verification/evidence/phase-3b/registry/ENF-15-INTEGRATED.json": "0bb1a9350f451a5eb9325c5cf6a234e3257d2fc97d7ea733599de2caf01957c7",
-    "verification/evidence/phase-3b/registry/ENF-15-PLANNED.json": "7b15f35f616a5721718a5264038be8549275ea5b96d0ec7bbfecbd3a13347e45",
-    "verification/evidence/phase-3b/registry/ENF-15-RESEARCHED.json": "3a15514da96c91beec2df43d06d01b5945ea9fc97661bd20cf99de91cfc38180",
-    "verification/evidence/phase-3b/registry/ENF-16-CONFIGURED.json": "c05fc26e2356e53a4cae93df49a56c48d2c4e1dadf83b3d6ada10ec66ecb59e2",
-    "verification/evidence/phase-3b/registry/ENF-16-INTEGRATED.json": "e98ac01e383e22d8e1762ac8e2d5e331e3c21c208bfe51e0ddc5aa6c8ad2c975",
-    "verification/evidence/phase-3b/registry/ENF-16-PLANNED.json": "35c7212300efcc2e448321f7bf021c428795ab2562e6e05174a9644e6b336480",
-    "verification/evidence/phase-3b/registry/ENF-16-RESEARCHED.json": "cd5a5df28cc19b419d0dbce94dead8c03a9b2cd377169bc2778744314b34c3f5",
-    "verification/evidence/phase-3b/registry/ENF-20-CONFIGURED.json": "e3e575a9d23f430ab2c07a9cd293acfc3b9b6a9ec06eb0d835bb9156ed1c968e",
-    "verification/evidence/phase-3b/registry/ENF-20-INTEGRATED.json": "ade78c20e0a4b43951876c5fee24d488e9fe70d6ff1320da83d13e811b6626ff",
-    "verification/evidence/phase-3b/registry/ENF-20-PLANNED.json": "2a557e2d7a5513f7368c057bee45eb0eb4b2e54cd6c322b25b2cc648a3c6664c",
-    "verification/evidence/phase-3b/registry/ENF-20-RESEARCHED.json": "59932c859462ba7a1281eb7f49837cae175d15c0cbc75f0df5cd8b94addcd062",
-    "verification/evidence/phase-3b/registry/ENF-21-CONFIGURED.json": "4ffb9ba805325537d13e7411ba4fbeb0d93185e2711aa595cd3999e4766201db",
-    "verification/evidence/phase-3b/registry/ENF-21-INTEGRATED.json": "4a3fc9d8ed5e5c891403708aacf31adb7e45c57f6a734287881bff1a0fab5aee",
-    "verification/evidence/phase-3b/registry/ENF-21-PLANNED.json": "3ba003bcee8c9cf73d42a756ede465c0e2d9154ceff119fd6192919d3dd28156",
-    "verification/evidence/phase-3b/registry/ENF-21-RESEARCHED.json": "979165c63bebf288df1ee87001c21c996b6362524d57d95cf2707b92dbcb20b6"
+    "verification/evidence/phase-3b/logs/fault_injection.log": "b2392764f4797e4e84dccb687f1e3f3edbbb4aec85740b96857e05bb8161e791",
+    "verification/evidence/phase-3b/logs/unit_tests.log": "be7cdfd6341d2f21b35914880d6adb8caa5e1d132043ec43eb19dfb970d29223",
+    "verification/evidence/phase-3b/registry/ENF-15-CONFIGURED.json": "efad730860c6255917224023747ba46e85558ff3e94ec75c7b0573612d88be9d",
+    "verification/evidence/phase-3b/registry/ENF-15-INTEGRATED.json": "3c3fb1626437a6f668309ab2aaa87405495cf1f892a365843bb852eabca33e0e",
+    "verification/evidence/phase-3b/registry/ENF-15-PLANNED.json": "895ecc358da5dad7a9d01d496add4bf3aa2f15f84724aefd16e537c8d3169069",
+    "verification/evidence/phase-3b/registry/ENF-15-RESEARCHED.json": "9f79a2a2bb92e6418e70a8c0c101c5105220dd3b6ccd2dfd32da8da9ded4124a",
+    "verification/evidence/phase-3b/registry/ENF-16-CONFIGURED.json": "681a16c29577d4d956c966276f08cf900ae19ef28c1124cdc3978db8a891e17d",
+    "verification/evidence/phase-3b/registry/ENF-16-INTEGRATED.json": "07648dd07092d009de8e968a171f313c111ce81370e82bdf7f3b5aeeaa227207",
+    "verification/evidence/phase-3b/registry/ENF-16-PLANNED.json": "830f5f2a1cb328d0b176211c66c41e3b767451ca983acfaefba2445378b9b139",
+    "verification/evidence/phase-3b/registry/ENF-16-RESEARCHED.json": "e2fc6c60c0eca9137223c958d7da70f7b3adaa47db56251608a1be3388434118",
+    "verification/evidence/phase-3b/registry/ENF-20-CONFIGURED.json": "fed0df03a77c48902e3f2cac513b6f0233c72793bc5f221ca8f432073687d005",
+    "verification/evidence/phase-3b/registry/ENF-20-INTEGRATED.json": "517e36408741d0aabd376ab395426f412a866c197352a3172394484b5c53a2fa",
+    "verification/evidence/phase-3b/registry/ENF-20-PLANNED.json": "9f26044eb60b7415b3314ae904870282fd29b0595487dfdb56d2338f76c7077b",
+    "verification/evidence/phase-3b/registry/ENF-20-RESEARCHED.json": "b1b987dcb84ba3bea11fbf4e66b78f99f225b40fff994bba3f256e98c64c85ec",
+    "verification/evidence/phase-3b/registry/ENF-21-CONFIGURED.json": "29d3fa9880f071e90c38213fd20427762c3e81c363dd0a41e2c76bb2d5ab9eca",
+    "verification/evidence/phase-3b/registry/ENF-21-INTEGRATED.json": "9511cae48d942c0f76c4e6356c613e25fa4af250744f45e8c4ae9210965a5f72",
+    "verification/evidence/phase-3b/registry/ENF-21-PLANNED.json": "39a2265fee329fbc8b297860f81e98e9169ac84736feebb15f9790fd5da81fe0",
+    "verification/evidence/phase-3b/registry/ENF-21-RESEARCHED.json": "2e58f5f435731f974396cbeab0332bcda81d507cda9968c031372c7cedd075a5"
   },
   "summary": {
     "PASS": 20,
-    "NOT_RUN": 2
+    "PARTIAL": 1,
+    "NOT_RUN": 1
   },
   "verdict": "PARTIAL",
   "scope": "ENF-15, ENF-16, ENF-20 and ENF-21, the workflows, and the guarantees of Phases 0 to 3A that still apply.",
   "limitations": [
     "Verifier, adapters, workflows and fixtures share an author; this is not independent verification.",
     "Evidence is not tamper-proof.",
-    "GitHub has run none of the workflows, and no branch protection is active. Local demonstrations do not replace either.",
+    "The local demonstrations do not replace runs at GitHub; P3B-AC16 and P3B-AC17 say what GitHub reported during this run.",
     "The runner reported to a stand-in service. act differs from GitHub's machines.",
     "Trivy knows published advisories only, and its database cannot be pinned.",
     "The evaluation used recorded answers. No model was evaluated.",

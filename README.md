@@ -3,7 +3,7 @@ Universal AI development, verification, governance and quality assurance framewo
 
 ## Status
 
-**Early stage.** This repository holds governance rules, an inventory of 21 upstream projects and checks for that inventory. All of them are integrated, each at a pinned version: the six for AI governance, Stryker.NET, Mutmut, StrykerJS and Hypothesis for test integrity, Playwright, Testcontainers for .NET and Schemathesis for testing running applications, pre-commit, Conftest, Semgrep and Gitleaks for local checks, and the GitHub Actions Runner, Act, Trivy and Promptfoo for CI, dependencies and agents' statements. None is marked verified. **The workflows for CI have not run on GitHub, and no branch protection is active**, so nothing here enforces rules in your project independently of you and your agent. [Project state](docs/PROJECT_STATE.md) says what is done and what is not.
+**Early stage.** This repository holds governance rules, an inventory of 21 upstream projects and checks for that inventory. All of them are integrated, each at a pinned version: the six for AI governance, Stryker.NET, Mutmut, StrykerJS and Hypothesis for test integrity, Playwright, Testcontainers for .NET and Schemathesis for testing running applications, pre-commit, Conftest, Semgrep and Gitleaks for local checks, and the GitHub Actions Runner, Act, Trivy and Promptfoo for CI, dependencies and agents' statements. None is marked verified. **The workflows for CI run on GitHub, but no branch protection is active**, so nothing here enforces rules in your project independently of you and your agent. [Project state](docs/PROJECT_STATE.md) says what is done and what is not.
 
 No framework can guarantee zero hallucinations or perfect software.
 

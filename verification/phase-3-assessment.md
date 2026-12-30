@@ -7,9 +7,9 @@ Written by the implementing agent on 2026-12-30. This is an interpretation, not 
 | # | Roadmap criterion for Phase 3 | Assessment | Shown by |
 |---|---|---|---|
 | 1 | Each gate is pinned and a planted violation makes it exit non-zero | Met locally for all eight tools. Trivy's database cannot be pinned; it is hashed, dated and expires | P3A-AC05 to AC10, P3B-AC05 to AC12 |
-| 2 | Any failing gate fails the pipeline, demonstrated on a branch | **Open.** Shown with the real checks in throwaway repositories, not on a branch at GitHub | P3B-AC11 locally; P3B-AC16 `NOT_RUN` |
+| 2 | Any failing gate fails the pipeline, demonstrated on a branch | **Open.** Shown with the real checks in throwaway repositories. At GitHub a failing test failed the gate of a test pull request; the final verdict had a defect, see `docs/PROJECT_STATE.md` | P3B-AC11 locally; P3B-AC16, by its record |
 | 3 | The owner configures branch protection and required review, confirmed through the GitHub API | **Open.** A proposal exists; nothing is active | P3B-AC14 for the proposal; P3B-AC17 `NOT_RUN` |
-| 4 | CI produces evidence tied to the commit SHA | **Open.** Results carry commit, tree, trusted commit, policy hash and run, and the gate refuses others. No CI has produced one | P3B-AC11 locally; P3B-AC16 `NOT_RUN` |
+| 4 | CI produces evidence tied to the commit SHA | **Open.** Results carry commit, tree, trusted commit, policy hash and run, and the gate refuses others. GitHub's runs of 2026-12-30 produced such results; they are kept there for 30 days, not here | P3B-AC11 locally; P3B-AC16, by its record |
 | 5 | A secret scanner runs over the full history | Met, with one documented exception | P3A-AC09, AC10, repeated in P3B-AC03 |
 
 ## Decisions for the owner

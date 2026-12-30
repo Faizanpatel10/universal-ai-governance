@@ -84,7 +84,7 @@ SCOPE = "ENF-15, ENF-16, ENF-20 and ENF-21, the workflows, and the guarantees of
 LIMITATIONS = [
     "Verifier, adapters, workflows and fixtures share an author; this is not independent verification.",
     "Evidence is not tamper-proof.",
-    "GitHub has run none of the workflows, and no branch protection is active. Local demonstrations do not replace either.",
+    "The local demonstrations do not replace runs at GitHub; P3B-AC16 and P3B-AC17 say what GitHub reported during this run.",
     "The runner reported to a stand-in service. act differs from GitHub's machines.",
     "Trivy knows published advisories only, and its database cannot be pinned.",
     "The evaluation used recorded answers. No model was evaluated.",

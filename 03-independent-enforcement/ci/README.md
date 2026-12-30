@@ -1,6 +1,6 @@
 # CI: the required checks and the gate
 
-**Status:** implemented and tried locally. **GitHub has not run it, and nothing enforces it**: branch protection is only [proposed](branch-protection.md).
+**Status:** implemented, and run by GitHub for test pull requests since 2026-12-30; `docs/PROJECT_STATE.md` has the results. **Nothing enforces it**: branch protection is only [proposed](branch-protection.md).
 
 ## Automatic is not independent
 
@@ -58,7 +58,7 @@ The gate job asks GitHub for the reviews with `gh` and `jq`, page by page. If a 
 - The candidate's code runs only in `tests` and `integration`, in a sandbox: own user, mount, process and network namespaces, loopback only, no capabilities, a clean environment. Home directories, `/run` with the Docker socket, and temporary directories are replaced by empty ones, so results, workspace and the files that steer later steps are out of reach.
 - Hosted Ubuntu 24.04 forbids such namespaces to ordinary programs. One step lifts that on the disposable machine.
 - The privileged workflow never fetches the candidate. It reads JSON through the API, checks each artifact against the digest GitHub recorded, and prints candidate text without workflow commands.
-- GitHub takes `governance.yml` from the pull request. If its workflow files differ from the trusted ones, the verdict demands the owner's approval, because the results could then be invented.
+- GitHub takes `governance.yml` from the pull request. If its workflow files differ from the trusted ones, the verdict demands the owner's approval, because the results could then be invented. For this it compares the files, links and submodules in `.github` with GitHub's list for the commit. GitHub lists folders too; they are left out after the ids of all folders were computed again from their contents, so a list that is cut off, incomplete or altered is refused.
 
 ## Rules for workflows
 
@@ -91,11 +91,11 @@ jobs:
       pull-request: ${{ github.event.pull_request.number }}
 ```
 
-This has not been tried: no commit of this phase is on GitHub yet. `governance-verdict.yml` expects the framework in the same repository, so another project has to adapt it.
+This has not been tried. `governance-verdict.yml` expects the framework in the same repository, so another project has to adapt it.
 
 ## The first pull request
 
-The trusted revision must contain the policy. The one that introduces it has none to be judged by, so its result is `BLOCKED` with `E_NO_TRUSTED_REVISION`. The owner has to review and merge that one by hand, once.
+The trusted revision must contain the policy. The one that introduces it has none to be judged by, so its result is `BLOCKED` with `E_NO_TRUSTED_REVISION`. In this repository the programs were missing on `main` as well, so the jobs failed before that, and so did the run on `main` after the merge. The owner has to review and merge that one by hand, once.
 
 ## Limits
 
