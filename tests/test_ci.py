@@ -29,6 +29,7 @@ import test_results as results  # noqa: E402
 POLICY = {"schema": cr.POLICY_SCHEMA, "owners": ["owner", "second"], "protected": ["scripts/", "*uag-profile.json"], "projects": ["."],
           "checks": {"changes": {"timeout_minutes": 5}, "tests": {"timeout_minutes": 5}}}
 COMMIT = "c" * 40
+BLOB = "c1b0730e0133447badcfd47fd144e254807b06e1"  # Git's id of a file or link that contains x
 EXPECTED = {"candidate": {"commit": COMMIT, "tree": "t"}, "trusted": {"commit": "b", "policy": "p"}, "run": "7"}
 
 
@@ -265,6 +266,14 @@ class SandboxTests(unittest.TestCase):
             self.run_in("sleep 20", timeout=1)
 
 
+def github_answer(project):
+    """STAND-IN for GitHub's recursive tree of HEAD: with folders, as the recorded answer has them, from real Git objects."""
+    listed = subprocess.run(["git", "ls-tree", "-r", "-t", "-z", "HEAD"], cwd=project, check=True, capture_output=True, text=True).stdout
+    rows = [(*line.partition("\t")[0].split(), line.partition("\t")[2]) for line in listed.split("\0") if line]
+    return {"sha": ci.revision(project)["tree"], "url": "u", "truncated": False,
+            "tree": [{"mode": mode, "type": kind, "sha": sha, "path": path, "url": "u"} for mode, kind, sha, path in rows]}
+
+
 class VerdictTests(unittest.TestCase):
     """The privileged workflow's part, with a stand-in for GitHub's API."""
 
@@ -273,20 +282,35 @@ class VerdictTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
         self.base = self.tmp / "base"
-        for name, text in {ci.POLICY: json.dumps(POLICY), ".github/workflows/governance.yml": "on: x"}.items():
+        for name, text in {ci.POLICY: json.dumps(POLICY), ".github/workflows/governance.yml": "on: x", ".github/actions/a/action.yml": "x", "a.txt": "x"}.items():
             (self.base / name).parent.mkdir(parents=True, exist_ok=True)
             (self.base / name).write_text(text)
-        for args in (("init", "-q"), ("add", "-A"), ("-c", "user.name=f", "-c", "user.email=f@localhost", "commit", "-q", "-m", "x")):
-            subprocess.run(["git", *args], cwd=self.base, check=True, capture_output=True)
-        trusted = ci.revision(self.base)["commit"]
-        self.bound = {"candidate": {"commit": COMMIT, "tree": "t", "clean": True},
-                      "trusted": {"commit": trusted, "clean": True, "policy": hashlib.sha256((self.base / ci.POLICY).read_bytes()).hexdigest()}}
+        (self.base / ".github/link").symlink_to("workflows")
+        self.git(self.base, "init", "-q")
+        self.git(self.base, "add", "-A")
+        self.git(self.base, "update-index", "--add", "--cacheinfo", f"160000,{'5' * 40},.github/module")
+        self.git(self.base, "commit", "-q", "-m", "x")
+        self.candidate = self.tmp / "candidate"
+        self.git(self.tmp, "clone", "-q", str(self.base), str(self.candidate))
         self.statuses, self.reviews = [], []
         self.run_info = {"id": 7, "head_sha": COMMIT, "path": ".github/workflows/governance.yml", "event": "pull_request", "html_url": "u"}
         self.jobs = [{"name": f"checks / check ({n})", "conclusion": "success"} for n in POLICY["checks"]]
-        self.results = {n: result(n, **self.bound) for n in POLICY["checks"]}
-        self.workflow_blobs = [{"path": p, "mode": v.split()[0], "sha": v.split()[2]} for p, v in ci.tree(self.base).items() if p.startswith(".github/")]
-        self.digest = None
+        self.digest, self.missing_jobs = None, 0
+        self.change(lambda: (self.candidate / "a.txt").write_text("harmless"))
+
+    def git(self, project, *args):
+        subprocess.run(["git", "-c", "user.name=f", "-c", "user.email=f@localhost", *args], cwd=project, check=True, capture_output=True)
+
+    def change(self, do, *index):
+        """A commit of the candidate, GitHub's answer for its tree, and results made for it."""
+        do()
+        self.git(self.candidate, "add", "-A", ".github/workflows", ".github/actions", "a.txt") if not index else self.git(self.candidate, *index)
+        self.git(self.candidate, "commit", "-q", "-m", "y")
+        self.answer = github_answer(self.candidate)
+        trusted = ci.revision(self.base)["commit"]
+        bound = {"candidate": {"commit": COMMIT, "tree": self.answer["sha"], "clean": True},
+                 "trusted": {"commit": trusted, "clean": True, "policy": hashlib.sha256((self.base / ci.POLICY).read_bytes()).hexdigest()}}
+        self.results = {n: result(n, **bound) for n in POLICY["checks"]}
 
     def artifact(self, name):
         data = io.BytesIO()
@@ -302,8 +326,11 @@ class VerdictTests(unittest.TestCase):
         path = path.partition("per_page")[0].rstrip("?&")
         artifacts = [{"name": f"uag-result-{n}", "expired": False, "id": n, "digest": self.digest or f"sha256:{hashlib.sha256(self.artifact(n)).hexdigest()}"} for n in self.results]
         return {"/actions/runs/7": self.run_info, f"/commits/{COMMIT}/pulls": [{"state": "open", "number": 3, "head": {"sha": COMMIT}}],
-                "/actions/runs/7/jobs?filter=latest": {"jobs": self.jobs}, "/actions/runs/7/artifacts": {"artifacts": artifacts},
-                f"/git/commits/{COMMIT}": {"tree": {"sha": "t"}}, f"/git/trees/{COMMIT}?recursive=1": {"tree": self.workflow_blobs}, "/pulls/3/reviews": self.reviews}[path]
+                "/actions/runs/7/jobs?filter=latest": {"total_count": len(self.jobs) + self.missing_jobs, "jobs": self.jobs},
+                "/actions/runs/7/artifacts": {"total_count": len(artifacts), "artifacts": artifacts},
+                f"/git/commits/{COMMIT}": {"tree": {"sha": self.results["changes"]["candidate"]["tree"]}},
+                f"/git/trees/{self.results['changes']['candidate']['tree']}?recursive=1": self.answer, f"/git/trees/{COMMIT}?recursive=1": self.answer,
+                "/pulls/3/reviews": self.reviews}[path]
 
     def verdict(self):
         github = ci.GitHub("example/none", "stand-in")
@@ -314,8 +341,96 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(self.verdict()[0], 0)
         self.assertEqual(self.statuses, [(f"/statuses/{COMMIT}", "success", "uag/verdict")])
 
+    def test_the_folders_that_github_lists_are_no_change_of_a_workflow(self):
+        self.assertIn(("040000", "tree", ".github/workflows"), [(e["mode"], e["type"], e["path"]) for e in self.answer["tree"]])
+        self.assertEqual(self.verdict()[0], 0)
+        files = ci.github_tree(self.answer, self.answer["sha"])
+        self.assertEqual(files, ci.tree(self.candidate))
+        self.assertEqual({p: v.split()[0] for p, v in ci.steering(files).items()}, {".github/actions/a/action.yml": "100644", ".github/link": "120000",
+                                                                                      ".github/module": "160000", ".github/workflows/governance.yml": "100644"})
+
+    def test_every_kind_of_change_in_the_github_folder_is_noticed(self):
+        folder, workflow = self.candidate / ".github", self.candidate / ".github/workflows/governance.yml"
+
+        def replaced_by_link():
+            workflow.unlink()
+            workflow.symlink_to("../../a.txt")
+        cases = {
+            "content": (lambda: workflow.write_text("on: y"),), "added": (lambda: (folder / "workflows/new.yml").write_text("on: x"),),
+            "added in a new folder": (lambda: None, "update-index", "--add", "--cacheinfo", f"100644,{BLOB},.github/other/x"),
+            "removed": (workflow.unlink,), "moved": (lambda: workflow.rename(folder / "workflows/b.yml"),), "made a program": (lambda: workflow.chmod(0o755),),
+            "file replaced by a link": (replaced_by_link,),
+            "link changed": (lambda: None, "update-index", "--cacheinfo", f"120000,{BLOB},.github/link"),
+            "link added": (lambda: None, "update-index", "--add", "--cacheinfo", f"120000,{BLOB},.github/workflows/l.yml"),
+            "submodule moved on": (lambda: None, "update-index", "--cacheinfo", f"160000,{'6' * 40},.github/module"),
+            "submodule added": (lambda: None, "update-index", "--add", "--cacheinfo", f"160000,{'6' * 40},.github/workflows/m"),
+            "folder removed": (lambda: None, "rm", "-r", "-q", "--cached", ".github")}
+        start = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.candidate, check=True, capture_output=True, text=True).stdout.strip()
+        for label, (do, *index) in cases.items():
+            with self.subTest(label):
+                self.git(self.candidate, "reset", "-q", "--hard", start)
+                self.change(do, *index)
+                code, out = self.verdict()
+                self.assertEqual((code, self.statuses[-1][1], "E_WORKFLOW_CHANGED" in out), (1, "failure", True), out)
+
+    def test_a_link_in_place_of_the_github_folder_is_noticed(self):
+        self.git(self.candidate, "rm", "-r", "-q", "--cached", ".github")
+        self.change(lambda: None, "update-index", "--add", "--cacheinfo", f"120000,{BLOB},.github")
+        code, out = self.verdict()
+        self.assertEqual((code, "E_WORKFLOW_CHANGED" in out, list(ci.steering(ci.github_tree(self.answer, self.answer["sha"])))), (1, True, [".github"]))
+
+    def assert_refused(self, answer, label):
+        with self.subTest(label):
+            self.answer = answer
+            with self.assertRaisesRegex(ci.Blocked, "E_TREE"):
+                self.verdict()
+            self.assertEqual(self.statuses, [])
+
+    def test_a_malformed_cut_off_or_altered_list_of_files_is_refused(self):
+        good = self.answer
+
+        def edited(change):
+            answer = copy.deepcopy(good)
+            change(answer)
+            return answer
+        entry = next(i for i, e in enumerate(good["tree"]) if e["path"] == ".github/workflows/governance.yml")
+        folder = next(i for i, e in enumerate(good["tree"]) if e["path"] == ".github/workflows")
+        for label, answer in {"no object": [], "nothing": None, "error": {"message": "x"}, "no list": {**good, "tree": {}}, "empty": {**good, "tree": []},
+                              "truncated": {**good, "truncated": True}, "truncated unknown": {k: v for k, v in good.items() if k != "truncated"},
+                              "truncated as text": {**good, "truncated": "false"}, "another tree": {**good, "sha": "0" * 40}}.items():
+            self.assert_refused(answer, label)
+        for label, change in {
+                "entry no object": lambda a: a["tree"].__setitem__(entry, "x"), "entry missing": lambda a: a["tree"].pop(entry), "folder missing": lambda a: a["tree"].pop(folder),
+                "entry twice": lambda a: a["tree"].append(a["tree"][entry]), "entry added": lambda a: a["tree"].append({**a["tree"][entry], "path": "more"}),
+                "folder without contents": lambda a: a["tree"].append({"mode": "040000", "type": "tree", "sha": "4b825dc642cb6eb9a060e54bf8d69288fbee4904", "path": "e"}),
+                "other content": lambda a: a["tree"][entry].update(sha="0" * 40), "no id": lambda a: a["tree"][entry].update(sha="x"), "id is no text": lambda a: a["tree"][entry].update(sha=1),
+                "path renamed": lambda a: a["tree"][entry].update(path=".github/workflows/other.yml"), "type of a folder": lambda a: a["tree"][entry].update(type="tree"),
+                "file called a submodule": lambda a: a["tree"][entry].update(type="commit"), "called a folder": lambda a: a["tree"][entry].update(type="tree", mode="040000"), "unknown mode": lambda a: a["tree"][entry].update(mode="100600"),
+                "program called a file": lambda a: a["tree"][entry].update(mode="100755"), "no path": lambda a: a["tree"][entry].pop("path")}.items():
+            self.assert_refused(edited(change), label)
+
+    def test_the_answer_recorded_from_github_is_read_as_git_reads_the_tree(self):
+        recorded = json.loads((ROOT / "tests/recorded_github_tree.json").read_text(encoding="utf-8"))
+        files = ci.github_tree(recorded, recorded["sha"])
+        self.assertEqual([f"{v}\t{p}" for p, v in sorted(ci.steering(files).items())], recorded["git_ls_tree_of_the_workflows"])
+        folders = {e["path"] for e in recorded["tree"] if e["type"] == "tree"}
+        self.assertIn(".github/workflows", folders)
+        self.assertEqual({e["path"] for e in recorded["tree"]} - set(files), folders)
+        for number in range(0, len(recorded["tree"]), 50):
+            with self.assertRaises(ci.Blocked):
+                ci.github_tree({**recorded, "tree": recorded["tree"][:number] + recorded["tree"][number + 1:]}, recorded["sha"])
+
+    def test_an_incomplete_list_of_jobs_or_a_malformed_one_is_refused(self):
+        self.missing_jobs = 1
+        with self.assertRaisesRegex(ci.Blocked, "2 of 3 entries"):
+            self.verdict()
+        self.missing_jobs, self.jobs = 0, ["x"]
+        with self.assertRaisesRegex(ci.Blocked, "not a list of entries"):
+            self.verdict()
+        self.assertEqual(self.statuses, [])
+
     def test_results_from_changed_workflow_files_need_the_owner(self):
-        self.workflow_blobs[0]["sha"] = "0" * 40
+        self.change(lambda: (self.candidate / ".github/workflows/governance.yml").write_text("on: y"))
         code, out = self.verdict()
         self.assertEqual((code, self.statuses[-1][1]), (1, "failure"))
         self.assertIn("E_WORKFLOW_CHANGED", out)

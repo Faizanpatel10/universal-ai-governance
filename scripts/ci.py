@@ -187,6 +187,42 @@ def tree(project):
     return {line.partition("\t")[2]: line.partition("\t")[0] for line in git(project, "ls-tree", "-r", "-z", "HEAD").split("\0") if line}
 
 
+KINDS = {"040000": "tree", "100644": "blob", "100755": "blob", "120000": "blob", "160000": "commit"}  # folder, file, program, link, submodule
+
+
+def github_tree(answer, root):
+    """The same as tree(), from GitHub's recursive answer for the tree ROOT. Raises Blocked if that answer cannot be relied on.
+
+    GitHub lists folders as well, `git ls-tree -r` does not. They are left out here, but only after the id of
+    every folder was computed again from what is listed in it: so no entry can be missing, added or altered."""
+    refused = Blocked("E_TREE: GitHub's list of files is malformed, incomplete or not the one asked for")
+    entries = answer.get("tree") if isinstance(answer, dict) else None
+    if not isinstance(entries, list) or answer.get("truncated") is not False or answer.get("sha") != root:
+        raise refused
+    listed, inside = {}, {"": []}
+    for entry in entries:
+        if not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) for k in ("path", "mode", "type", "sha")):
+            raise refused
+        if KINDS.get(entry["mode"]) != entry["type"] or not re.fullmatch(r"[0-9a-f]{40}", entry["sha"]) or entry["path"] in listed:
+            raise refused
+        listed[entry["path"]] = entry
+        folder, _, name = entry["path"].rpartition("/")
+        inside.setdefault(folder, []).append((name.encode() + b"/" * (entry["type"] == "tree"), name.encode(), entry))
+    folders = {"": root, **{path: e["sha"] for path, e in listed.items() if e["type"] == "tree"}}
+    if set(inside) - set(folders):
+        raise refused
+    for path, expected in folders.items():
+        content = b"".join(e["mode"].lstrip("0").encode() + b" " + name + b"\0" + bytes.fromhex(e["sha"]) for _, name, e in sorted(inside.get(path, []), key=lambda i: i[0]))
+        if hashlib.sha1(b"tree %d\0" % len(content) + content, usedforsecurity=False).hexdigest() != expected:
+            raise refused
+    return {path: f"{e['mode']} {e['type']} {e['sha']}" for path, e in listed.items() if e["type"] != "tree"}
+
+
+def steering(files):
+    """The part of a tree that steers GitHub: everything in .github, and .github itself if it is no folder."""
+    return {path: value for path, value in files.items() if path.partition("/")[0] == ".github"}
+
+
 def matches(path, patterns):
     return any(path.startswith(p) if p.endswith("/") else fnmatch.fnmatchcase(path, p) for p in patterns)
 
@@ -478,8 +514,12 @@ class GitHub:
         for page in range(1, 11):
             answer = self.request(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
             entries = answer[key] if key else answer
+            if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+                raise Blocked(f"{path}: not a list of entries")
             found += entries
             if len(entries) < 100:
+                if key and answer["total_count"] != len(found):
+                    raise Blocked(f"{path}: {len(found)} of {answer['total_count']} entries")
                 return found
         raise Blocked(f"{path}: more than 1000 entries")
 
@@ -529,8 +569,8 @@ def verdict(github, base, run_id, folder):
             found += read_artifact(github.request(f"/actions/artifacts/{artifact['id']}/zip", raw=True), artifact["digest"])
     expected = {"candidate": {"commit": commit, "tree": github.request(f"/git/commits/{commit}")["tree"]["sha"]},
                 "trusted": {"commit": trusted["commit"], "policy": hashlib.sha256((Path(base) / POLICY).read_bytes()).hexdigest()}, "run": str(run["id"])}
-    theirs = {e["path"]: f"{e['mode']} blob {e['sha']}" for e in github.request(f"/git/trees/{commit}?recursive=1")["tree"] if e["path"].startswith(".github/")}
-    if theirs != {p: v for p, v in tree(base).items() if p.startswith(".github/")}:
+    root = expected["candidate"]["tree"]
+    if steering(github_tree(github.request(f"/git/trees/{root}?recursive=1"), root)) != steering(tree(base)):
         found = [{**r, "needs_approval": [*r.get("needs_approval", []), ["E_WORKFLOW_CHANGED", "the results come from changed workflow files"]]}
                  if isinstance(r, dict) and r.get("check") == "changes" else r for r in found]
     code = conclude(policy, expected, found, jobs, reviews_of(github, pulls[0]["number"]), folder)

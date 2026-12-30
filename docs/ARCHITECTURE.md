@@ -20,7 +20,7 @@ It cannot guarantee zero hallucinations or defect-free software.
 | Running applications | Browser, real-service and API contract tests, judged results | Exists for a web page, a .NET service with a container, and an HTTP API with an OpenAPI file; see below |
 | Local enforcement | Static analysis, secret detection and policies that a completion claim cannot override | Exists, run locally or by an optional hook; can be skipped by whoever commits; see below |
 | Supply chain and statements | Known vulnerabilities and misconfigurations; an agent's final statement against the records | Exists, run locally; see below |
-| Independent enforcement | CI and policy outside the agent's control | Workflows, gate and verdict written and tried locally. GitHub has not run them, and no branch protection is active; see below |
+| Independent enforcement | CI and policy outside the agent's control | Workflows, gate and verdict exist and have run on GitHub for test pull requests. No branch protection is active, so nothing is binding; see below |
 | Human approval | Owner authorizes commits, pushes, phases and requirement changes | Procedure only |
 
 ## Repository layout
