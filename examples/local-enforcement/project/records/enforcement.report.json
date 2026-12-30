@@ -1,0 +1,97 @@
+{
+ "schema": "uag-enforcement-report/1",
+ "scope": "project",
+ "configuration": "f7ca87a6c56b993c042153a755b7d284c6f27a82bb25289ef2d9ac0fb1ce8c28",
+ "network": "none",
+ "checks": {
+  "static": {
+   "tool": "semgrep",
+   "version": "1.190.0",
+   "exit_code": 1,
+   "control": [
+    "csharp-command",
+    "csharp-deserialization",
+    "csharp-hardcoded-credential",
+    "csharp-sql-string",
+    "csharp-tls-verification",
+    "javascript-command",
+    "javascript-deserialization",
+    "javascript-hardcoded-credential",
+    "javascript-sql-string",
+    "javascript-tls-verification",
+    "python-command",
+    "python-deserialization",
+    "python-hardcoded-credential",
+    "python-sql-string",
+    "python-tls-verification"
+   ],
+   "expected_files": [
+    "notes.py",
+    "test_notes.py"
+   ],
+   "scanned": [
+    "notes.py",
+    "test_notes.py"
+   ],
+   "results": [],
+   "errors": []
+  },
+  "secrets": {
+   "tool": "gitleaks",
+   "version": "8.30.1",
+   "scans": [
+    {
+     "scope": "files",
+     "scanned": 9,
+     "exit_code": 3,
+     "control": true,
+     "errors": [],
+     "outside_the_project": 0,
+     "findings": []
+    },
+    {
+     "scope": "history",
+     "scanned": 11,
+     "commits_in_repository": 11,
+     "exit_code": 3,
+     "control": true,
+     "errors": [],
+     "outside_the_project": 2,
+     "findings": []
+    }
+   ]
+  },
+  "policy": {
+   "tool": "conftest",
+   "version": "0.71.1",
+   "exit_code": 0,
+   "error": "",
+   "documents": [
+    "claims/NOTE-1.json",
+    "records/enforcement.json",
+    "records/tests.json",
+    "requirements.json",
+    "uag-profile.json"
+   ],
+   "told": {
+    "static": "PASS",
+    "secrets": "PASS"
+   },
+   "report": [
+    {
+     "filename": "Combined",
+     "namespace": "main",
+     "successes": 29
+    }
+   ],
+   "control": [
+    "deny_contradiction",
+    "deny_failed_check",
+    "deny_invalid_profile",
+    "deny_missing_control",
+    "deny_missing_evidence",
+    "deny_unauthorized_exception"
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "subject": "ENF-18",
+  "supports": "RESEARCHED",
+  "command": "python3 scripts/verify_phase3a.py --cache DIR --only research_recorded",
+  "commit": "78e80f6352c566f90694e48ae667b78727198351",
+  "tree_digest": "c8bdbc82ad7743ed202d03b074876314a81680d2633a541259856df8c7a90bd9",
+  "timestamp": "2026-12-29T20:08:59+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "version": [
+    "1.190.0",
+    "59a2f3607a3f960ceec6f7e7f1d2b48292d15e68"
+  ],
+  "checks": {
+    "P3A-AC04": "PASS"
+  },
+  "scope": "The files with this tree digest, built on this commit. Details are in verification/evidence/phase-3a/record.json.",
+  "limitations": "Written by the verifier in this repository, which shares an author with the code."
+}

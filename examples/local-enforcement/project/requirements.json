@@ -1,0 +1,13 @@
+{
+  "requirements": {
+    "NOTE-1": {
+      "text": "Notes are stored, found by author and imported, and no input is ever run as SQL or as a command.",
+      "required_tests": [
+        "test_notes.NoteTests.test_NOTE_1_an_author_is_data_and_never_part_of_the_query",
+        "test_notes.NoteTests.test_NOTE_1_an_empty_note_is_refused",
+        "test_notes.NoteTests.test_NOTE_1_notes_are_imported_from_json",
+        "test_notes.NoteTests.test_NOTE_1_a_file_name_is_never_read_as_a_command"
+      ]
+    }
+  }
+}

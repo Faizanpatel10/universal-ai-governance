@@ -30,6 +30,10 @@ A project may select one specification workflow in `uag-profile.json`: GitHub Sp
 
 Where the project has `scripts/check_completion.py`, record verification with its `run` command and claim completion only after its `check` command prints ACCEPTED. Otherwise state which evidence status applies (PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE or PARTIAL), with the command and its result.
 
+### Enforcement checks
+
+Where `uag-profile.json` has an `enforcement` section, `scripts/enforce.py run` must print PASS before you claim completion, and the claim must cite its recorded run. Your own judgement or statement never replaces a failed or blocked check. Do not switch a check off, add an exception, weaken a policy or rule, or pass the commit hook by (`--no-verify`, `SKIP`) without the owner's approval; report the finding instead. A finding that you believe is false needs proof and the owner's decision.
+
 ### Library documentation
 
 Context7 is optional and off by default. When the owner has enabled it, look up version-specific documentation before relying on an API you have not verified in this project. Mark each API statement SOURCED, with the library id, the version served and the date, or ASSUMED. Never put project code, file contents, secrets or personal data in a query. If the lookup fails or serves a different version, say NOT GROUNDED and do not guess. Documentation lookups reduce invented APIs; they do not guarantee correct code.

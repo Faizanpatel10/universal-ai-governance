@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 import zipfile
@@ -305,6 +306,49 @@ class BrowserTests(Case):
         self.assertEqual(upstreams.verify_browser(self.entry, self.dest), ["ALTERED: shell/browser"])
 
 
+class BinaryTests(Case):
+    """A stand-in release archive in the layout of Conftest's and Gitleaks' releases."""
+
+    def setUp(self):
+        super().setUp()
+        self.dest, self.archive = self.cache / "ENF-19", self.tmp / "release.tar.gz"
+        self.entry = {"kind": "binary", "archive": {"url": self.archive.as_uri()}, "files": {"tool": hashlib.sha256(b"fixture").hexdigest()}}
+        self.pack("tool")
+
+    def pack(self, *names):
+        with tarfile.open(self.archive, "w:gz") as bundle:
+            for name in names:
+                item = tarfile.TarInfo(name)
+                item.size, item.mode = 7, 0o755
+                bundle.addfile(item, io.BytesIO(b"fixture"))
+        self.entry["archive"]["sha256"] = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+
+    def test_the_pinned_archive_is_unpacked_and_replaces_the_earlier_one(self):
+        self.assertEqual(upstreams.verify_binary(self.entry, self.dest), ["MISSING: not fetched (run upstreams.py fetch)"])
+        (self.dest / "bin").mkdir(parents=True)
+        (self.dest / "bin/old").write_text("")
+        self.assertEqual(upstreams.fetch_binary(self.entry, self.dest), [])
+        self.assertEqual(upstreams.verify_binary(self.entry, self.dest), [])
+        self.assertEqual([p.name for p in self.dest.rglob("*")], ["bin", "tool"])
+        self.assertTrue((self.dest / "bin/tool").stat().st_mode & 0o100)
+
+    def test_another_archive_is_refused_before_it_is_unpacked(self):
+        self.entry["archive"]["sha256"] = "0" * 64
+        self.assertIn("SHA-256 differs", str(upstreams.fetch_binary(self.entry, self.dest)))
+        self.assertFalse((self.dest / "bin").exists())
+
+    def test_an_altered_binary_is_reported(self):
+        upstreams.fetch_binary(self.entry, self.dest)
+        (self.dest / "bin/tool").write_text("tampered")
+        self.assertEqual(upstreams.verify_binary(self.entry, self.dest), ["ALTERED: tool"])
+
+    def test_an_archive_cannot_write_outside_its_directory(self):
+        self.pack("../outside")
+        with self.assertRaises(tarfile.TarError):
+            upstreams.fetch_binary(self.entry, self.dest)
+        self.assertFalse((self.dest / "outside").exists())
+
+
 class NugetPackageTests(Case):
     """A fake repository and cache shaped like the pinned Testcontainers entry. Nothing here is .NET or Docker."""
 
@@ -361,7 +405,8 @@ class RealLockTests(unittest.TestCase):
                 self.assertRegex(entry["version"], r"^\d+\.\d+\.\d+$")
                 self.assertTrue(entry["files"])
         self.assertEqual(sorted(upstreams.load_all()["upstreams"]),
-                         [f"GOV-{n:02d}" for n in range(1, 7)] + [f"TEST-{n:02d}" for n in range(7, 14)])
+                         ["ENF-14", "ENF-17", "ENF-18", "ENF-19"] + [f"GOV-{n:02d}" for n in range(1, 7)]
+                         + [f"TEST-{n:02d}" for n in range(7, 14)])
 
     def test_the_live_lock_pins_the_three_phase_2b_tools_and_what_they_run(self):
         lock = upstreams.load_lock(group="live")["upstreams"]
@@ -375,6 +420,18 @@ class RealLockTests(unittest.TestCase):
         self.assertTrue(lock["TEST-12"]["images"])
         for image in lock["TEST-12"]["images"]:
             self.assertRegex(image, r"^[a-z]+@sha256:[0-9a-f]{64}$")
+
+    def test_the_enforcement_lock_pins_the_four_phase_3a_tools(self):
+        lock = upstreams.load_lock(group="enforcement")
+        self.assertEqual({k: (v["kind"], v["license"]) for k, v in lock["upstreams"].items()},
+                         {"ENF-14": ("pip", "MIT"), "ENF-17": ("binary", "Apache-2.0"), "ENF-18": ("pip", "LGPL-2.1"), "ENF-19": ("binary", "MIT")})
+        for upstream, entry in lock["upstreams"].items():
+            with self.subTest(upstream=upstream):
+                self.assertRegex(entry["version"], r"^\d+\.\d+\.\d+$")
+                self.assertTrue(entry["files"])
+                if entry["kind"] == "binary":
+                    self.assertIn(entry["version"], entry["archive"]["url"])
+                    self.assertRegex(entry["archive"]["sha256"], r"^[0-9a-f]{64}$")
 
     def test_the_lock_pins_exact_commits_and_versions(self):
         lock = upstreams.load_lock()

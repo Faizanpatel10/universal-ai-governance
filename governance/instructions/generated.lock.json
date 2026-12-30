@@ -3,9 +3,9 @@
   "generator": "scripts/agent_instructions.py",
   "mode": "self",
   "sources": {
-    "governance/instructions/framework.md": "9f122d831c001ff403a9fd933c60f288c6381966b961248191c38701ed83cffb",
+    "governance/instructions/framework.md": "de68eb9dfddb3bed707e7f52efc30554c0fad0e7a9a7abdf0e6934aa3b71b996",
     "governance/RULES.md": "3625c5e7bd482fbdc4404f5e6e02c58e5c891411fd3797a2ef89a9ae1d4072cd",
-    "governance/instructions/project.md": "f7df5dd644e32f568f7330f38bfba9a037be4f25ccebdcc145db3ea4b63fbab9"
+    "governance/instructions/project.md": "156d7805739789b6cec6b9e1d2ed46edaf8de5310e896523413ec741c32fafbd"
   },
   "files": {
     ".agents/rules/uag-governance.md": {
@@ -14,7 +14,7 @@
     },
     "AGENTS.md": {
       "placement": "file",
-      "sha256": "76f7ba88edc0b5bff879d8a93f0d34d9497ad5172b863b3afddef196615697c9"
+      "sha256": "3f167d3da0c0115f37872122a7e09ce7fdfdab917d4a323a1e12070b6d62b3e6"
     },
     "CLAUDE.md": {
       "placement": "file",

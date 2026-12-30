@@ -46,6 +46,12 @@ L = ("scripts/live_results.py", "test_live_results")
 Y = ("scripts/live_validation.py", "test_live_validation")
 S = ("scripts/serve_and_run.py", "test_live_validation.SupervisorTests")
 M = ("scripts/verify_phase2b.py", "test_verify_phase2b")
+N = ("scripts/enforcement_results.py", "test_enforcement_results")
+O = ("scripts/enforce.py", "test_enforce")
+J = ("scripts/local_hook.py", "test_local_hook")
+Q = ("scripts/verify_phase3a.py", "test_verify_phase3a")
+Z = ("scripts/check_completion.py", "test_completion_gate.EnforcementTests")
+X = ("scripts/safe_documents.py", "test_safe_documents")
 
 # (description, target, exact original text, replacement)
 FAULTS = [
@@ -263,7 +269,7 @@ FAULTS = [
     ("unexplained skip accepted", G, 'if not str(allowed.get(t) or "").strip())', "if False)"),
     ("approved skip of a required test accepted", G, "if t not in required}", "if True}"),
     # Phase 2A: pinned .NET runtime
-    ("unpinned download accepted", U, "    if digest.hexdigest() != sha512:", "    if False:"),
+    ("unpinned download accepted", U, "    if digest.hexdigest() != pinned:", "    if False:"),
     ("NuGet package drift accepted", U, "        if installed != digest:", "        if False:"),
     # Phase 2A: the verifier and its record
     ("missing test module accepted", D, "code, log = runs.get(module, (None, \"\"))",
@@ -330,6 +336,77 @@ FAULTS = [
     ("failed Phase 2B check supports a status", M, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
     ("leftover test containers accepted", M, 'steps.need((code, text) == (0, ""),', "steps.need(True,"),
     ("changed Docker state accepted", M, "steps.need(after.get(name) == ctx.global_before.get(name),", "steps.need(True,"),
+    # Phase 3A: judging enforcement reports
+    ("static finding ignored", N, '("E_FINDING", f"{r[\'file\']}', '("E_TOOL_FAILED", f"{r[\'file\']}'),
+    ("unscanned file ignored", N, "    if expected - scanned:", "    if False:"),
+    ("scan error ignored", N, 'for text in entry["errors"]]\n    if code', "for text in []]\n    if code"),
+    ("silent Semgrep rule ignored", N, '    silent = sorted(set(STATIC_RULES) - set(entry["control"]))', "    silent = []"),
+    ("nothing to scan accepted", N, "    if not expected:", "    if False:"),
+    ("secret ignored", N, 'for f in found if f["exception"] is None]\n', "for f in []]\n"),
+    ("silent Gitleaks scan ignored", N, '        elif not scan["control"]:', "        elif False:"),
+    ("history scan not required", N, '    for scope in ("files", "history") if history else ("files",):', '    for scope in ("files",):'),
+    ("Gitleaks log errors ignored", N, 'for text in scan["errors"]]', "for text in []]"),
+    ("unused exception accepted", N, 'if entry["check"] == check and not any(', "if False and not any("),
+    ("exception for another finding accepted", N, "        if number is not None and not (", "        if False and not ("),
+    ("exception for any text accepted", N, 'not DIGEST.fullmatch(entry["value"])', "False"),
+    ("policy violation ignored", N, 'else ("E_POLICY",', 'else ("E_CHECK_BLOCKED",'),
+    ("silent policy rule ignored", N, '    silent = sorted(set(POLICY_RULES) - set(entry["control"]))', "    silent = []"),
+    ("policies told other results", N, "if statuses[\"policy\"] in (PASS, FAIL) and told != seen:", "if False:"),
+    ("blocked check counted as pass", N, 'return FAIL if codes - set(UNKNOWN) else BLOCKED if codes else PASS', "return FAIL if codes - set(UNKNOWN) else PASS"),
+    ("unmentioned check not mandatory", N, 'get(name, {}).get("mandatory") is not False', 'get(name, {}).get("mandatory") is True'),
+    ("unreadable profile switches enforcement off", N, "return section is not None or bool(problems)", "return section is not None"),
+    ("report of staged files accepted as evidence", N, '    if report.get("scope") != "project":', "    if False:"),
+    ("report made with other policies accepted", N, '    if report.get("configuration") != configuration_digest(root):', "    if False:"),
+    ("unsupported claim ignored in a staged run", N, "        if codes:\n            problems.append((\"E_CLAIM\"", "        if False:\n            problems.append((\"E_CLAIM\""),
+    # Phase 3A: running the tools, the hook and the gate
+    ("enforcement verdict lost in the exit code", O, "    return results.EXIT_CODES[verdict]", "    return 0"),
+    ("earlier enforcement report kept", O, "    path.unlink(missing_ok=True)", "    str(path)"),
+    ("missing enforcement tool used", O, "        if found:\n            raise Blocked(f\"{upstream}", "        if False:\n            raise Blocked(f\"{upstream}"),
+    ("nosemgrep honoured", O, '"--disable-nosem", ', ""),
+    ("Gitleaks errors not collected", O, 're.search(r"\\b(ERR|FTL)\\b", line)', "False"),
+    ("exception for one condition only", O, "'condition = \"AND\"'", "'condition = \"OR\"'"),
+    ("exception for any line", O, '(e["rule"], e["file"], e["line"].strip()) == (rule, name, line)', '(e["rule"], e["file"]) == (rule, name)'),
+    ("unstaged content checked instead of staged", O, "    if staged:\n        env =", "    if False:\n        env ="),
+    ("shallow history accepted", O, 'env=env).strip() == b"true":', "env=env).strip() == b\"never\":"),
+    ("hook installed over another manager", J, '        if MARK in hook.read_text(', '        if False and hook.read_text('),
+    ("earlier hook overwritten", J, 'if hook.with_name("pre-commit.legacy").exists():\n            raise', "if False:\n            raise"),
+    ("shared hooks changed", J, 'if git(project, "config", "core.hooksPath").returncode == 0:', "if False:"),
+    ("hook store written to the home directory", J, '"PRE_COMMIT_HOME": store', '"UNUSED": store'),
+    ("foreign hook removed", J, '    if not is_ours(hook):\n        raise Refused("E_NOT', '    if False:\n        raise Refused("E_NOT'),
+    ("claim without enforcement evidence accepted", Z, "    if enforcement_results.required(project):", "    if False:"),
+    ("altered Conftest or Gitleaks accepted", U, 'return altered_files(dest / "bin", entry["files"])', "return []"),
+    # Phase 3A: documents, limits and isolation
+    ("report without isolation accepted", N, 'if report.get("network") != "none":', "if False:"),
+    ("refused document counted as something else", N, 'return BLOCKED, [("E_INPUT_REFUSED",', 'return PASS, [("E_INPUT_REFUSED",'),
+    ("types in the profile not checked", N, 'safe_documents.check_types(profile, "profile")', "str(profile)"),
+    ("tools run without isolation", O, "    raise Blocked(\"the tools cannot be isolated", "    return prefix\n    raise Blocked(\"the tools cannot be isolated"),
+    ("isolation not examined", O, 'if seen.returncode == 0 and interfaces == {"lo"} and namespace != os.readlink("/proc/self/ns/net"):', "if True:"),
+    ("documents not checked before Conftest", O, "            raise safe_documents.Refused(exc.kind,", "            checked = ((source / name).read_bytes(),)\n        if False:\n            raise safe_documents.Refused(exc.kind,"),
+    ("number of documents not limited", O, "if len(found) > safe_documents.MAX_DOCUMENTS or", "if"),
+    ("document read again after the check", O, "            found[name] = checked[0]", "            found[name] = (source / name).read_bytes()"),
+    ("changed document not noticed", O, "if any((folder / name).read_bytes() != data for name, data in contents.items()):", "if False:"),
+    ("output limit not judged", O, "if any(path.stat().st_size >= written for path in paths):", "if False:"),
+    ("memory not limited", O, 'f"--data={memory}", ', ""),
+    ("processes left running", O, "os.killpg(process.pid, signal.SIGKILL)", "process.kill()"),
+    ("overflowing number accepted", X, "if not math.isfinite(value) or value == 0", "if value == 0"),
+    ("vanishing number accepted", X, "or value == 0 and re.search(", "or False and re.search("),
+    ("long number accepted", X, "if len(text) > MAX_DIGITS:", "if False:"),
+    ("inexact integer accepted", X, "or abs(int(text)) > MAX_INTEGER:", "or False:"),
+    ("NaN accepted", X, "parse_int=integer, parse_float=real, parse_constant=constant", "parse_int=integer, parse_float=real"),
+    ("nesting not limited", X, "if depth > MAX_DEPTH:", "if False:"),
+    ("number of values not limited", X, "if values > MAX_VALUES:", "if False:"),
+    ("length of names not limited", X, "if len(name) > MAX_NAME:", "if False:"),
+    ("name given twice accepted", X, "if name in result:", "if False:"),
+    ("file size not limited", X, "    if len(data) > limit:", "    if False:"),
+    ("link followed", X, "os.O_NOFOLLOW | ", ""),
+    ("true accepted as a number", X, "None if type(value) is (type(None) if shape is None else shape)", "None if isinstance(value, type(None) if shape is None else shape)"),
+    ("unsafe record left out in silence", X, 'if exc.kind != "malformed" and not mentions(path, RECORD):', 'if exc.kind != "malformed":'),
+    # Phase 3A: the verifier
+    ("Phase 3A VERIFIED accepted", Q, 'steps.need(claim == ("INTEGRATED", "NOT_RUN"),', "steps.need(True,"),
+    ("entry outside Phase 3A changed", Q, "steps.need(entry == merged[label],", "steps.need(True,"),
+    ("unapproved Phase 3A commit accepted", Q, "steps.need(not beyond,", "steps.need(True,"),
+    ("failed Phase 3A check supports a status", Q, "status = next((s for s in", 'status = "PASS" or next((s for s in'),
+    ("installed enforcement hook accepted", Q, 'steps.need(after.get("enforcement hook in this repository") == "absent",', "steps.need(True,"),
 ]
 
 
@@ -380,7 +457,9 @@ def inject(number, fault, tmp):
     except SyntaxError as exc:
         return f"does not compile: {exc.msg}", label
     path.write_text(mutated, encoding="utf-8")
-    return judge(run_tests(copy, module)), label
+    outcome = judge(run_tests(copy, module))
+    shutil.rmtree(copy, ignore_errors=True)  # hundreds of copies would fill a small temporary directory
+    return outcome, label
 
 
 def main():

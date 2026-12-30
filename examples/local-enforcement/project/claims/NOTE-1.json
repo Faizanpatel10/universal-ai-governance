@@ -1,0 +1,6 @@
+{
+  "requirement": "NOTE-1",
+  "status": "complete",
+  "statement": "The four required tests pass, and Semgrep, Gitleaks and Conftest found nothing.",
+  "evidence": ["records/tests.json", "records/enforcement.json"]
+}

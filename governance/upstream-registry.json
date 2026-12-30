@@ -477,24 +477,34 @@
       "url": "https://github.com/pre-commit/pre-commit",
       "category": "03-independent-enforcement",
       "intended_capability": "Automated local quality and security checks before commit",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-3a/registry/ENF-14-RESEARCHED.json",
+        "verification/evidence/phase-3a/registry/ENF-14-PLANNED.json",
+        "verification/evidence/phase-3a/registry/ENF-14-CONFIGURED.json",
+        "verification/evidence/phase-3a/registry/ENF-14-INTEGRATED.json"
+      ],
+      "version_pin": "v4.7.0 (commit 65bb884a567e8be6adc51e8bfbcf26f708eb35a2; PyPI pre-commit 4.7.0)",
+      "risk_notes": [
+        "2026-12-29: a local hook is advisory. git commit --no-verify, SKIP, deleting the hook or another clone pass it by; it is not independent enforcement.",
+        "2026-12-29: a configuration that names hook repositories downloads and runs their code. The configuration used here names none."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-29, PyPI: pip install pre-commit, or a zipapp. Used here: 11 hash-locked wheels (03-independent-enforcement/integrations/pre-commit/runtime/requirements.lock) in a virtual environment inside the cache.",
+        "supported_platforms_and_languages": "2026-12-29, package metadata at 4.7.0: Python 3.11 or later; runs hooks written in any language. Tested here on Linux x86-64 with CPython 3.14 and one local hook.",
+        "supported_coding_agents": "2026-12-29: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-29: none with a local hook. Hook repositories named in a configuration are cloned from their hosts. pre-commit.ci is a separate hosted service and is not used.",
+        "free_and_paid_limits": "2026-12-29: free, MIT, no account. pre-commit.ci has its own terms and is not used.",
+        "compatibility_requirements": "2026-12-29: Git. It refuses to install while core.hooksPath is set. An existing hook is moved to pre-commit.legacy and still runs.",
+        "full_integration_risk_review": "2026-12-29: installs one file in .git/hooks and creates ~/.cache/pre-commit when it runs. The adapter keeps its configuration inside .git and refuses an install that would lose a hook. No known advisory for the locked packages on 2026-12-29 (OSV).",
+        "overlap": "2026-12-29: none with another integration. It starts the checks of ENF-17, ENF-18 and ENF-19 and adds no check of its own.",
+        "integration_strategy": "2026-12-29: reference the pinned release, never vendor it; opt-in hook managed by scripts/local_hook.py. Details: 03-independent-enforcement/integrations/pre-commit/README.md."
+      },
+      "status_note": "Integrated in Phase 3A (2026-12-29). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3a/record.json."
     },
     {
       "id": "ENF-15",
@@ -557,25 +567,35 @@
       "url": "https://github.com/open-policy-agent/conftest",
       "category": "03-independent-enforcement",
       "intended_capability": "Machine-enforced configuration and governance policies (Rego)",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "Apache-2.0",
       "license_note": "GitHub reports NOASSERTION; identifier taken from the text of LICENSE.",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-3a/registry/ENF-17-RESEARCHED.json",
+        "verification/evidence/phase-3a/registry/ENF-17-PLANNED.json",
+        "verification/evidence/phase-3a/registry/ENF-17-CONFIGURED.json",
+        "verification/evidence/phase-3a/registry/ENF-17-INTEGRATED.json"
+      ],
+      "version_pin": "v0.71.1 (commit 8f7ac015cb51d81992f2ffbe2b0c1451fd05d1c5; release archive by SHA-256)",
+      "risk_notes": [
+        "2026-12-29: policies judge what files say, not whether a record is genuine. Compliance is no proof that a test ran.",
+        "2026-12-29: a crafted JSON file can stall Conftest (GO-2026-7038, High, reproduced, no fixed release). The adapter refuses such files before Conftest starts; Conftest itself stays vulnerable. Ten other advisories are unassessed. Review: 03-independent-enforcement/integrations/ADVISORIES.md."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-29, GitHub releases: archives and packages for each platform, a container image, or go install. Used here: the Linux x86-64 archive, checked against the SHA-256 the project publishes, unpacked inside the cache.",
+        "supported_platforms_and_languages": "2026-12-29, release files at 0.71.1: Linux, macOS and Windows; reads JSON, YAML, TOML, HCL, Dockerfile and other formats. Tested here on Linux x86-64 with JSON.",
+        "supported_coding_agents": "2026-12-29: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-29: none for conftest test. pull and push can exchange policies with a registry and are not used.",
+        "free_and_paid_limits": "2026-12-29: free, Apache-2.0, no account.",
+        "compatibility_requirements": "2026-12-29: policies in Rego for the embedded Open Policy Agent 1.21.1, which uses Rego v1 syntax.",
+        "full_integration_risk_review": "2026-12-29: exit code 1 means a violation or an error, and errors of built-in functions are hidden by default; the adapter shows them, needs a JSON result and tests every policy rule with a control in each run.",
+        "overlap": "2026-12-29: scripts/check_completion.py judges evidence for one claim and checks digests and logs; the policies judge the profile and all documents together. Trivy (ENF-20) also checks configuration files, for infrastructure.",
+        "integration_strategy": "2026-12-29: reference the pinned release, never vendor it; policies in 03-independent-enforcement/policies, run by scripts/enforce.py. Details: 03-independent-enforcement/integrations/conftest/README.md."
+      },
+      "status_note": "Integrated in Phase 3A (2026-12-29). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3a/record.json."
     },
     {
       "id": "ENF-18",
@@ -583,27 +603,36 @@
       "url": "https://github.com/semgrep/semgrep",
       "category": "03-independent-enforcement",
       "intended_capability": "Static analysis and security-pattern detection",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "LGPL-2.1",
-      "license_note": "Covers the engine repository only.",
+      "license_note": "Covers the engine repository only. The package metadata at 1.190.0 says LGPL-2.1-or-later.",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [
-        "Rules in semgrep/semgrep-rules use Semgrep Rules License v1.0 (internal business use only, no redistribution). Do not copy them into this repository."
+      "evidence": [
+        "verification/evidence/phase-3a/registry/ENF-18-RESEARCHED.json",
+        "verification/evidence/phase-3a/registry/ENF-18-PLANNED.json",
+        "verification/evidence/phase-3a/registry/ENF-18-CONFIGURED.json",
+        "verification/evidence/phase-3a/registry/ENF-18-INTEGRATED.json"
       ],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "version_pin": "v1.190.0 (commit 59a2f3607a3f960ceec6f7e7f1d2b48292d15e68; PyPI semgrep 1.190.0)",
+      "risk_notes": [
+        "Rules in semgrep/semgrep-rules use Semgrep Rules License v1.0 (internal business use only, no redistribution). Do not copy them into this repository.",
+        "2026-12-29: finds listed patterns only. No finding does not mean that there is no vulnerability.",
+        "2026-12-29: Semgrep pins mcp 1.29.0 (five advisories, one High) and wcmatch 8.5.2 (two Moderate). semgrep scan loads both but does not reach the affected code with today's rules. Review: 03-independent-enforcement/integrations/ADVISORIES.md."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-29, PyPI: pip install semgrep, Homebrew or a container image. Used here: 67 hash-locked wheels (03-independent-enforcement/integrations/semgrep/runtime/requirements.lock) in a virtual environment inside the cache.",
+        "supported_platforms_and_languages": "2026-12-29, package metadata at 1.190.0: Python 3.10 or later; analyses many languages. Tested here on Linux x86-64 with CPython 3.14, and rules for Python, JavaScript, TypeScript and C#.",
+        "supported_coding_agents": "2026-12-29: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-29: none with local rules and --metrics=off --disable-version-check. The registry and the hosted platform are not used; no source code leaves the computer.",
+        "free_and_paid_limits": "2026-12-29: the engine is free (LGPL-2.1). Analysis across files, the Pro rules and the hosted platform need an account and are not used.",
+        "compatibility_requirements": "2026-12-29: rules must match its schema. Its default ignore list leaves out tests/; the adapter replaces it.",
+        "full_integration_risk_review": "2026-12-29: sends metrics by default when registry rules are used, honours nosemgrep comments, and exits 0 on files it could not parse unless told otherwise. The adapter switches off all three and runs it without network, with a private home.",
+        "overlap": "2026-12-29: its hardcoded-credential rules find named variables in code; Gitleaks (ENF-19) finds token formats in any file and in history. Both run. Trivy (ENF-20) covers dependencies, not own code.",
+        "integration_strategy": "2026-12-29: reference the pinned release, never vendor it; original rules in 03-independent-enforcement/rules, run by scripts/enforce.py. Details: 03-independent-enforcement/integrations/semgrep/README.md."
+      },
+      "status_note": "Integrated in Phase 3A (2026-12-29). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3a/record.json."
     },
     {
       "id": "ENF-19",
@@ -611,24 +640,35 @@
       "url": "https://github.com/gitleaks/gitleaks",
       "category": "03-independent-enforcement",
       "intended_capability": "Secret and credential detection",
-      "integration_status": "INVENTORIED",
-      "license_status": "IDENTIFIED",
+      "integration_status": "INTEGRATED",
+      "license_status": "REVIEWED",
       "license_spdx": "MIT",
       "verification_status": "NOT_RUN",
-      "evidence": [],
-      "version_pin": null,
-      "risk_notes": [],
-      "not_yet_assessed": [
-        "installation_methods",
-        "supported_platforms_and_languages",
-        "supported_coding_agents",
-        "external_service_requirements",
-        "free_and_paid_limits",
-        "compatibility_requirements",
-        "full_integration_risk_review",
-        "overlap",
-        "integration_strategy"
-      ]
+      "evidence": [
+        "verification/evidence/phase-3a/registry/ENF-19-RESEARCHED.json",
+        "verification/evidence/phase-3a/registry/ENF-19-PLANNED.json",
+        "verification/evidence/phase-3a/registry/ENF-19-CONFIGURED.json",
+        "verification/evidence/phase-3a/registry/ENF-19-INTEGRATED.json"
+      ],
+      "version_pin": "v8.30.1 (commit 83d9cd684c87d95d656c1458ef04895a7f1cbd8e; release archive by SHA-256)",
+      "risk_notes": [
+        "2026-12-29: rules and entropy. No finding is no proof that no secret leaked.",
+        "2026-12-29: of the advisories for the Go modules in the binary, 46 concern code that is not in it, 20 need a network, 14 are unassessed. Review: 03-independent-enforcement/integrations/ADVISORIES.md.",
+        "2026-12-29: one false positive in this repository, a public file hash, is excepted by exact rule, path and match in uag-profile.json."
+      ],
+      "not_yet_assessed": [],
+      "assessment": {
+        "installation_methods": "2026-12-29, GitHub releases: archives for each platform, Homebrew, a container image, or go install. Used here: the Linux x86-64 archive, checked against the SHA-256 the project publishes, unpacked inside the cache.",
+        "supported_platforms_and_languages": "2026-12-29, release files at 8.30.1: Linux, macOS and Windows; reads any text file and Git history. Tested here on Linux x86-64.",
+        "supported_coding_agents": "2026-12-29: independent of the coding agent; it is a command-line tool that any agent or person can run. Tested here from Claude Code only.",
+        "external_service_requirements": "2026-12-29: none. It reads local files and Git history only; no account or service.",
+        "free_and_paid_limits": "2026-12-29: free, MIT, no account. The separate gitleaks-action has its own license and is not used.",
+        "compatibility_requirements": "2026-12-29: Git for the history, and a full clone; a shallow one is BLOCKED.",
+        "full_integration_risk_review": "2026-12-29: on a directory that is no repository it logs an error and exits 0, it leaves out merge commits by default, and exit code 1 means a finding or an error. The adapter reads the log, adds merges, asks for another exit code and plants a control in each scan. Reports are redacted.",
+        "overlap": "2026-12-29: the built-in pattern scan of scripts/verify_phase0.py stays as a second, simpler check. Semgrep (ENF-18) finds credentials by variable name.",
+        "integration_strategy": "2026-12-29: reference the pinned release, never vendor it; run by scripts/enforce.py on files and history. Details: 03-independent-enforcement/integrations/gitleaks/README.md."
+      },
+      "status_note": "Integrated in Phase 3A (2026-12-29). VERIFIED, and a verification result, are a separate owner decision. The current checks are in verification/evidence/phase-3a/record.json."
     },
     {
       "id": "ENF-20",

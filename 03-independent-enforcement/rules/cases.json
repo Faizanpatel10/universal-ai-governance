@@ -1,0 +1,188 @@
+{
+ "note": "Code each rule of security.yaml must report, and code it must not. @VALUE@ stands for a made-up credential that scripts/enforce.py fills in at run time, so that no credential-like text is stored here.",
+ "rules": {
+  "python-sql-string": {
+   "suffix": ".py",
+   "vulnerable": [
+    "cur.execute(f\"SELECT * FROM t WHERE a = {a}\")",
+    "q = \"SELECT * FROM t WHERE a = \" + a\ncur.execute(q)",
+    "cur.execute(\"DELETE FROM t WHERE a = %s\" % a)",
+    "cur.executescript(\"DROP TABLE {}\".format(a))"
+   ],
+   "compliant": [
+    "cur.execute(\"SELECT * FROM t WHERE a = ?\", (a,))",
+    "cur.execute(\"SELECT * \" + \"FROM t\")",
+    "print(f\"SELECT {a}\")",
+    "runner.execute([\"ls\", f\"{a}.txt\"], folder)"
+   ]
+  },
+  "python-command": {
+   "suffix": ".py",
+   "vulnerable": [
+    "import subprocess\nsubprocess.run(cmd, shell=True)",
+    "import subprocess\nsubprocess.Popen(\"ls \" + a, stdout=None, shell=True)",
+    "import os\nos.system(\"ls \" + a)",
+    "from os import system\nsystem(a)"
+   ],
+   "compliant": [
+    "import subprocess\nsubprocess.run([\"ls\", a])",
+    "import subprocess\nsubprocess.run([\"ls\"], shell=False)",
+    "import os\nos.system(\"clear\")"
+   ]
+  },
+  "python-deserialization": {
+   "suffix": ".py",
+   "vulnerable": [
+    "import pickle\npickle.loads(data)",
+    "from pickle import load\nload(handle)",
+    "import yaml\nyaml.load(data, Loader=yaml.Loader)",
+    "import yaml\nyaml.load(data)"
+   ],
+   "compliant": [
+    "import json\njson.loads(data)",
+    "import yaml\nyaml.load(data, Loader=yaml.SafeLoader)",
+    "import yaml\nyaml.safe_load(data)",
+    "import pickle\npickle.dumps(data)"
+   ]
+  },
+  "python-tls-verification": {
+   "suffix": ".py",
+   "vulnerable": [
+    "import requests\nrequests.get(url, verify=False)",
+    "import ssl\nssl._create_unverified_context()",
+    "import ssl\ncontext.verify_mode = ssl.CERT_NONE",
+    "context.check_hostname = False"
+   ],
+   "compliant": [
+    "import requests\nrequests.get(url, verify=\"ca.pem\")",
+    "import ssl\nssl.create_default_context()",
+    "import ssl\ncontext.verify_mode = ssl.CERT_REQUIRED"
+   ]
+  },
+  "python-hardcoded-credential": {
+   "suffix": ".py",
+   "vulnerable": [
+    "db_password = \"@VALUE@\"",
+    "connect(host, password=\"@VALUE@\")",
+    "settings = {\"api_key\": \"@VALUE@\"}",
+    "self.token = \"@VALUE@\""
+   ],
+   "compliant": [
+    "import os\ndb_password = os.environ[\"DB_PASSWORD\"]",
+    "password = \"\"",
+    "colour = \"@VALUE@\"",
+    "token = \"two words\""
+   ]
+  },
+  "javascript-sql-string": {
+   "suffix": ".js",
+   "vulnerable": [
+    "db.query(`SELECT * FROM t WHERE a = ${a}`);",
+    "const q = \"SELECT * FROM t WHERE a = \" + a;\ndb.query(q);"
+   ],
+   "compliant": [
+    "db.query(\"SELECT * FROM t WHERE a = ?\", [a]);",
+    "console.log(`SELECT ${a}`);"
+   ]
+  },
+  "javascript-command": {
+   "suffix": ".js",
+   "vulnerable": [
+    "const { exec } = require(\"child_process\");\nexec(\"ls \" + a);",
+    "import child_process from \"child_process\";\nchild_process.spawn(\"ls\", [a], { shell: true });"
+   ],
+   "compliant": [
+    "const { execFile } = require(\"child_process\");\nexecFile(\"ls\", [a]);",
+    "const cp = require(\"child_process\");\ncp.exec(\"ls\");",
+    "/x/.exec(a);"
+   ]
+  },
+  "javascript-deserialization": {
+   "suffix": ".js",
+   "vulnerable": [
+    "const v = eval(text);",
+    "const f = new Function(\"a\", text);",
+    "require(\"node-serialize\").unserialize(text);"
+   ],
+   "compliant": [
+    "const v = JSON.parse(text);"
+   ]
+  },
+  "javascript-tls-verification": {
+   "suffix": ".js",
+   "vulnerable": [
+    "const agent = new https.Agent({ rejectUnauthorized: false });",
+    "process.env.NODE_TLS_REJECT_UNAUTHORIZED = \"0\";"
+   ],
+   "compliant": [
+    "const agent = new https.Agent({ rejectUnauthorized: true });",
+    "const agent = new https.Agent();"
+   ]
+  },
+  "javascript-hardcoded-credential": {
+   "suffix": ".js",
+   "vulnerable": [
+    "const dbPassword = \"@VALUE@\";",
+    "connect({ apiKey: \"@VALUE@\" });"
+   ],
+   "compliant": [
+    "const dbPassword = process.env.DB_PASSWORD;",
+    "const colour = \"@VALUE@\";"
+   ]
+  },
+  "csharp-sql-string": {
+   "suffix": ".cs",
+   "vulnerable": [
+    "class C\n{\n    void M(string a)\n    {\n        var c = new SqlCommand($\"SELECT * FROM t WHERE a = {a}\", connection);\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        var q = \"SELECT * FROM t WHERE a = \" + a;\n        command.CommandText = q;\n    }\n}"
+   ],
+   "compliant": [
+    "class C\n{\n    void M(string a)\n    {\n        var c = new SqlCommand(\"SELECT * FROM t WHERE a = @a\", connection);\n        c.Parameters.AddWithValue(\"@a\", a);\n    }\n}"
+   ]
+  },
+  "csharp-command": {
+   "suffix": ".cs",
+   "vulnerable": [
+    "class C\n{\n    void M(string a)\n    {\n        Process.Start(\"sh\", $\"-c {a}\");\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        Process.Start(\"sh\", \"-c \" + a);\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        var info = new ProcessStartInfo { FileName = a, UseShellExecute = true };\n    }\n}"
+   ],
+   "compliant": [
+    "class C\n{\n    void M(string a)\n    {\n        var info = new ProcessStartInfo(\"ls\") { UseShellExecute = false };\n        info.ArgumentList.Add(a);\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        Process.Start(\"ls\");\n    }\n}"
+   ]
+  },
+  "csharp-deserialization": {
+   "suffix": ".cs",
+   "vulnerable": [
+    "class C\n{\n    void M(string a)\n    {\n        var v = new BinaryFormatter().Deserialize(stream);\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        var s = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All };\n    }\n}"
+   ],
+   "compliant": [
+    "class C\n{\n    void M(string a)\n    {\n        var v = JsonSerializer.Deserialize<Order>(a);\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        var s = new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.None };\n    }\n}"
+   ]
+  },
+  "csharp-tls-verification": {
+   "suffix": ".cs",
+   "vulnerable": [
+    "class C\n{\n    void M(string a)\n    {\n        var h = new HttpClientHandler { ServerCertificateCustomValidationCallback = (m, c, n, e) => true };\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;\n    }\n}"
+   ],
+   "compliant": [
+    "class C\n{\n    void M(string a)\n    {\n        var h = new HttpClientHandler { CheckCertificateRevocationList = true };\n    }\n}"
+   ]
+  },
+  "csharp-hardcoded-credential": {
+   "suffix": ".cs",
+   "vulnerable": [
+    "class C\n{\n    void M(string a)\n    {\n        var dbPassword = \"@VALUE@\";\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        options.ApiKey = \"@VALUE@\";\n    }\n}"
+   ],
+   "compliant": [
+    "class C\n{\n    void M(string a)\n    {\n        var dbPassword = Environment.GetEnvironmentVariable(\"DB_PASSWORD\");\n    }\n}",
+    "class C\n{\n    void M(string a)\n    {\n        var colour = \"@VALUE@\";\n    }\n}"
+   ]
+  }
+ }
+}

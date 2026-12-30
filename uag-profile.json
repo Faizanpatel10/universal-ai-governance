@@ -1,0 +1,35 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": true,
+  "enforcement": {
+    "approvers": [
+      "owner"
+    ],
+    "checks": {
+      "static": {
+        "mandatory": true
+      },
+      "secrets": {
+        "mandatory": true,
+        "history": true
+      },
+      "policy": {
+        "mandatory": true
+      }
+    },
+    "exceptions": [
+      {
+        "check": "secrets",
+        "rule": "generic-api-key",
+        "file": "01-ai-governance/integrations/upstreams.lock.json",
+        "context": "api.js",
+        "value": "2df1a11ab72ed6761e081ceb3245fbcc7fb1270cfd23fb28720f5d70d023c568",
+        "reason": "Not a credential: the public SHA-256 of dist/lib/api.js in the npm package @upstash/context7-mcp 4.9.20. Gitleaks reads the file name as an API name. Checked on 2026-12-29 against the tarball of registry.npmjs.org, whose SHA-512 is the one in the same lock file.",
+        "approved_by": "owner",
+        "approved_on": "2026-12-29",
+        "approval": "Phase 3A directive of 2026-12-29, section 6, which allows this one hash only"
+      }
+    ]
+  }
+}

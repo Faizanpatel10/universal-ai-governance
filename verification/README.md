@@ -4,7 +4,7 @@
 
 | Path | Contents |
 |---|---|
-| `acceptance/phase-0.json`, `phase-1a.json`, `phase-1b.json`, `phase-2a.json`, `phase-2b.json` | Criteria of each phase, each naming the check that decides it |
+| `acceptance/phase-0.json`, `phase-1a.json`, `phase-1b.json`, `phase-2a.json`, `phase-2b.json`, `phase-3a.json` | Criteria of each phase, each naming the check that decides it |
 | `evidence/phase-0/record.json` | Machine-generated results of the last run |
 | `evidence/phase-0/logs/` | Sanitized command output |
 | `evidence/phase-0/upstream-snapshot.json` | What GitHub reported about the 21 upstreams, with a timestamp |
@@ -14,6 +14,7 @@
 | `evidence/phase-1b/record.json`, `logs/`, `registry/` | The same for Phase 1B, which covers Phase 1 as a whole; one evidence file for each status the registry claims for all six of GOV-01 to GOV-06 |
 | `evidence/phase-2a/record.json`, `logs/`, `registry/` | The same for Phase 2A, with one evidence file for each status the registry claims for TEST-07 to TEST-10 |
 | `evidence/phase-2b/record.json`, `logs/`, `registry/` | The same for Phase 2B, for TEST-11 to TEST-13 |
+| `evidence/phase-3a/record.json`, `logs/`, `registry/` | The same for Phase 3A, for ENF-14 and ENF-17 to ENF-19 |
 | `phase-1-assessment.md` | Written by the implementing agent: Phase 1 against the 15 roadmap criteria, and the owner's manual check |
 | `phase-2-assessment.md` | Written by the implementing agent: Phase 2 against the five roadmap criteria |
 
@@ -60,9 +61,19 @@ The best result today is 3, with the verdict `PARTIAL`, because P1A-AC19 is a ma
 - **Docker is shared with whoever uses the machine.** A container or volume that somebody else adds or removes during the run makes P2B-AC17 fail; run it again.
 - **Temporary files** go to `TMPDIR`, by default `/tmp`. Keep at least 2 GB free there, or set `TMPDIR` to a directory on a disk. A full one gives `BLOCKED` or `FAIL`, never a pass.
 
+## Phase 3A
+
+`python3 scripts/verify_phase3a.py --cache DIR` runs every Phase 3A criterion and writes `evidence/phase-3a/`. It needs what Phase 2B needs, because it repeats the Phase 2B checks that still apply. Exit codes, `--only` and `--check` work as before. No criterion is manual, so the best result is 0.
+
+- **One violation at a time.** The sample in `examples/local-enforcement/` runs as it is, then with each violation of `variants.json`. Real commits, hooks and histories are made in throwaway repositories only.
+- **Tools are taken away for real:** each of the four is removed and altered, and policies and rules are broken in a copy of the scripts. Each must be `BLOCKED`.
+- **This repository is scanned too,** its files and every commit, with the one documented exception.
+- **Earlier phases stay as they were.** `tests/test_verify_phase2b.py` now runs Phase 2B's file checks on a copy that holds exactly the Phase 2B merge, with every assertion unchanged, and `tests/test_upstreams.py` expects seventeen pinned upstreams instead of thirteen.
+- **The computer is compared before and after.** P3A-AC18 fails if anything it compares changes, also by somebody else: a Docker container, or the settings of a running Claude Code session. Run it again when the computer is quiet.
+
 ## Completion claims
 
-`scripts/check_completion.py` is the machine-checked part of the Superpowers verification workflow. `run` records a command, its exit code, its test results and a digest of the project's files. `check` accepts or rejects a claim against such records. `examples/verification-demo/` shows it. Since Phase 2A, `run --results FORMAT:FILE` also keeps the machine-readable results of pytest, Mocha, vstest, the mutation tools and Hypothesis, and `check` judges them; `examples/test-integrity/` shows that. Phase 2B adds the reports of `live_validation.py`; `examples/integration-validation/` shows those. A skipped test is still rejected unless the approved requirement lists it in `allowed_skips` with a reason, and it is never counted as passed. The skills themselves are instructions that nothing enforces; `01-ai-governance/integrations/superpowers/README.md` lists which is which.
+`scripts/check_completion.py` is the machine-checked part of the Superpowers verification workflow. `run` records a command, its exit code, its test results and a digest of the project's files. `check` accepts or rejects a claim against such records. `examples/verification-demo/` shows it. Since Phase 2A, `run --results FORMAT:FILE` also keeps the machine-readable results of pytest, Mocha, vstest, the mutation tools and Hypothesis, and `check` judges them; `examples/test-integrity/` shows that. Phase 2B adds the reports of `live_validation.py`; `examples/integration-validation/` shows those. Phase 3A adds the report of `enforce.py`, which every claim needs in a project with an `enforcement` section; `examples/local-enforcement/` shows that. A skipped test is still rejected unless the approved requirement lists it in `allowed_skips` with a reason, and it is never counted as passed. The skills themselves are instructions that nothing enforces; `01-ai-governance/integrations/superpowers/README.md` lists which is which.
 
 ## Phase 0 record
 
@@ -125,4 +136,4 @@ Statuses are steps: `RESEARCHED`, `PLANNED`, `CONFIGURED`, `INTEGRATED`, `VERIFI
 - Wording digests show that a rule or criterion changed. They do not show that it is right, or that anyone follows it.
 - No finding from a secret scanner is not proof that there is no secret.
 
-An independent path is planned for Phase 3: CI running from a protected branch, owner review required for changes to the verifier, criteria, required inventory and workflows, and evidence produced by CI for a specific commit.
+An independent path is planned for Phase 3B: CI running from a protected branch, owner review required for changes to the verifier, criteria, required inventory and workflows, and evidence produced by CI for a specific commit.

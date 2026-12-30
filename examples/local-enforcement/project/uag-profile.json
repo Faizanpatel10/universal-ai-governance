@@ -1,0 +1,23 @@
+{
+  "schema": "uag-profile/1",
+  "specification_workflows": [],
+  "superpowers": false,
+  "enforcement": {
+    "approvers": [
+      "owner"
+    ],
+    "checks": {
+      "static": {
+        "mandatory": true
+      },
+      "secrets": {
+        "mandatory": true,
+        "history": true
+      },
+      "policy": {
+        "mandatory": true
+      }
+    },
+    "exceptions": []
+  }
+}

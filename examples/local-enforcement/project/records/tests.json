@@ -1,0 +1,37 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "NOTE-1",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_notes"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-29T14:50:43.330812+00:00",
+  "finished_at": "2026-12-29T14:50:43.628944+00:00",
+  "project_digest": "e24d0f73492e7eddc6ba13a4e1c5394f56a9484ed15383db4c9a52ea530259b5",
+  "project_digest_after": "e24d0f73492e7eddc6ba13a4e1c5394f56a9484ed15383db4c9a52ea530259b5",
+  "log": "records/tests.log",
+  "log_sha256": "624e25d26e04f9c0c856b0773508a95e1914d3679f5429a18de3e7aa43a06d00",
+  "tests": {
+    "framework": "unittest",
+    "verdict": "OK",
+    "counts": {
+      "ran": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "outcomes": {
+      "test_notes.NoteTests.test_NOTE_1_a_file_name_is_never_read_as_a_command": "ok",
+      "test_notes.NoteTests.test_NOTE_1_an_author_is_data_and_never_part_of_the_query": "ok",
+      "test_notes.NoteTests.test_NOTE_1_an_empty_note_is_refused": "ok",
+      "test_notes.NoteTests.test_NOTE_1_notes_are_imported_from_json": "ok"
+    }
+  }
+}

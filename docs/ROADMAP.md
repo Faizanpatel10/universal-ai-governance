@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A was merged on 2026-12-28; Phase 2B is implemented on its branch, not merged. Phases 3 to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. **Acceptance criteria for Phases 3 to 6 are proposals and need the owner's approval before that phase starts.**
+Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A was merged on 2026-12-28; Phase 2B was merged on 2026-12-29. Phase 3 is split into 3A and 3B; Phase 3A is implemented on its branch, not merged. Phases 3B to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. **Acceptance criteria for Phases 3 to 6 are proposals and need the owner's approval before that phase starts.**
 
 ## Phase 0: Repository foundation
 
@@ -51,6 +51,9 @@ Approved criteria:
 ## Phase 3: Independent enforcement
 
 Deliverables: integrations for ENF-14 to ENF-21, verification gates, CI templates, policies, static analysis, secret and vulnerability scanning, optional AI evaluation, failure propagation, evidence collection.
+
+- **Phase 3A**, authorized 2026-12-29: ENF-14 pre-commit, ENF-17 Conftest, ENF-18 Semgrep and ENF-19 Gitleaks, run locally. Criteria: [verification/acceptance/phase-3a.json](../verification/acceptance/phase-3a.json), which maps each check to criteria 1 and 5 below. Result: `verification/evidence/phase-3a/record.json`.
+- **Phase 3B**, not authorized: CI, branch protection and required review, ENF-15, ENF-16, ENF-20 and ENF-21. Criteria 2, 3 and 4 below need it.
 
 Proposed criteria:
 

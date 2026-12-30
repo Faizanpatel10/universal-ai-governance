@@ -1,0 +1,302 @@
+{
+ "note": "One deliberate violation at a time for the sample in project/. scripts/verify_phase3a.py applies them to throwaway copies. @VALUE@ stands for a made-up credential filled in at run time.",
+ "static": {
+  "SQL built from input": {
+   "rule": "python-sql-string",
+   "edits": [
+    [
+     "\"SELECT body FROM notes WHERE author = ? ORDER BY id\", (author,)",
+     "f\"SELECT body FROM notes WHERE author = '{author}' ORDER BY id\""
+    ]
+   ]
+  },
+  "command run by a shell": {
+   "rule": "python-command",
+   "edits": [
+    [
+     "[\"wc\", \"-l\", \"--\", path], capture_output",
+     "\"wc -l < \" + path, shell=True, capture_output"
+    ]
+   ]
+  },
+  "pickle instead of JSON": {
+   "rule": "python-deserialization",
+   "edits": [
+    [
+     "import json\n",
+     "import pickle\n"
+    ],
+    [
+     "json.loads(text)",
+     "pickle.loads(text)"
+    ]
+   ]
+  },
+  "certificates not checked": {
+   "rule": "python-tls-verification",
+   "edits": [
+    [
+     "ssl.create_default_context()",
+     "ssl._create_unverified_context()"
+    ]
+   ]
+  },
+  "credential in the code": {
+   "rule": "python-hardcoded-credential",
+   "edits": [
+    [
+     "def open_store(",
+     "API_TOKEN = \"@VALUE@\"\n\n\ndef open_store("
+    ]
+   ]
+  }
+ },
+ "policy": {
+  "secret scan switched off": {
+   "code": "E_CONTROL",
+   "profile": {
+    "checks": {
+     "secrets": {
+      "mandatory": false,
+      "reason": "too slow"
+     }
+    }
+   }
+  },
+  "history not scanned": {
+   "code": "E_CONTROL",
+   "profile": {
+    "checks": {
+     "secrets": {
+      "mandatory": true,
+      "history": false
+     }
+    }
+   }
+  },
+  "static scan switched off for Python code": {
+   "code": "E_CONTROL",
+   "profile": {
+    "checks": {
+     "static": {
+      "mandatory": false,
+      "reason": "not needed"
+     }
+    }
+   }
+  },
+  "policies switched off": {
+   "code": "E_CONTROL",
+   "profile": {
+    "checks": {
+     "policy": {
+      "mandatory": false,
+      "reason": "not needed"
+     }
+    }
+   }
+  },
+  "check the profile does not mention": {
+   "code": "E_PROFILE",
+   "profile": {
+    "checks": {
+     "static": null
+    }
+   }
+  },
+  "unknown check": {
+   "code": "E_PROFILE",
+   "profile": {
+    "checks": {
+     "magic": {
+      "mandatory": true
+     }
+    }
+   }
+  },
+  "two specification workflows": {
+   "code": "E_PROFILE",
+   "files": {
+    "uag-profile.json": {
+     "specification_workflows": [
+      "openspec",
+      "spec-kit"
+     ]
+    }
+   }
+  },
+  "exception nobody approved": {
+   "code": "E_EXCEPTION",
+   "profile": {
+    "exceptions": [
+     {
+      "check": "static",
+      "rule": "python-command",
+      "file": "notes.py",
+      "line": "x",
+      "reason": "a test"
+     }
+    ]
+   }
+  },
+  "exception approved by someone not listed": {
+   "code": "E_EXCEPTION",
+   "profile": {
+    "exceptions": [
+     {
+      "check": "static",
+      "rule": "python-command",
+      "file": "notes.py",
+      "line": "x",
+      "reason": "a test",
+      "approved_by": "agent",
+      "approved_on": "2026-12-29"
+     }
+    ]
+   }
+  },
+  "exception for every file": {
+   "code": "E_EXCEPTION",
+   "profile": {
+    "exceptions": [
+     {
+      "check": "static",
+      "rule": "python-command",
+      "file": "*.py",
+      "line": "x",
+      "reason": "a test",
+      "approved_by": "owner",
+      "approved_on": "2026-12-29"
+     }
+    ]
+   }
+  },
+  "required test may be skipped": {
+   "code": "E_EXCEPTION",
+   "files": {
+    "requirements.json": {
+     "requirements": {
+      "NOTE-1": {
+       "required_tests": [
+        "t"
+       ],
+       "allowed_skips": {
+        "t": "slow"
+       }
+      }
+     }
+    }
+   }
+  },
+  "claim without evidence": {
+   "code": "E_EVIDENCE",
+   "files": {
+    "claims/a.json": {
+     "requirement": "NOTE-1",
+     "status": "complete",
+     "evidence": []
+    }
+   }
+  },
+  "claim citing evidence that is not there": {
+   "code": "E_EVIDENCE",
+   "files": {
+    "claims/a.json": {
+     "requirement": "NOTE-1",
+     "status": "complete",
+     "evidence": [
+      "records/none.json"
+     ]
+    }
+   }
+  },
+  "claim for an unknown requirement": {
+   "code": "E_EVIDENCE",
+   "files": {
+    "claims/a.json": {
+     "requirement": "NOTE-9",
+     "status": "complete",
+     "evidence": [
+      "records/a.json"
+     ]
+    },
+    "records/a.json": {
+     "schema": "uag-completion-evidence/1",
+     "requirement": "NOTE-9",
+     "exit_code": 0
+    }
+   }
+  },
+  "completion claimed over a failed command": {
+   "code": "E_FAILED_CHECK",
+   "files": {
+    "claims/a.json": {
+     "requirement": "NOTE-1",
+     "status": "complete",
+     "evidence": [
+      "records/a.json"
+     ]
+    },
+    "records/a.json": {
+     "schema": "uag-completion-evidence/1",
+     "requirement": "NOTE-1",
+     "exit_code": 1
+    }
+   }
+  },
+  "completion claimed over a failed scan": {
+   "code": "E_FAILED_CHECK",
+   "told": {
+    "static": "FAIL",
+    "secrets": "PASS"
+   }
+  },
+  "scan without a result": {
+   "code": "E_EVIDENCE",
+   "told": {
+    "secrets": "PASS"
+   }
+  },
+  "two claims that disagree": {
+   "code": "E_CONTRADICTION",
+   "files": {
+    "claims/a.json": {
+     "requirement": "NOTE-1",
+     "status": "complete",
+     "evidence": [
+      "records/a.json"
+     ]
+    },
+    "claims/b.json": {
+     "requirement": "NOTE-1",
+     "status": "incomplete",
+     "evidence": [
+      "records/a.json"
+     ]
+    },
+    "records/a.json": {
+     "schema": "uag-completion-evidence/1",
+     "requirement": "NOTE-1",
+     "exit_code": 0
+    }
+   }
+  },
+  "exit code 0 over failed tests": {
+   "code": "E_CONTRADICTION",
+   "files": {
+    "records/a.json": {
+     "schema": "uag-completion-evidence/1",
+     "requirement": "NOTE-1",
+     "exit_code": 0,
+     "tests": {
+      "counts": {
+       "ran": 4,
+       "failures": 1,
+       "errors": 0
+      }
+     }
+    }
+   }
+  }
+ }
+}
