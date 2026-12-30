@@ -2,9 +2,9 @@
   "subject": "ENF-21",
   "supports": "INTEGRATED",
   "command": "python3 scripts/verify_phase3b.py --cache DIR --only promptfoo completion_claims",
-  "commit": "40d9ff3703719d9645ec1cc7e554a41882c8ba7c",
-  "tree_digest": "97004e523f3d6b910320f9d7de0bbb21c6a6a5aca4a4160193e054b955e1dffa",
-  "timestamp": "2026-12-30T20:06:43+00:00",
+  "commit": "440f899aad45622041d9e27eacf3309bc4d188dc",
+  "tree_digest": "58444b09e9ab0f76e3be0653de0a9a9bcbfa3068578702e73fcffe8fcf6264bb",
+  "timestamp": "2026-12-30T20:28:11+00:00",
   "exit_code": 0,
   "status": "PASS",
   "version": [
