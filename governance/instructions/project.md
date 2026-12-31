@@ -36,11 +36,13 @@ python3 scripts/local_hook.py status --project P       # is the opt-in commit ho
 python3 scripts/supply_chain.py run --project P --report records/supply-chain.report.json --cache DIR  # Trivy
 python3 scripts/ai_evaluation.py run --project P --report records/evaluation.report.json --cache DIR   # Promptfoo on statements
 python3 scripts/ci.py run --base TRUSTED --candidate CANDIDATE --cache DIR --results OUT  # the CI checks and gate, on two clean clones
-python3 scripts/verify_phase3b.py --cache DIR          # every Phase 3B criterion, writes evidence
-python3 scripts/verify_phase3b.py --check              # is the Phase 3B evidence still usable?
+python3 scripts/uag.py --project P install             # set up another project: plan only, --write does it
+python3 scripts/uag.py --project P verify              # every check that project selects
+python3 scripts/verify_phase4.py --cache DIR           # every Phase 4 criterion, writes evidence
+python3 scripts/verify_phase4.py --check               # is the Phase 4 evidence still usable?
 ```
 
-The evidence of Phases 0 to 3A describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase3b.py` checks each in a clean clone of its merge.
+The evidence of Phases 0 to 3B describes their own merges, not later files, so their `--check` reports it stale on a later branch. `verify_phase4.py` checks that of Phase 3B in a clean clone of its merge, and `verify_phase3b.py` there the earlier ones.
 
 ## Read only what the task needs
 
@@ -48,6 +50,7 @@ The evidence of Phases 0 to 3A describes their own merges, not later files, so t
 |---|---|
 | Design or boundaries | `docs/ARCHITECTURE.md` |
 | Phase scope and acceptance | `docs/ROADMAP.md` |
+| Setting up another project | `docs/GETTING_STARTED.md` |
 | One upstream group | that group's `README.md` |
 | One integration | `<group>/integrations/<name>/README.md` |
 | CI, the gate or branch protection | `03-independent-enforcement/ci/README.md` |

@@ -1,6 +1,6 @@
 # Independent enforcement integrations
 
-Phase 3A: four tools that run locally and whose result a completion claim cannot override. **Local checks are not independent enforcement**: whoever can write to the repository can change or skip them. Phase 3B adds four tools and [CI](../ci/README.md), which is written but has not run on GitHub.
+Phase 3A: four tools that run locally and whose result a completion claim cannot override. **Local checks are not independent enforcement**: whoever can write to the repository can change or skip them. Phase 3B adds four tools and [CI](../ci/README.md), which GitHub runs, but which blocks no merge without branch protection.
 
 | Phase 3B | Tool | Used by |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 | Path | Contents |
 |---|---|
-| `acceptance/phase-0.json`, `phase-1a.json`, `phase-1b.json`, `phase-2a.json`, `phase-2b.json`, `phase-3a.json`, `phase-3b.json` | Criteria of each phase, each naming the check that decides it |
+| `acceptance/phase-0.json`, `phase-1a.json`, `phase-1b.json`, `phase-2a.json`, `phase-2b.json`, `phase-3a.json`, `phase-3b.json`, `phase-4.json` | Criteria of each phase, each naming the check that decides it |
 | `evidence/phase-0/record.json` | Machine-generated results of the last run |
 | `evidence/phase-0/logs/` | Sanitized command output |
 | `evidence/phase-0/upstream-snapshot.json` | What GitHub reported about the 21 upstreams, with a timestamp |
@@ -17,6 +17,7 @@
 | `evidence/phase-3a/record.json`, `logs/`, `registry/` | The same for Phase 3A, for ENF-14 and ENF-17 to ENF-19 |
 | `evidence/phase-3b/record.json`, `logs/`, `registry/` | The same for Phase 3B, for ENF-15, ENF-16, ENF-20 and ENF-21 |
 | `evidence/remediation-2026-12-30/record.json`, `registry/` | The checks repeated after the dependency remediation of that day, and evidence for GOV-06 and TEST-12 after their changes. Written by `scripts/verify_remediation.py` |
+| `evidence/phase-4/record.json`, `logs/` | The same for Phase 4, which integrates no upstream |
 | `phase-1-assessment.md` | Written by the implementing agent: Phase 1 against the 15 roadmap criteria, and the owner's manual check |
 | `phase-2-assessment.md` | Written by the implementing agent: Phase 2 against the five roadmap criteria |
 | `phase-3-assessment.md` | Written by the implementing agent: Phase 3 against the five roadmap criteria |
@@ -84,6 +85,14 @@ The best result today is 3, with the verdict `PARTIAL`, because P1A-AC19 is a ma
 - **Results change with the database.** A new advisory can change P3B-AC08 or P3B-AC15 although no file changed.
 - **Earlier phases stay as they were.** `tests/test_verify_phase3a.py` now runs Phase 3A's file checks on a copy that holds exactly the Phase 3A merge, with every assertion unchanged, and `tests/test_upstreams.py` expects twenty-one pinned upstreams instead of seventeen.
 
+## Phase 4
+
+`python3 scripts/verify_phase4.py --cache DIR` runs every Phase 4 criterion and writes `evidence/phase-4/`. It needs the cache with the tools of Phases 2A, 3A and 3B, a vulnerability database that is not too old, Claude Code, Docker for the checks that CI requires, and the network for one look at `main`. No criterion is manual, so the best result is 0. Exit codes, `--only` and `--check` work as before.
+
+- **A throwaway framework and throwaway projects.** The files under test become one commit in a clone; sample projects are set up from it with the real command line and an empty home directory, then compared file by file.
+- **Earlier phases are not repeated.** Phase 3B's evidence, which covers the earlier ones, is checked in a clean clone of its merge, and the controls, criteria, verifiers and evidence of all earlier phases must be unchanged since. The nine checks that CI requires run once.
+- **Faults are chosen.** `fault_inject.py --since COMMIT` injects those whose file or test module changed since the Phase 3B merge. The record says how many were not repeated.
+
 ## Completion claims
 
 `scripts/check_completion.py` is the machine-checked part of the Superpowers verification workflow. `run` records a command, its exit code, its test results and a digest of the project's files. `check` accepts or rejects a claim against such records. `examples/verification-demo/` shows it. Since Phase 2A, `run --results FORMAT:FILE` also keeps the machine-readable results of pytest, Mocha, vstest, the mutation tools and Hypothesis, and `check` judges them; `examples/test-integrity/` shows that. Phase 2B adds the reports of `live_validation.py`; `examples/integration-validation/` shows those. Phase 3A adds the report of `enforce.py`, which every claim needs in a project with an `enforcement` section; `examples/local-enforcement/` shows that. Phase 3B adds the reports of `supply_chain.py`, needed wherever the profile has a `supply_chain` section, and of `ai_evaluation.py`. A skipped test is still rejected unless the approved requirement lists it in `allowed_skips` with a reason, and it is never counted as passed. The skills themselves are instructions that nothing enforces; `01-ai-governance/integrations/superpowers/README.md` lists which is which.
@@ -149,4 +158,4 @@ Statuses are steps: `RESEARCHED`, `PLANNED`, `CONFIGURED`, `INTEGRATED`, `VERIFI
 - Wording digests show that a rule or criterion changed. They do not show that it is right, or that anyone follows it.
 - No finding from a secret scanner is not proof that there is no secret.
 
-The independent path is written but not in force: CI whose judge comes from the trusted revision, required owner review for changes to the verifier, criteria, required inventory and workflows, and results tied to a commit. It needs a first run on GitHub and the [branch protection](../03-independent-enforcement/ci/branch-protection.md) that only the owner can activate.
+The independent path is written but not in force: CI whose judge comes from the trusted revision, required owner review for changes to the verifier, criteria, required inventory and workflows, and results tied to a commit. GitHub runs it. What is missing is the [branch protection](../03-independent-enforcement/ci/branch-protection.md), an optional future configuration that only the owner can activate.

@@ -1,0 +1,59 @@
+detected  unnoticed fault counts as detected
+detected  crash counts as detected
+detected  hand edit reported as current
+detected  stale file reported as current
+detected  install overwrites a foreign file
+detected  restated rule accepted
+detected  setup: plan written without being asked
+detected  setup: conflict reported as success
+detected  setup: existing launcher replaced
+detected  setup: existing profile replaced
+detected  setup: linked directory followed
+detected  setup: framework with local changes used
+detected  setup: subdirectory of a repository accepted
+detected  setup: framework set up in itself
+detected  setup: second install accepted
+detected  setup: failed write not undone
+detected  setup: empty directories left behind
+detected  setup: setting left in the clone after uninstall
+detected  setup: edited file removed by uninstall
+detected  setup: edited block removed by uninstall
+detected  setup: the project's own profile removed by uninstall
+detected  setup: hook left without its framework
+detected  setup: edited launcher replaced by upgrade
+detected  setup: deleted instructions replaced by upgrade
+detected  setup: downgrade called upgrade
+detected  setup: rollback over later work
+detected  setup: altered copy restored by rollback
+detected  setup: rollback possible twice
+detected  setup: other framework version accepted
+detected  setup: edited launcher accepted
+detected  setup: drift not reported
+detected  setup: misspelt section accepted
+detected  setup: testing profile not checked
+detected  setup: enforcement and supply chain profile not checked
+detected  setup: check with nothing to check accepted
+detected  setup: two workflows accepted
+detected  setup: launcher taken for the project's language
+detected  verify: broken setup not noticed
+detected  verify: failure not the worst
+detected  verify: unknown exit code passes
+detected  verify: checks that did not run not named
+detected  verify: unselected check ignored
+detected  verify: claims left out
+detected  fetch: everything fetched again
+detected  Phase 4: added control not noticed
+detected  Phase 4: any fault log accepted
+detected  Phase 4: record without its log accepted
+detected  Phase 4: wrong guide accepted
+detected  Phase 4: changed file mode not noticed
+detected  faults of a changed test not chosen
+detected  fetch: outdated vulnerability database kept
+detected  command: foreign file replaced
+detected  launcher: exit code lost
+detected  launcher: missing framework passes
+detected  agent files: line endings changed by a merge
+detected  agent files: separator not remembered
+detected  agent files: selection ignored
+DETECTED 57/57 injected faults
+NOT RUN: 418 faults, because their files and tests are as at e10cfd972d0d2b6c376a439683939cf5e9ca0127

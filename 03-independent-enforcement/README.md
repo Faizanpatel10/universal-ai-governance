@@ -1,6 +1,6 @@
 # Group 03: Independent enforcement
 
-Checks that run without relying on an agent's own report. ENF-14 and ENF-17 to ENF-19 were integrated in Phase 3A as local checks, the other four in Phase 3B, with [workflows for CI](ci/README.md). **Nothing is enforced independently today**: GitHub has not run the workflows, and branch protection is only [proposed](ci/branch-protection.md).
+Checks that run without relying on an agent's own report. ENF-14 and ENF-17 to ENF-19 were integrated in Phase 3A as local checks, the other four in Phase 3B, with [workflows for CI](ci/README.md). **Nothing is enforced independently today**: GitHub runs the workflows, but [branch protection](ci/branch-protection.md) is optional and not active, so they block no merge.
 
 **Status:** all eight entries are `INTEGRATED`; see [`integrations/`](integrations/README.md). None has the final verified status, which is a separate owner decision. The `../governance/upstream-registry.json` file is the source of truth for status and risk notes, and Phase 0 verification fails if this table differs from it.
 
