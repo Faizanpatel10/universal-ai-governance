@@ -258,7 +258,7 @@ class ProfileTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertEqual(problems({**EXCEPTIONS[1], "value": value}), ["E_EXCEPTION"])
         self.assertEqual(problems({**EXCEPTIONS[0], "check": "policy"}), ["E_EXCEPTION"])
-        self.assertEqual(self.load('{"enforcement": {"checks": {}, "exceptions": {}}}')[1], ["E_EXCEPTION"])
+        self.assertEqual(self.load('{"enforcement": {"checks": {}, "exceptions": {}}}')[1], ["E_PROFILE"])
 
     def test_the_configuration_digest_follows_policies_rules_and_pins(self):
         for name in er.CONFIGURATION:

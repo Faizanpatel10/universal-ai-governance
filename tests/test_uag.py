@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import agent_instructions as ai  # noqa: E402
 import installer  # noqa: E402
+import local_hook  # noqa: E402
+import secure_start  # noqa: E402
 import uag  # noqa: E402
 
 ALL = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "opencode.json", ".agents/rules/uag-governance.md", "governance/RULES.md", "governance/uag.py",
@@ -183,15 +185,35 @@ class InstallTests(Case):
         self.write("AGENTS.md", "mine\n")
         before, real, calls = snapshot(self.project), installer.put, []
 
-        def failing(project, path, data):
+        def failing(project, path, data, *more):
             calls.append(path)
             if len(calls) == 5:
                 raise OSError("disk full")
-            real(project, path, data)
+            real(project, path, data, *more)
         with mock.patch.object(installer, "put", failing):
             self.do("install", "--merge", "--write", code=2, says="disk full")
         self.assertEqual(snapshot(self.project), before)
         self.do("rollback", code=1, says="E_NO_PREVIOUS")
+
+    def test_two_actions_do_not_run_at_the_same_time(self):
+        with installer.only_one(self.project):
+            self.do("install", "--write", code=1, says="E_BUSY")
+        self.do("install", "--write", says="DONE")
+        with installer.only_one(self.project):
+            self.do("rollback", "--write", code=1, says="E_BUSY")
+
+    def test_what_an_action_left_that_never_began_is_cleared_away(self):
+        """It was killed while it copied files, so before its state was complete. A file of somebody else stays."""
+        store = self.project / ".git/uag-previous"
+        for name, other in (("open-000001-0123456789abcdef", None), ("open-000002-0123456789abcdef", "note.txt")):
+            (store / name).mkdir(parents=True)
+            (store / name / installer.sha(b"x")).write_bytes(b"x")
+            (store / name / ".uag-0123456789abcdef-01234567").write_bytes(b"h")
+            if other:
+                (store / name / other).write_text("mine")
+        self.do("install", "--write", says="DONE")
+        left = sorted(p.relative_to(store).as_posix() for p in store.glob("open-*/*"))
+        self.assertEqual((left, (store / "open-000001-0123456789abcdef").exists()), (["open-000002-0123456789abcdef/note.txt"], False))
 
     def test_unusable_places_are_refused(self):
         plain = self.tmp / "plain"
@@ -315,7 +337,7 @@ class UpgradeTests(Case):
         self.assertEqual((self.project / "CLAUDE.md").read_text(), edited)
 
     def test_uninstall_waits_for_the_hook_to_be_removed(self):
-        (self.project / ".git/uag").mkdir()
+        self.write(f".git/{local_hook.CONFIG}", "{}")
         self.do("uninstall", "--write", code=1, says="E_HOOK")
         self.assertEqual(snapshot(self.project), self.one)
 
@@ -384,7 +406,7 @@ class CheckTests(Case):
         cases = {
             "'enforcment' is not a section": changed(enforcment={}), "E_UNKNOWN_WORKFLOW": changed(specification_workflows=["x"]),
             "E_CONFLICT": changed(specification_workflows=["openspec", "spec-kit"]), "E_UNKNOWN_LANGUAGE": changed(testing={"languages": ["cobol"], "tools": []}),
-            "E_INCOMPATIBLE_TOOL": changed(testing={"languages": ["python"], "tools": ["stryker-js"]}), "'enforcement' must have": changed(enforcement=[]),
+            "E_INCOMPATIBLE_TOOL": changed(testing={"languages": ["python"], "tools": ["stryker-js"]}), "wrong type at profile.enforcement": changed(enforcement=[]),
             "'fail_on' must hold": changed(supply_chain={"fail_on": ["LOW"]}), "missing or not JSON": lambda: self.write("uag-profile.json", "{"),
             "E_DRIFT: MODIFIED CLAUDE.md": lambda: self.write("CLAUDE.md", "x"), "E_DRIFT: MISSING GEMINI.md": lambda: (self.project / "GEMINI.md").unlink(),
             "governance/uag.py is missing or was edited": lambda: self.write("governance/uag.py", "x"),
@@ -442,7 +464,7 @@ class VerifyTests(Case):
         found = uag.tasks(self.project, profile, Path("/c"), Path("/r"))
         self.assertEqual(list(found), ["traceability", "claim R-1", "tests python", "mutation python", "tests dotnet", "properties", "browser", "enforcement",
                                        "supply-chain", "ai-evaluation"])
-        self.assertEqual(found["mutation python"][1:], [str(uag.SCRIPTS / "test_integrity.py"), "mutate", "--project", str(self.project), "--cache", "/c",
+        self.assertEqual(found["mutation python"], [*secure_start.python(), str(uag.SCRIPTS / "test_integrity.py"), "mutate", "--project", str(self.project), "--cache", "/c",
                                                         "--report", "/r/mutation-python.json", "--language", "python"])
         self.assertEqual(uag.upstreams_for(profile), ["ENF-17", "ENF-18", "ENF-19", "ENF-20", "ENF-21", "TEST-07", "TEST-08", "TEST-10", "TEST-11"])
         nothing = {"specification_workflows": []}
@@ -455,13 +477,13 @@ class VerifyTests(Case):
                 mock.patch.object(uag.ti, "missing", lambda cache, name: ["gone"] if name == "ENF-18" else []), \
                 mock.patch.object(uag, "subprocess", runner), mock.patch.object(uag, "ready", lambda project: {}):
             self.do("fetch", "--cache", "/c", says="to fetch: ENF-18")
-        self.assertEqual([c[2:] for c in calls], [["fetch", "--cache", "/c", "ENF-18"]])
+        self.assertEqual([c[len(secure_start.python()) + 1:] for c in calls], [["fetch", "--cache", "/c", "ENF-18"]])
 
     def test_an_outdated_vulnerability_database_is_renewed(self):
         for state, tools_code, renewed in (("OK", 0, False), ("OUTDATED", 0, True), ("MISSING", 0, True), ("OUTDATED", 2, False)):
             with self.subTest(state=state, tools_code=tools_code):
                 calls = []
-                runner = mock.Mock(run=lambda command: calls.append(Path(command[1]).name) or subprocess.CompletedProcess(command, tools_code))
+                runner = mock.Mock(run=lambda command: calls.append(Path(command[len(secure_start.python())]).name) or subprocess.CompletedProcess(command, tools_code))
                 with mock.patch.object(uag, "ready", lambda project: {"supply_chain": {"database_max_age_hours": 5}}), \
                         mock.patch.object(uag.ti, "missing", lambda cache, name: ["gone"] if tools_code else []), mock.patch.object(uag, "subprocess", runner), \
                         mock.patch.object(uag.trivy_database, "check", lambda dest, hours: (state, f"{dest.name} within {hours}", {})):

@@ -14,7 +14,9 @@ read() returns the bytes it checked. The caller must hand on those bytes and mus
   number     NaN, Infinity, a number that overflows or vanishes as a 64-bit float, an integer that such a
              float cannot hold exactly, or one written with more than MAX_DIGITS characters
   malformed  not UTF-8, not JSON, a name given twice, or half of a surrogate pair
-  type       a known field with a value of another type. Missing and unknown fields are left to the policies
+  type       a known field with a value of another type. Missing fields are left to the policies, and so are
+             unknown ones, except in a profile: a setting that nothing reads would be ignored without a word
+  unknown    a field of a profile that no check knows (profile_problems, used by everything that reads one)
 
 The checks cost time and memory in proportion to MAX_BYTES at most: the size is limited while reading,
 nesting and number of values are counted in one pass without recursion before the parser runs, and no
@@ -39,13 +41,25 @@ RECORD = "uag-completion-evidence/"
 # Known fields. A type, a tuple of types, [type of every entry] or {name: type}; "*" stands for any name.
 COUNTS = {"*": int}
 TEXTS = [str]
+CHECK = {"mandatory": bool, "history": bool, "reason": str}
 SHAPES = {
     "profile": {
-        "schema": str, "specification_workflows": TEXTS, "superpowers": bool, "testing": {"*": (dict, list)},
-        "enforcement": {"approvers": TEXTS, "exceptions": [{"*": str}],
-                        "checks": {"*": {"mandatory": bool, "history": bool, "reason": str}}},
+        "schema": str, "specification_workflows": TEXTS, "superpowers": bool,
+        "testing": {
+            "languages": TEXTS, "tools": TEXTS, "capabilities": TEXTS,
+            "mutation": {"files": TEXTS, "min_mutants": int, "reviewed": [{"file": str, "original": str, "replacement": str, "as": str, "reason": str, "line": int}]},
+            "properties": {"min_examples": int, "required": TEXTS},
+            "browser": {"browsers": TEXTS, "min_tests": int, "excluded": [{"test": str, "reason": str}]},
+            "containers": {"images": TEXTS, "min_tests": int, "excluded": [{"test": str, "reason": str}]},
+            "api": {"schema": str, "start": TEXTS, "ready": str, "startup_seconds": int, "min_cases": int, "max_examples": int,
+                    "excluded": [{"operation": str, "check": str, "reason": str}]}},
+        "enforcement": {"approvers": TEXTS, "checks": {"static": CHECK, "secrets": CHECK, "policy": CHECK},
+                        "exceptions": [{"check": str, "rule": str, "file": str, "line": str, "value": str, "context": str, "reason": str,
+                                        "approved_by": str, "approved_on": str, "approval": str}]},
         "supply_chain": {"approvers": TEXTS, "fail_on": TEXTS, "database_max_age_hours": int, "images": TEXTS,
-                         "exceptions": [{"*": str}], "unassessed": [{"*": str}]},
+                         "exceptions": [{"id": str, "target": str, "package": str, "version": str, "controls": str, "reason": str,
+                                         "approved_by": str, "approved_on": str, "expires": str, "approval": str}],
+                         "unassessed": [{"target": str, "reason": str, "approved_by": str, "approved_on": str, "approval": str}]},
         "ai_evaluation": {"capabilities": {"*": str}}},
     "requirements": {"requirements": {"*": {
         "text": str, "description": str, "required_tests": TEXTS, "required_checks": TEXTS, "red_green": bool,
@@ -178,6 +192,28 @@ def check_types(value, kind):
     place = fits(value, SHAPES[kind])
     if place is not None:
         raise Refused("type", f"a value of the wrong type at {kind}{place}")
+
+
+def unknown_fields(value, shape, place=""):
+    """The full path of every field that the shape does not have."""
+    if isinstance(shape, list) and isinstance(value, list):
+        return [name for n, entry in enumerate(value) for name in unknown_fields(entry, shape[0], f"{place}[{n}]")]
+    if not isinstance(shape, dict) or not isinstance(value, dict) or "*" in shape:
+        return []
+    return [path for name, entry in value.items() for path in
+            (unknown_fields(entry, shape[name], f"{place}.{name}".lstrip(".")) if name in shape else [f"{place}.{name}".lstrip(".")])]
+
+
+def profile_problems(profile):
+    """Why uag-profile.json is unusable whatever is read from it: unknown fields, with their path, wrong types, and a selection of nothing."""
+    unknown = [ascii(name[:200])[1:-1] for name in unknown_fields(profile, SHAPES["profile"])]
+    found = [f"unknown field {name}" if "." in name else f"'{name}' is not a section" for name in unknown[:10]]
+    place = fits(profile, SHAPES["profile"])
+    if place is not None:
+        return [*found, f"type: a value of the wrong type at profile{place}"]
+    if "testing" in profile and not profile["testing"].get("languages") and not profile["testing"].get("tools"):
+        found.append("'testing' selects nothing; name a language or a tool, or leave the section out")
+    return found
 
 
 def read(path, kind):

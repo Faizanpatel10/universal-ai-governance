@@ -3,7 +3,7 @@
   "status": "complete",
   "statement": "Stock in a real PostgreSQL server is never sold twice.",
   "evidence": [
-    "records/containers-STOCK-1-pg19.json"
+    "records/containers-STOCK-1-phase5.json"
   ],
   "containers": {
     "ran": 5,

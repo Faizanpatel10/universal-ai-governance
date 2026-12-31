@@ -10,7 +10,12 @@ Exit codes: 0 valid, 1 invalid, 2 registry unreadable or not parseable.
 Limits: this checks structure and internal consistency. It does not contact
 GitHub, and it cannot tell a genuine evidence record from a hand-written one.
 """
-from __future__ import annotations
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
 
 import argparse
 import json
@@ -19,6 +24,8 @@ import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+
+import upstreams
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY = ROOT / "governance" / "upstream-registry.json"
@@ -304,10 +311,41 @@ def validate(data, root=ROOT):
     return errors
 
 
+def lock_problems(data, locked):
+    """[(code, message)]: whether each entry names what the lock files pin. validate() looks only at the registry itself.
+
+    Neither of them looks at the upstream; that is what "upstreams.py verify" does."""
+    errors, seen = [], set()
+    for entry in data["repositories"]:
+        pin, label = locked.get(entry["id"]), entry["id"]
+        seen.add(label)
+        if pin is None:
+            errors.append(("E_LOCK", f"{label}: no lock file pins it"))
+            continue
+        text, commit = entry.get("version_pin") or "", pin.get("commit") or pin.get("source_commit")
+        head, _, more = text.partition(" (")
+        commits = set(re.findall(r"\b[0-9a-f]{40}\b", text))
+        if commits != {commit}:
+            errors.append(("E_LOCK_COMMIT", f"{label}: the version pin names commit {', '.join(sorted(commits)) or 'none'}, the lock {commit}"))
+        if pin.get("version"):
+            named = re.fullmatch(r"(?:.*[ @]|)v?([^ @]+)", head)
+            stated = [named[1] if named else head, *re.findall(r"\b(?:PyPI|npm|NuGet) [^\s;)]+ (\d[^\s;)]*)", more)]
+            wrong = [v for v in stated if v.removeprefix("v") != pin["version"]]
+        else:  # pinned as a commit in Git, with the tag or branch it was found at
+            wrong = [] if head == pin.get("ref") or head == f"commit {commit}" and re.match(rf"{re.escape(str(pin.get('ref')))}\b", more) else [head]
+        if wrong:
+            errors.append(("E_LOCK_VERSION", f"{label}: the version pin says {', '.join(wrong)}, the lock {pin.get('version') or pin.get('ref')}"))
+        if entry.get("license_spdx") != pin.get("license"):
+            errors.append(("E_LOCK_LICENSE", f"{label}: license {entry.get('license_spdx')}, the lock says {pin.get('license')}"))
+        if normalize_url(entry["url"]) != normalize_url(str(pin.get("url"))):
+            errors.append(("E_LOCK", f"{label}: the lock is for {pin.get('url')}"))
+    return errors + [("E_LOCK", f"{name}: pinned by a lock file, but not in the registry") for name in sorted(set(locked) - seen)]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("registry", nargs="?", default=DEFAULT_REGISTRY, type=Path)
-    parser.add_argument("--root", default=ROOT, type=Path, help="base for evidence paths")
+    parser.add_argument("--root", default=ROOT, type=Path, help="base for evidence paths and the lock files")
     args = parser.parse_args(argv)
     try:
         data = load(args.registry)
@@ -315,6 +353,11 @@ def main(argv=None):
         print(f"UNREADABLE: {exc}", file=sys.stderr)
         return 2
     errors = validate(data, args.root)
+    if not errors:
+        try:
+            errors = lock_problems(data, upstreams.load_all(args.root)["upstreams"])
+        except upstreams.Unusable as exc:
+            errors = [("E_LOCK", f"the versions cannot be compared: {exc}")]
     if errors:
         for code, message in errors:
             print(f"{code}: {message}", file=sys.stderr)

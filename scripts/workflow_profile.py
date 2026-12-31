@@ -11,7 +11,8 @@ uag-profile.json:
 
 check rejects, each with its own code:
 
-  E_PROFILE              no profile, unreadable JSON, wrong schema or wrong field types
+  E_PROFILE              no profile, unreadable JSON, wrong schema, wrong field types, or a field that no
+                         check knows, in any section
   E_UNKNOWN_WORKFLOW     a workflow that is not one of the three
   E_CONFLICT             more than one workflow selected (or one selected twice)
   E_UNSELECTED_PRESENT   the project holds the files of a workflow the profile does not select
@@ -25,10 +26,19 @@ Exit codes: 0 valid, 1 rejected, 2 unusable arguments.
 Limits: this reads the profile and looks for each workflow's directories and agent files. It
 cannot stop an agent from running a workflow's commands anyway; the instructions say not to.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import json
 import sys
 from pathlib import Path
+
+import safe_documents
 
 SCHEMA = "uag-profile/1"
 PROFILE = "uag-profile.json"
@@ -73,7 +83,7 @@ def load(project):
     """(profile, problems). The profile is None when it cannot be used at all."""
     path = Path(project) / PROFILE
     try:
-        profile = json.loads(path.read_text(encoding="utf-8"))
+        profile = safe_documents.parse(safe_documents.read_bounded(path.resolve()))
     except (OSError, ValueError) as exc:
         return None, [("E_PROFILE", f"{PROFILE}: missing or not JSON ({type(exc).__name__})")]
     problems = []
@@ -90,6 +100,7 @@ def load(project):
     if len(selected) > 1:
         problems.append(("E_CONFLICT", f"{len(selected)} specification workflows selected ({', '.join(selected)}); "
                                        "select at most one"))
+    problems += [("E_PROFILE", f"{PROFILE} is refused: {text}") for text in safe_documents.profile_problems(profile)]
     return profile, problems
 
 

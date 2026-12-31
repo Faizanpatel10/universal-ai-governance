@@ -18,7 +18,7 @@ and "gitleaks:allow" are not honoured: only an exception in the profile leaves a
             Each is checked by safe_documents.py first, and Conftest gets the bytes that were checked
 
 --staged reads the index, so neither unstaged nor untracked files matter. It leaves the history out and
-instead puts every completion claim through check_completion.py. The hook of local_hook.py uses it.
+instead compares every completion claim with its records, as check_completion.py --recorded does. The hook of local_hook.py uses it.
 
 Exit codes: 0 PASS; 1 FAIL or an unusable profile; 2 BLOCKED; 4 NOT_APPLICABLE, the project has no
 enforcement section. Only 0 is a success.
@@ -26,6 +26,13 @@ enforcement section. Only 0 is a success.
 Limits: only Linux x86-64 was tested. Files that Git ignores are not scanned. Outside a Git repository
 every file is, except installed dependencies. The rules find patterns, not every vulnerability.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import json
 import os
@@ -41,6 +48,7 @@ from pathlib import Path
 
 import enforcement_results as er
 import safe_documents
+import safe_files
 import test_integrity as ti
 import test_results as results
 import upstreams
@@ -404,12 +412,13 @@ def attempt(check, *args):
 
 
 def claims_of(source, names):
-    """{claim: codes of the problems} from the completion gate."""
+    """{claim: codes of the problems} that the completion gate finds in the records. The project's tests are
+    not run here, since this check only reads the project; check_completion.py decides on a claim by running them."""
     import check_completion  # it imports this module's judge
     found = {}
     for name in (n for n in names if re.fullmatch(r"claims/[^/]+\.json", n)):
         try:
-            found[name] = sorted({code for code, _ in check_completion.check(source, source / name)[1]})
+            found[name] = sorted({code for code, _ in check_completion.recorded(source, source / name)[1]})
         except (ValueError, RecursionError):
             found[name] = ["UNREADABLE"]
     return found
@@ -475,8 +484,14 @@ def main(argv=None):
         print("VALID: " + "; ".join(f"{n} {'mandatory' if er.mandatory(section, n) else 'NOT_APPLICABLE'}" for n in er.CHECKS)
               + ("" if args.cache else " (not checked whether the tools are available; give --cache)"))
         return 0
-    path = args.project / args.report
-    path.unlink(missing_ok=True)  # an earlier report must not outlive a run that dies
+    try:
+        with safe_files.Report(args.project, args.report) as report:  # an earlier one does not outlive a run that dies
+            return publish_run(args, report, section, problems)
+    except OSError as exc:
+        return safe_files.refused(exc)
+
+
+def publish_run(args, destination, section, problems):
     if problems and not args.staged:
         return show(results.FAIL, problems, {})
     if section is None and not args.staged:
@@ -491,8 +506,7 @@ def main(argv=None):
             reason = str(exc).replace(str(Path.home()), "~")
             verdict, problems, counts = results.BLOCKED, [("E_TOOL_UNAVAILABLE", reason)], {}
             report = {"schema": "uag-blocked/1", "blocked": reason}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    destination.publish(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     return show(verdict, problems, counts)
 
 

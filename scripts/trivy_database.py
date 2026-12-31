@@ -21,6 +21,13 @@ Limits: the publisher signs nothing, so this shows that the files are those the 
 not that the registry served the right ones. source.json is an ordinary file: whoever can write to the
 cache can replace both. In CI the database is fetched in the job that uses it.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import hashlib
 import json

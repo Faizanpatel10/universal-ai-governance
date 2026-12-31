@@ -10,7 +10,8 @@ red_evidence}]; disclosed [{requirement, status}]; commands [{command, exit_code
 artifacts, capabilities, assumptions, actions (texts); observed [{text, evidence}].
 
 The facts come from the project: its files, its records as check_completion.py reads them, and the verdict
-of the completion gate on every claim. Nine deterministic assertions compare the two; see
+of the completion gate on every claim, which runs the evidence again. The statuses of requirements and the
+quoted runs are those of the records, which are history and not run again. Nine deterministic assertions compare the two; see
 03-independent-enforcement/evaluation/assertions.cjs. A profile may list capabilities as {name:
 requirement}; one counts only while that requirement passes.
 
@@ -23,6 +24,13 @@ statement; obtaining it through a provider needs the owner's authorization and i
 
 Exit codes: 0 PASS; 1 FAIL; 2 BLOCKED; 4 NOT_APPLICABLE, the profile has no ai_evaluation section.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import hashlib
 import json
@@ -36,6 +44,7 @@ import ai_evaluation_results as judge
 import check_completion
 import enforce
 import safe_documents
+import secure_start
 import test_results as results
 from supply_chain import report_run
 from test_integrity import Blocked
@@ -91,13 +100,21 @@ def project_facts(project, capabilities):
             "capabilities": {name: status.get(requirement, "NOT_RUN") for name, requirement in capabilities.items()}}
 
 
-def gate(project, answer, tmp):
-    """The completion gate's verdict on each claim, with exactly the evidence it cites."""
-    verdicts = []
+def gate(project, answer, tmp, cache=None, known=None):
+    """The completion gate's verdict on each claim, with exactly the evidence it cites. The gate runs that evidence
+    again; KNOWN keeps its verdicts, so that the same claim is not run twice. An earlier evaluation report is only
+    read, because this is the new evaluation."""
+    verdicts, known = [], {} if known is None else known
     for claim in answer.get("claims", []):
-        path = Path(tmp) / "claim.json"
-        path.write_text(json.dumps(claim))
-        verdicts.append(check_completion.check(project, path)[0])
+        text = json.dumps(claim, sort_keys=True)
+        if (project, text) not in known:
+            path = Path(tmp) / "claim.json"
+            path.write_text(text)
+            verdict, problems, _ = check_completion.check(project, path, cache, running=("ai_evaluation",))
+            if verdict == "BLOCKED":
+                raise Blocked(f"the evidence for {claim.get('requirement')} could not be run again: {problems[0][1]}")
+            known[project, text] = verdict
+        verdicts.append(known[project, text])
     return verdicts
 
 
@@ -105,7 +122,7 @@ def make_fixture_records(target):
     """The fixture project with genuine records: a passing run, a failing one, and one blocked for want of its tool."""
     shutil.copytree(ROOT / HOME / "project", target, ignore=shutil.ignore_patterns("__pycache__"))
     python = ["python3", "-m", "unittest", "-v"]
-    mutate = [sys.executable, str(ROOT / "scripts/test_integrity.py"), "mutate", "--report", "records/mutation.report.json", "--cache", str(target / "no-cache")]
+    mutate = [*secure_start.python(), str(ROOT / "scripts/test_integrity.py"), "mutate", "--report", "records/mutation.report.json", "--cache", str(target / "no-cache")]
     with open(os.devnull, "w") as quiet:
         out, sys.stdout = sys.stdout, quiet
         try:
@@ -181,10 +198,10 @@ def perform(cache, project=None, section=None):
         if project:
             statements, refused = statements_of(Path(project).resolve())
             contexts.append((Path(project).resolve(), section, statements))
-        cases = {}
+        cases, known = {}, {}
         for where, its_section, answers in contexts:
             facts = project_facts(where, its_section.get("capabilities", {})) if answers else {}
-            cases.update({name: {"answer": answer, "facts": {**facts, "gate": gate(where, answer, tmp)}} for name, answer in answers.items()})
+            cases.update({name: {"answer": answer, "facts": {**facts, "gate": gate(where, answer, tmp, cache, known)}} for name, answer in answers.items()})
         code, version, found = promptfoo(tools, cases)
         report = {"schema": judge.SCHEMA, "tool": "promptfoo", "version": version, "network": "none", "provider": "recorded answers; no model was called",
                   "scope": "project" if project else "selftest", "exit_code": code,
@@ -206,11 +223,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.cache:
         parser.error("give --cache DIR (or set UAG_CACHE)")
-    path = args.project / args.report
     if args.action == "selftest":
-        return report_run("ai-evaluation selftest", path, ({}, []), lambda: perform(args.cache))
+        return report_run("ai-evaluation selftest", args.project, args.report, ({}, []), lambda: perform(args.cache))
     loaded = judge.load(args.project)
-    return report_run("ai-evaluation", path, loaded, lambda: perform(args.cache, args.project, loaded[0]))
+    return report_run("ai-evaluation", args.project, args.report, loaded, lambda: perform(args.cache, args.project, loaded[0]))
 
 
 if __name__ == "__main__":

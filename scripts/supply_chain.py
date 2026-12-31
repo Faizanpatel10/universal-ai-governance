@@ -25,6 +25,13 @@ Limits: only Linux x86-64 was tested. Java archives, dependencies without a lock
 does not support are reported as unassessed, as far as this script knows their names; one it does not know
 is not mentioned. Trivy's configuration rules are those built into the pinned version.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import json
 import os
@@ -36,6 +43,7 @@ import tempfile
 from pathlib import Path
 
 import enforce
+import safe_files
 import supply_chain_results as judge
 import test_results as results
 import trivy_database
@@ -282,12 +290,19 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.cache:
         parser.error("give --cache DIR (or set UAG_CACHE)")
-    return report_run("supply-chain", args.project / args.report, judge.load(args.project), lambda: perform(args.project, args.cache))
+    return report_run("supply-chain", args.project, args.report, judge.load(args.project), lambda: perform(args.project, args.cache))
 
 
-def report_run(name, path, loaded, run):
+def report_run(name, project, path, loaded, run):
     """Run a check, write its report and print its verdict. The earlier report never outlives the run."""
-    path.unlink(missing_ok=True)
+    try:
+        with safe_files.Report(project, path) as report:
+            return publish_run(name, report, loaded, run)
+    except OSError as exc:
+        return safe_files.refused(exc)
+
+
+def publish_run(name, destination, loaded, run):
     section, problems = loaded
     if problems:
         return show(name, results.FAIL, problems, {})
@@ -303,8 +318,7 @@ def report_run(name, path, loaded, run):
             reason = str(exc).replace(str(Path.home()), "~")
             verdict, problems, counts = results.BLOCKED, [("E_TOOL_UNAVAILABLE", reason)], {}
             report = {"schema": "uag-blocked/1", "blocked": reason}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    destination.publish(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     return show(name, verdict, problems, counts)
 
 

@@ -10,14 +10,15 @@
     uag.py --project DIR check                     is the setup complete, current and valid? runs no tool
     uag.py --project DIR fetch                     download the pinned tools the profile selects, no others, and
                                                    renew an outdated vulnerability database
-    uag.py --project DIR verify [--only NAME ...]  run what the profile selects; writes nothing to the project
+    uag.py --project DIR verify [--only NAME ...]  run what the profile selects, and compare the required
+                                                   tests with what was executed; writes nothing to the project
     uag.py --project DIR run NAME ACTION ...       one of the framework's tools on this project
     uag.py --project DIR upgrade [--write]         bring the project to this checkout's version
     uag.py --project DIR rollback [--write]        undo the last install, upgrade or uninstall in this clone
     uag.py --project DIR uninstall [--write]       take out what install put in; keep what is the project's own
     uag.py command install|remove --bin DIR        optional: a "uag" command for all projects, in DIR
 
-In an installed project "python3 governance/uag.py COMMAND" does the same without --project. install,
+In an installed project "python3 -I -S governance/uag.py COMMAND" does the same without --project. install,
 upgrade, rollback and uninstall print a plan and change nothing until --write is given. What they do, and
 never do, is described in installer.py. A project uses exactly the commit of the framework it was set up
 with; verify, fetch and run refuse to work with another one.
@@ -32,6 +33,13 @@ missing; 3 conflicts, nothing was written; for verify, 3 inconclusive.
 Limits: only Linux x86-64 was tested. verify runs the checks on this computer, where whoever can change the
 project can also change the checks. It is not independent, and passing is no proof that software is correct.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import os
 import shlex
@@ -42,9 +50,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import agent_instructions as ai
+import check_completion
 import enforcement_results
 import installer
+import safe_files
+import secure_start
 import test_integrity as ti
+import test_results
 import trivy_database
 import upstreams
 import workflow_profile
@@ -113,7 +125,7 @@ def install(project, args):
     code = carry_out(project, "install", installer.plan_install(project, args.agents, args.checks, args.merge, args.project_instructions), args.write)
     if code == 0 and args.write:
         print("Next: write the project's own instructions in governance/instructions/project.md, run 'upgrade --write' to\n"
-              "include them, then 'python3 governance/uag.py check', and commit the new files.")
+              "include them, then 'python3 -I -S governance/uag.py check', and commit the new files.")
     return code
 
 
@@ -169,28 +181,28 @@ def fetch(project, args):
     needed = upstreams_for(profile)
     absent = [name for name in needed if ti.missing(args.cache, name)]
     print(f"The profile needs {', '.join(needed) or 'no tool'}; to fetch: {', '.join(absent) or 'nothing'}")
-    code = subprocess.run([sys.executable, str(SCRIPTS / "upstreams.py"), "fetch", "--cache", str(args.cache), *absent]).returncode if absent else 0
+    code = subprocess.run([*secure_start.python(), str(SCRIPTS / "upstreams.py"), "fetch", "--cache", str(args.cache), *absent]).returncode if absent else 0
     if code == 0 and "ENF-20" in needed:  # the vulnerability database is of use for a few days only
         hours = profile["supply_chain"].get("database_max_age_hours", trivy_database.MAX_AGE_HOURS)
         state, detail, _ = trivy_database.check(args.cache / "ENF-20", hours)
         print(f"Vulnerability database: {state} ({detail})")
         if state != trivy_database.OK:
-            code = subprocess.run([sys.executable, str(SCRIPTS / "trivy_database.py"), "fetch", "--cache", str(args.cache)]).returncode
+            code = subprocess.run([*secure_start.python(), str(SCRIPTS / "trivy_database.py"), "fetch", "--cache", str(args.cache)]).returncode
     return code
 
 
 def tasks(project, profile, cache, reports):
     """{name: command} for every check the profile selects."""
     def script(name, action, *options):
-        return [sys.executable, str(SCRIPTS / f"{name}.py"), action, "--project", str(project), *map(str, options)]
+        return [*secure_start.python(), str(SCRIPTS / f"{name}.py"), action, "--project", str(project), *map(str, options)]
 
     def report(name, *options):
         return "--cache", cache, "--report", reports / f"{name}.json", *options
     found, testing = {}, profile.get("testing", {})
     if profile["specification_workflows"]:
-        found["traceability"] = script("spec_trace", "check")
+        found["traceability"] = script("spec_trace", "check", "--cache", cache)
     for claim in sorted((project / "claims").glob("*.json")):
-        found[f"claim {claim.stem}"] = script("check_completion", "check", claim)
+        found[f"claim {claim.stem}"] = script("check_completion", "check", claim, "--cache", cache)
     for language in testing.get("languages", []):
         found[f"tests {language}"] = script("test_integrity", "tests", *report(f"tests-{language}", "--language", language))
         if ti.LANGUAGES[language]["mutation"] in testing["tools"]:
@@ -206,31 +218,72 @@ def tasks(project, profile, cache, reports):
     return found
 
 
+def required_tests(project, profile, selected, done, reports):
+    """(verdict, summary, details) of comparing requirements.json with what the checks executed, or None if there is
+    nothing to compare. One check by itself cannot tell that a test is missing which another one could have run."""
+    testing = profile.get("testing", {})
+    formats = {**{f"tests {n}": ti.LANGUAGES[n]["tests"] for n in testing.get("languages", [])}, **{m["check"]: m["check"] for m in ti.CAPABILITIES.values()}}
+    runners = [n for n in selected if n in formats or n.startswith("claim ")]
+    try:
+        needed = {name: spec["required_tests"] for name, spec in ti.requirements_of(project).items() if spec.get("required_tests")}
+    except ValueError as exc:
+        return "FAIL", str(exc), []
+    if not needed or not runners:
+        return None
+    if set(runners) - set(done):
+        return "NOT_RUN", "not compared, because not every check that runs tests was chosen", []
+    outcomes, accepted = {}, set()
+    for name in runners:
+        if name.startswith("claim "):  # accepted only after its tests, among them all required ones, ran again and passed
+            if done[name][0] == "PASS":
+                accepted.add(check_completion.load_json(project / f"claims/{name.partition(' ')[2]}.json")["requirement"])
+            continue
+        try:
+            text = (reports / f"{name.replace(' ', '-')}.json").read_text(encoding="utf-8-sig")
+            outcomes.update(test_results.read_tests(formats[name], text)["outcomes"] if name.startswith("tests ") else test_results.report_outcomes(formats[name], text))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):  # no usable report: its own verdict says why
+            pass
+    unmet = [(requirement, test, ti.result_in(outcomes, test)) for requirement, tests in needed.items() if requirement not in accepted for test in tests]
+    unmet = [entry for entry in unmet if entry[2] != "ok"]
+    if not unmet:
+        return "PASS", "each of them was executed and passed", []
+    unknown = [entry for entry in unmet if entry[2] is None and (any(v == "BLOCKED" for v, _ in done.values()) or not ti.reported_by(entry[1]) & ti.sources(testing))]
+    verdict = "BLOCKED" if len(unknown) == len(unmet) else "FAIL"
+    return verdict, f"{len(unmet)} were not executed and passed", [f"{r}: {t}: {result or 'not executed'}" for r, t, result in unmet[:12]]
+
+
 def verify(project, args):
     profile = ready(project)
     print("PASS           setup: complete, current and valid")
     with tempfile.TemporaryDirectory(prefix="uag-verify-") as tmp:
-        reports = args.reports.resolve() if args.reports else Path(tmp)
+        reports = Path(os.path.abspath(args.reports)) if args.reports else Path(tmp).resolve()
         selected = tasks(project, profile, args.cache.resolve(), reports)
+        for command in selected.values():
+            if "--report" in command and (why := safe_files.report_problem(project, command[command.index("--report") + 1])):
+                raise Refused("E_REPORT", f"nothing was run: {why}")
         kinds = {name.split()[0] for name in selected}
         if unknown := set(args.only or ()) - set(selected) - kinds:
             raise Refused("E_NOT_SELECTED", f"the profile does not select {', '.join(sorted(unknown))}; it selects {', '.join(selected) or 'nothing'}")
         chosen = {n: c for n, c in selected.items() if not args.only or n in args.only or n.split()[0] in args.only}
 
         def one(command):
-            done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=ti.plain_environment())
             return VERDICTS.get(done.returncode, "BLOCKED"), done.stdout
         with ThreadPoolExecutor(max_workers=3) as pool:
             done = dict(zip(chosen, pool.map(one, chosen.values())))
+        required = required_tests(project, profile, selected, done, reports)
     for name, (verdict, output) in done.items():
         print(f"{verdict:<14} {name}")
         if verdict != "PASS":
             print("\n".join(f"    {line}" for line in output.strip().splitlines()[-12:]))
+    if required:
+        print(f"{required[0]:<14} required tests: {required[1]}")
+        print("".join(f"    {line}\n" for line in required[2]), end="")
     left = [n for n in selected if n not in chosen]
     if left:
         print(f"{'NOT_RUN':<14} {', '.join(left)}")
     found = [verdict for verdict, _ in done.values()]
-    overall = next((v for v in WORST if v in found), "PASS")
+    overall = next((v for v in WORST if v in [*found, *([required[0]] if required else [])]), "PASS")
     scope = "only the setup was checked, because the profile selects no check" if not selected else f"{found.count('PASS')} of {len(selected)} selected checks passed"
     print(f"{overall}: {scope}" + ("" if overall != "PASS" or not left else "; the others were not run"))
     return {v: k for k, v in VERDICTS.items()}[overall]
@@ -238,8 +291,8 @@ def verify(project, args):
 
 def run(project, args):
     ready(project)
-    env = {**os.environ, "UAG_CACHE": str(args.cache.resolve())}
-    return subprocess.run([sys.executable, str(SCRIPTS / f"{args.tool}.py"), args.action, "--project", str(project), *args.rest], env=env).returncode
+    env = {**ti.plain_environment(), "UAG_CACHE": str(args.cache.resolve())}
+    return subprocess.run([*secure_start.python(), str(SCRIPTS / f"{args.tool}.py"), args.action, "--project", str(project), *args.rest], env=env).returncode
 
 
 # The optional command for all projects
@@ -256,8 +309,9 @@ def command(args):
         target.unlink()
         print(f"REMOVED {target}")
         return 0
-    target.write_text(f'#!/bin/sh\n{MARK}\nexec python3 {shlex.quote(str(SCRIPTS / "uag.py"))} "$@"\n', encoding="utf-8")
-    target.chmod(0o755)
+    text = f'#!/bin/sh\n{MARK}\nunset {" ".join(secure_start.FOLLOWED)}\nexec python3 -I -S {shlex.quote(str(SCRIPTS / "uag.py"))} "$@"\n'
+    with safe_files.Folder(target.parent) as folder:
+        folder.put(target.name, text.encode(), target.read_bytes() if ours else None, 0o755)
     print(f"INSTALLED {target}\nWithout --project it works on the current directory. Remove it with: uag command remove --bin {shlex.quote(str(args.bin))}")
     return 0
 

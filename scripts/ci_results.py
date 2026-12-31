@@ -8,16 +8,21 @@ says the job succeeded, and it belongs to this candidate, this trusted revision,
   E_CHECK_MISSING     a required check left no result
   E_CHECK_FAILED      a check found something, or E_CHECK_BLOCKED: it could not be carried out
   E_CHECK_CANCELLED   its job was cancelled or ran out of time
+  E_JOB_UNCONFIRMED   nothing says that its job succeeded: no conclusion, one that is still open, or an unknown one
   E_CHECK_SKIPPED     its job was skipped, or a tool said "not applicable" to a required check
-  E_CONTRADICTION     two results for one check, a result for no check, a status that its steps or its job
+  E_CONTRADICTION     two results or two jobs for one check, a result or job for no check, a status that its steps or its job
                       do not bear out, or a report that is judged differently when it is judged again
   E_STALE             made for another commit, tree, trusted revision, policy or run
   E_RESULT            unreadable
   E_NOT_APPROVED      a protected file changed or a policy was weakened, and no owner listed in the trusted
                       policy approved exactly this commit
 
-Verdicts: FAIL for any of these except E_CHECK_MISSING, E_CHECK_BLOCKED and E_CHECK_CANCELLED, which alone
-give BLOCKED. Both keep the gate closed.
+A policy can name projects under local_only: {project: check}. That check needs something that CI does not give
+to untrusted code, so it is LOCAL_ONLY: the result of "evidence" says NOT_RUN for it, and the verdict repeats that.
+It is never part of what PASS stands for. A result that leaves it out or says anything else is E_CONTRADICTION.
+
+Verdicts: FAIL for any of these except E_CHECK_MISSING, E_CHECK_BLOCKED, E_CHECK_CANCELLED and
+E_JOB_UNCONFIRMED, which alone give BLOCKED. Both keep the gate closed.
 
 Limits: reports and logs come from jobs that also ran the candidate's own tests. Those tests ran in a
 sandbox without access to the results, but a test suite can always print what it likes; that is why
@@ -30,8 +35,9 @@ import check_completion
 import test_results
 from test_results import BLOCKED, FAIL, PASS
 
+NOT_RUN = "NOT_RUN"
 POLICY_SCHEMA, SCHEMA, VERDICT_SCHEMA = "uag-ci-policy/1", "uag-ci-result/1", "uag-ci-verdict/1"
-WAITING = ("E_CHECK_MISSING", "E_CHECK_BLOCKED", "E_CHECK_CANCELLED")
+WAITING = ("E_CHECK_MISSING", "E_CHECK_BLOCKED", "E_CHECK_CANCELLED", "E_JOB_UNCONFIRMED")
 BINDINGS = (("candidate", "commit"), ("candidate", "tree"), ("trusted", "commit"), ("trusted", "policy"))
 CONCLUSIONS = {"cancelled": "E_CHECK_CANCELLED", "timed_out": "E_CHECK_CANCELLED", "skipped": "E_CHECK_SKIPPED", "neutral": "E_CHECK_SKIPPED"}
 
@@ -48,6 +54,13 @@ def policy_problems(policy):
     for name in ("owners", "protected", "projects"):
         if not isinstance(policy.get(name), list) or not all(isinstance(e, str) and e for e in policy[name]):
             found.append(f"'{name}' must be a list of names")
+    reasons, local = policy.get("not_in_ci", {}), policy.get("local_only", {})
+    if not isinstance(reasons, dict) or not all(isinstance(r, str) and r.strip() for r in reasons.values()):
+        found.append("'not_in_ci' must give a reason for each check")
+    elif not isinstance(local, dict) or not all(isinstance(c, str) and c in reasons for c in local.values()):
+        found.append("'local_only' must name one check of 'not_in_ci' for each project")
+    elif local and not found and (set(local) - set(policy["projects"]) or "evidence" not in checks):
+        found.append("'local_only' may only name entries of 'projects', and needs the check 'evidence'")
     return found
 
 
@@ -66,7 +79,11 @@ def judge_tests(step):
     parsed = check_completion.parse_unittest(step["log"])
     if parsed is None:
         return ["the log has no summary of the tests"]
-    counts, problems = parsed["counts"], []
+    counts, problems = parsed["counts"], list(parsed["contradictions"])
+    if (parsed["verdict"] == "OK") != (step["exit_code"] == 0):
+        problems.append(f"the log says {parsed['verdict']}, the exit code is {step['exit_code']}")
+    if bad := sorted(t for t, result in parsed["outcomes"].items() if result != "ok"):
+        problems.append(f"{len(bad)} tests did not pass: {', '.join(f'{t} ({parsed["outcomes"][t]})' for t in bad[:5])}")
     if parsed["verdict"] != "OK" or not counts["ran"]:
         problems.append(f"{counts['ran']} tests ran, {counts['failures']} failed, {counts['errors']} had errors")
     if counts["skipped"] or counts["expected_failures"]:
@@ -102,6 +119,21 @@ def judge_result(result):
     return problems
 
 
+def judge_local(policy, result):
+    """Problems of what a result says about the checks that only run locally."""
+    entries, name = result.get("local_only", []), result["check"]
+    if not isinstance(entries, list) or not all(isinstance(e, dict) and all(isinstance(e.get(k), str) for k in ("project", "claim", "check", "status")) for e in entries):
+        raise ValueError("local_only cannot be read")
+    said = [(e["project"], e["check"]) for e in entries]
+    wanted = set(policy.get("local_only", {}).items()) if name == "evidence" else set()
+    problems = [("E_CONTRADICTION", f"{name}: says {e['status']} for a check that only runs locally") for e in entries if e["status"] != NOT_RUN]
+    if set(said) - wanted:
+        problems.append(("E_CONTRADICTION", f"{name}: treats a check as local that the policy does not"))
+    if result["status"] == PASS and wanted - set(said):
+        problems.append(("E_CONTRADICTION", f"{name}: does not say that these checks were not run: {', '.join(sorted(p for p, _ in wanted - set(said)))}"))
+    return problems
+
+
 def approved(reviews, owners, commit):
     """The owners whose last decision on the pull request is an approval of this commit; [] if one objects."""
     last = {}
@@ -115,7 +147,10 @@ def approved(reviews, owners, commit):
 
 
 def gate(policy, expected, results, jobs, reviews=()):
-    """The verdict. results: list of parsed results; jobs: {check: conclusion}, or {"*": conclusion of all}."""
+    """The verdict. results: list of parsed results; jobs: {check: conclusion, or a list of those of all its jobs}.
+
+    Inside a run GitHub offers only one conclusion for all jobs of the matrix: {"*": conclusion}. It is accepted
+    alone, never together with single ones. The verdict on a finished run names every job."""
     problems, required, by_check = [], policy["checks"], {}
     for result in results:
         if not isinstance(result, dict) or result.get("schema") != SCHEMA or not isinstance(result.get("check"), str):
@@ -123,11 +158,23 @@ def gate(policy, expected, results, jobs, reviews=()):
         else:
             by_check.setdefault(result["check"], []).append(result)
     problems += [("E_CONTRADICTION", f"{re.sub(r'[^a-z_-]', '?', name)[:40]}: a result for a check the policy does not have") for name in sorted(set(by_check) - set(required))]
-    needs_approval = []
+    if not isinstance(jobs, dict):
+        problems, jobs = [*problems, ("E_CONTRADICTION", "the conclusions of the jobs cannot be read")], {}
+    strange = set(jobs) - set(required) - {"*"}
+    if strange or "*" in jobs and len(jobs) > 1:
+        problems.append(("E_CONTRADICTION", f"{len(strange)} jobs are for no check of the policy" if strange else "one conclusion for all jobs is mixed with single ones"))
+    needs_approval, local = [], []
     for name in required:
-        conclusion, found = jobs.get(name, jobs.get("*", "missing")), by_check.get(name, [])
+        conclusion, found = jobs.get(name, jobs.get("*")), by_check.get(name, [])
+        if isinstance(conclusion, list):
+            if len(conclusion) > 1:
+                problems.append(("E_CONTRADICTION", f"{name}: {len(conclusion)} jobs"))
+            conclusion = conclusion[0] if len(conclusion) == 1 else None
+        conclusion = conclusion if isinstance(conclusion, str) else "missing"
         if conclusion in CONCLUSIONS:
             problems.append((CONCLUSIONS[conclusion], f"{name}: its job was {conclusion}"))
+        elif conclusion not in ("success", "failure"):
+            problems.append(("E_JOB_UNCONFIRMED", f"{name}: its job did not report success, but {re.sub(r'[^a-z_]', '?', conclusion)[:40]}"))
         if not found:
             problems.append(("E_CHECK_MISSING", f"{name}: no result (job: {conclusion})"))
             continue
@@ -140,7 +187,8 @@ def gate(policy, expected, results, jobs, reviews=()):
                     problems.append(("E_STALE", f"{name}: the files were not those of the commit"))
                 if result["run"] != expected["run"]:
                     problems.append(("E_STALE", f"{name}: made in another run"))
-                problems += judge_result(result)
+                problems += judge_result(result) + judge_local(policy, result)
+                local += result.get("local_only", [])
                 needs_approval += result.get("needs_approval", [])
             except (KeyError, TypeError, AttributeError, ValueError, test_results.Unsupported) as exc:
                 problems.append(("E_RESULT", f"{name}: cannot be judged ({type(exc).__name__})"))
@@ -155,4 +203,4 @@ def gate(policy, expected, results, jobs, reviews=()):
     codes = {code for code, _ in problems}
     verdict = FAIL if codes - set(WAITING) else BLOCKED if codes else PASS
     return {"schema": VERDICT_SCHEMA, "verdict": verdict, **expected, "checks": {n: sorted({str(r.get("status")) for r in by_check.get(n, [])}) or ["MISSING"] for n in required},
-            "problems": [list(p) for p in problems], "approved_by": owners, "approved_changes": needs_approval if owners else []}
+            "local_only": local, "problems": [list(p) for p in problems], "approved_by": owners, "approved_changes": needs_approval if owners else []}

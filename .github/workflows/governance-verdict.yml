@@ -35,4 +35,4 @@ jobs:
       - name: Judge the run and set the status
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/ci.py verdict --base . --repository "$GITHUB_REPOSITORY" --run "$RUN" --results "$RUNNER_TEMP/verdict"
+        run: python3 -I -S scripts/ci.py verdict --base . --repository "$GITHUB_REPOSITORY" --run "$RUN" --results "$RUNNER_TEMP/verdict"

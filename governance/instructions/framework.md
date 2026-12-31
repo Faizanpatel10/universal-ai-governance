@@ -4,7 +4,7 @@ Read [`governance/RULES.md`](governance/RULES.md) before doing anything. Those r
 
 ### Running the framework's tools
 
-If the project has `governance/uag.py`, it was set up by the framework, whose scripts are kept outside the project. There, run every `scripts/NAME.py ACTION ...` named below as `python3 governance/uag.py run NAME ACTION ...`; the project and the tools are filled in. `python3 governance/uag.py verify` runs all checks that `uag-profile.json` selects. If it prints BLOCKED because the framework or a tool is missing, nothing was checked: report that, and do not download or install anything without the owner's approval.
+If the project has `governance/uag.py`, it was set up by the framework, whose scripts are kept outside the project. There, run every `scripts/NAME.py ACTION ...` named below as `python3 -I -S governance/uag.py run NAME ACTION ...`; the project and the tools are filled in. `python3 -I -S governance/uag.py verify` runs all checks that `uag-profile.json` selects. Keep `-I -S`: without them, files that `PYTHONPATH` or an active `.venv` names can answer in the framework's place, so such an answer supports no claim. The same holds if `PYTHONEXECUTABLE` or `__PYVENV_LAUNCHER__` is set: unset them first. To upgrade a project, start `scripts/uag.py --project DIR upgrade` of the framework's checkout, not the project's launcher. If it prints BLOCKED because the framework or a tool is missing, nothing was checked: report that, and do not download or install anything without the owner's approval.
 
 ### Superpowers skills
 
@@ -28,11 +28,11 @@ A project may select one specification workflow in `uag-profile.json`: GitHub Sp
 - Each task names the requirement it implements, and each required test names it too. Before saying a requirement is done, `scripts/spec_trace.py check` must print TRACED, where the project has it.
 - Run the workflow's tools from the project, never with a global install, and keep their hosted calls off: for OpenSpec pass `--scope project` to `init` and set `OPENSPEC_TELEMETRY=0`.
 
-`python3 scripts/workflow_profile.py ownership --project DIR` prints who owns each step. The workflows' steps are instructions to you: only their results are checked.
+`python3 -I -S scripts/workflow_profile.py ownership --project DIR` prints who owns each step. The workflows' steps are instructions to you: only their results are checked.
 
 ### Completion claims
 
-Where the project has `scripts/check_completion.py` or `governance/uag.py`, record verification with its `run` command and claim completion only after its `check` command prints ACCEPTED. Otherwise state which evidence status applies (PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE or PARTIAL), with the command and its result.
+Where the project has `scripts/check_completion.py` or `governance/uag.py`, record verification with its `run` command and claim completion only after its `check` command prints ACCEPTED. It runs the evidence again to say so. BLOCKED means that something could not be run, and CONSISTENT, from `--recorded`, that only the records were read; neither supports a claim. Only the test runners it names are evidence; the output of any other command is kept as an observation. Otherwise state which evidence status applies (PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE or PARTIAL), with the command and its result.
 
 ### Enforcement checks
 

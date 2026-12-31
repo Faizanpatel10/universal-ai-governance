@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Run Universal AI Governance on this project.
 
-    python3 governance/uag.py check       is the setup complete, current and valid?
-    python3 governance/uag.py verify      run every check that uag-profile.json selects
-    python3 governance/uag.py run NAME    one tool, for example: run check_completion check claims/R-1.json
-    python3 governance/uag.py --help      everything else
+    python3 -I -S governance/uag.py check       is the setup complete, current and valid?
+    python3 -I -S governance/uag.py verify      run every check that uag-profile.json selects
+    python3 -I -S governance/uag.py run NAME    one tool, for example: run check_completion check claims/R-1.json
+    python3 -I -S governance/uag.py --help      everything else
+
+-I -S keep Python from loading files of this project, or named by PYTHONPATH, in the place of its own. Without
+them this file starts itself again with them, but a sitecustomize.py on PYTHONPATH or a .pth file of an active
+.venv has then already run, and could have answered instead. "python3" must be one from outside the project.
+It takes PYTHONEXECUTABLE and __PYVENV_LAUNCHER__, which name another Python, out of the environment as well.
 
 This file was put here by the framework's scripts/uag.py and is replaced by "upgrade": do not edit it.
 The framework itself is not part of the project. It is a Git checkout of its own, found through the
@@ -12,9 +17,28 @@ environment variable UAG_HOME or else the setting uag.home of this clone, which 
 
 Exit code: that of the command, or 2 if the framework is not there.
 """
+import sys
+
+if __name__ == "__main__":
+    if not sys.flags.isolated:
+        del sys.path[:]  # its first entry is this folder, which belongs to the project
+    import os  # already loaded when Python started
+    followed = [v for v in ("PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__") if os.environ.get(v)]  # by Python, in spite of -I
+    for variable in [v for v in os.environ if v in followed or v.startswith("PYTHON") and v != "PYTHONDONTWRITEBYTECODE"]:
+        del os.environ[variable]
+    python = os.path.realpath("/proc/self/exe")  # the kernel knows which program runs, whatever sys.executable says
+    if not os.path.isfile(python):
+        if followed:
+            sys.stderr.write("BLOCKED: " + " and ".join(followed) + " may name another Python, and this system does not say which one runs. Unset it.\n")
+            sys.exit(2)
+        python = sys.executable
+    elif not followed and os.path.realpath(sys.executable or "") == python:
+        python = sys.executable  # the same one, by the name it was started with
+    if followed or python != sys.executable or not (sys.flags.isolated and sys.flags.no_site):
+        os.execv(python, [python, "-I", "-S", os.path.abspath(__file__)] + sys.argv[1:])
+
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -41,7 +65,7 @@ def main():
               "  2. Tell this clone where it is:  git config uag.home /path/to/universal-ai-governance\n"
               "     or set the environment variable UAG_HOME.", file=sys.stderr)
         return 2
-    return subprocess.run([sys.executable, str(framework / "scripts" / "uag.py"), "--project", str(PROJECT)] + sys.argv[1:]).returncode
+    return subprocess.run([sys.executable, "-I", "-S", str(framework / "scripts" / "uag.py"), "--project", str(PROJECT)] + sys.argv[1:]).returncode
 
 
 if __name__ == "__main__":

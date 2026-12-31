@@ -16,7 +16,6 @@ hand: they test the evaluator, not a model. An answer that passes is consistent 
 it can still be wrong in ways no assertion looks for. Nothing here eliminates hallucinations.
 """
 import enforcement_results
-import safe_documents
 from test_results import BLOCKED, FAIL, PASS, Unsupported
 
 PROFILE = enforcement_results.PROFILE
@@ -32,14 +31,7 @@ def load(project):
     profile, problems = enforcement_results.load_profile(project)
     if profile is None or "ai_evaluation" not in profile:
         return None, problems
-    section = profile["ai_evaluation"]
-    try:
-        safe_documents.check_types(profile, "profile")
-    except safe_documents.Refused as exc:
-        return section if isinstance(section, dict) else None, [("E_PROFILE", f"{PROFILE} is refused: {exc}")]
-    if set(section) - {"capabilities"}:
-        return section, [("E_PROFILE", "'ai_evaluation' may have only capabilities")]
-    return section, []
+    return profile["ai_evaluation"], []
 
 
 def required(project):

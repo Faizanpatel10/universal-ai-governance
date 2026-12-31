@@ -11,8 +11,10 @@ Three small running applications that show real end-to-end, integration and API 
 Each has the requirement and what it needs as evidence (`requirements.json`), its capability, tool and policy (`uag-profile.json`), a recorded run (`records/`) and a completion claim (`claims/`):
 
 ```sh
-python3 scripts/check_completion.py check --project examples/integration-validation/web examples/integration-validation/web/claims/SEATS-1.json
+python3 scripts/check_completion.py check --project examples/integration-validation/web examples/integration-validation/web/claims/SEATS-1.json --cache DIR
 ```
+
+`service` and `web` can only be run on a computer with Docker and the pinned browser. CI reports their checks as `LOCAL_ONLY`, `NOT_RUN`, and a changed sample needs a new recorded run: [CI](../../03-independent-enforcement/ci/README.md#checks-that-only-run-locally).
 
 ## `variants.json`: deliberate defects
 

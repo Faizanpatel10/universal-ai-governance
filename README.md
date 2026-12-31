@@ -27,10 +27,10 @@ To use the framework in a project of yours, follow [Using the framework in your 
 Uses the Python standard library and Git. Fetching and verifying the upstreams also needs Node.js, Claude Code, a local Docker daemon and the network. **Verified only on Linux x86-64 with the Python version named in the evidence record.** Other Python versions, macOS and Windows are unverified. Use a full clone, because the checks read the baseline commit.
 
 ```sh
-python3 scripts/validate_inventory.py
+python3 -I -S scripts/validate_inventory.py
 python3 -m unittest discover -s tests
-python3 scripts/fault_inject.py
-python3 scripts/verify_phase4.py --check
+python3 -I -S scripts/fault_inject.py
+python3 -I -S scripts/secure_start.py verify_phase4 --check
 ```
 
 The last command reports whether the stored evidence still applies to the files you have, before or after a commit, and lists every criterion that has not passed. See [verification](verification/README.md) for how that works and what it does not prove.

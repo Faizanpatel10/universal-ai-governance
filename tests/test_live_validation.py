@@ -131,7 +131,7 @@ class ExitCodeTests(LiveCase):
 
     def test_an_earlier_report_does_not_outlive_a_crash(self):
         project = self.sample("api")
-        (project / "records/r.json").write_text("earlier")
+        (project / "records/r.json").write_text('{"schema": "uag-api-report/1", "earlier": true}')
 
         def adapter(run, policy, pin, seed):
             raise RuntimeError("stand-in crash")

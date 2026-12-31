@@ -30,6 +30,13 @@ Exit codes: 0 all verified (vendored: nothing copied without a notice), 1 a prob
 Limits: verification shows that the files on disk are the pinned ones. It does not show that
 the upstream is free of defects, or that a hosted service behaves the same tomorrow.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import hashlib
 import json
@@ -44,6 +51,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import secure_start
 import trivy_database
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -108,8 +116,8 @@ def fetch(cache, ids, lock, root=ROOT):
         elif entry["kind"] == "pip":
             dest.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(Path(root) / entry["runtime"] / PIP_LOCK, dest / PIP_LOCK)
-            steps = [] if (dest / "venv").is_dir() else [(sys.executable, "-m", "venv", str(dest / "venv"))]
-            steps += [(str(dest / "venv/bin/python"), "-m", "pip", "install", "--quiet", "--require-hashes",
+            steps = [] if (dest / "venv").is_dir() else [(secure_start.trusted(), "-I", "-m", "venv", str(dest / "venv"))]
+            steps += [(str(dest / "venv/bin/python"), "-I", "-m", "pip", "install", "--quiet", "--require-hashes",
                        "--only-binary", ":all:", "--no-deps", "--no-cache-dir", "-r", str(dest / PIP_LOCK))]
         else:
             if shutil.which("npm") is None:

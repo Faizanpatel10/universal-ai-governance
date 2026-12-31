@@ -11,7 +11,7 @@ Three small projects, one per language, that show the difference between tests t
 Each has the requirement and what it needs as evidence (`requirements.json`), the tools and the policy (`uag-profile.json`), the recorded runs (`records/`) and a completion claim (`claims/`):
 
 ```sh
-python3 scripts/check_completion.py check --project examples/test-integrity/python examples/test-integrity/python/claims/SPLIT-1.json
+python3 scripts/check_completion.py check --project examples/test-integrity/python examples/test-integrity/python/claims/SPLIT-1.json --cache DIR
 ```
 
 ## `variants/`: deliberate faults

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -183,6 +184,23 @@ class CliTests(GateCase):
 SAMPLES = ROOT / "examples" / "test-integrity"
 
 
+class RecordTests(GateCase):
+    """What the records alone say. check runs the tests as well, which would hide that one of these no longer works."""
+
+    def test_consistent_records_are_reported_as_history(self):
+        with redirect_stdout(io.StringIO()) as out:
+            code = gate.main(["check", "--recorded", "--project", str(self.project), str(self.project / "claims/DEMO-1.json")])
+        self.assertEqual((code, out.getvalue().split()[0]), (3, "CONSISTENT"))
+
+    def test_another_program_supports_no_claim(self):
+        path = self.project / "records/green-DEMO-1.json"
+        record = json.loads(path.read_text())
+        for program in ("cat", "./python3", ".venv/bin/python3"):
+            path.write_text(json.dumps({**record, "command": [program, "-m", "unittest", "-v"]}))
+            verdict, problems, _ = gate.recorded(self.project, self.project / "claims/DEMO-1.json")
+            self.assertEqual((verdict, [code for code, _ in problems]), ("REJECTED", ["E_OBSERVATION"]), program)
+
+
 class ResultFileCase(unittest.TestCase):
     """A copy of a recorded real run and its claim."""
 
@@ -211,8 +229,11 @@ class ResultFileCase(unittest.TestCase):
                 path.write_text(json.dumps(record), encoding="utf-8")
 
     def codes(self):
-        verdict, problems, _ = gate.check(self.project, self.claim)
-        self.assertEqual(verdict, "REJECTED" if problems else "ACCEPTED")
+        """What is wrong with the records. If nothing is, that alone still accepts no claim: the tools are not here."""
+        verdict, problems, _ = gate.recorded(self.project, self.claim)
+        self.assertEqual(verdict, "REJECTED" if problems else "CONSISTENT")
+        if not problems:
+            self.assertEqual(gate.check(self.project, self.claim)[0], "BLOCKED")
         return {code for code, _ in problems}
 
 
@@ -223,6 +244,21 @@ class ResultFileTests(ResultFileCase):
         for language, claim in (("python", "SPLIT-1"), ("javascript", "PARCEL-1"), ("dotnet", "FEE-1")):
             self.sample(language, claim)
             self.assertEqual(self.codes(), set(), language)
+
+    def test_the_new_report_decides_and_not_the_recorded_one(self):
+        """The framework's tools are replaced by labelled stand-ins that report what they are told to."""
+        self.sample("dotnet", "FEE-1")
+        tests = json.loads((self.project / "records/tests-FEE-1.json").read_text())["tests"]["outcomes"]
+        counts = json.loads(self.claim.read_text())["mutation"]
+        name = min(tests)
+        for new_tests, new_counts, codes, verdict in (
+                (tests, counts, (0, 0), "ACCEPTED"), (tests, {**counts, "killed": counts["killed"] - 1}, (0, 0), "REJECTED"), (tests, counts, (0, 1), "REJECTED"),
+                (tests, counts, (1, 0), "REJECTED"), ({**tests, name: "FAIL"}, counts, (0, 0), "REJECTED"), ({**tests, "T.new": "ok"}, counts, (0, 0), "REJECTED"),
+                ({k: v for k, v in tests.items() if k != name}, counts, (0, 0), "REJECTED"), ({}, counts, (0, 0), "REJECTED")):
+            def tool(project, record, ran, cache, tmp):
+                return (codes[0], new_tests, "", None) if ran["action"] == "tests" else (codes[1], {}, "", new_counts)
+            with mock.patch.object(gate, "tool_again", tool):
+                self.assertEqual(gate.check(self.project, self.claim, self.project)[0], verdict)
 
     def test_a_missing_or_altered_result_file_is_no_evidence(self):
         self.sample("dotnet", "FEE-1")
@@ -284,8 +320,7 @@ class ResultFileTests(ResultFileCase):
         head, last = path.read_text().rsplit("/></testsuite>", 1)
         path.write_text(head.replace('skipped="0"', 'skipped="1"') + '><skipped type="pytest.skip"/></testcase></testsuite>' + last)
         self.edit("claims/SPLIT-1.json", lambda c: c.pop("tests"))
-        self.edit("records/tests-SPLIT-1.json", lambda r: r["tests"].update(
-            counts=gate.test_results.read_tests("pytest-junit", path.read_text())["counts"]))
+        self.edit("records/tests-SPLIT-1.json", lambda r: r["tests"].update(gate.test_results.read_tests("pytest-junit", path.read_text())))
 
     TEN = "tests.test_splitbill::test_ten_euros_between_three"
 
@@ -343,6 +378,8 @@ class LiveReportTests(ResultFileCase):
         self.sample(folder, claim, ROOT / "examples" / "integration-validation")
         record = json.loads((self.project / f"claims/{claim}.json").read_text(encoding="utf-8"))["evidence"][0]
         self.report = record.replace(".json", ".report.json")
+        if form in gate.RUNTIME_INPUTS:  # tests/test_local_runtime.py is about this; here a changed program must not hide anything else
+            self.edit(record, lambda r: r.update(runtime_digest=gate.runtime_digest(form, ROOT)))
 
     def test_the_recorded_claims_are_accepted(self):
         for form in self.CASES:

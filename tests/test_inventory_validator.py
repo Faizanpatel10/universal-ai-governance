@@ -363,18 +363,18 @@ class EvidenceTests(Base):
 
 
 class CommandLineTests(Base):
-    def run_cli(self, text):
+    def run_cli(self, text, root=None):
         path = self.tmp / "registry.json"
         if text is not None:
             path.write_text(text)
         return subprocess.run(
-            [sys.executable, "-B", str(SCRIPT), str(path), "--root", str(self.root)],
+            [sys.executable, "-B", str(SCRIPT), str(path), "--root", str(root or self.root)],
             capture_output=True,
             text=True,
         )
 
     def test_valid_registry_exits_0(self):
-        result = self.run_cli(json.dumps(BASE))
+        result = self.run_cli(json.dumps(REAL), ROOT)  # with the evidence and the lock files it is compared with
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("VALID: 21 repositories", result.stdout)
 

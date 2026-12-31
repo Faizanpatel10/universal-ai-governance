@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -158,6 +159,11 @@ class CommandLineTests(TraceCase):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(spec_trace.main(["check", "--project", str(project), "--json"]), 1)
         self.assertEqual(json.loads(out.getvalue())["verdict"], "UNTRACED")
+        with mock.patch.object(spec_trace.check_completion, "check", return_value=("BLOCKED", [("E_TOOL_UNAVAILABLE", "x")], None)), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(spec_trace.main(["check", "--project", str(ROOT / SAMPLES["openspec"][0])]), 2)
+            self.assertEqual(spec_trace.main(["check", "--project", str(project)]), 1, "a missing claim is worse")
+        self.assertTrue(out.getvalue().startswith("BLOCKED"))
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(spec_trace.main(["check", "--project", str(self.tmp / "absent")]), 2)
 

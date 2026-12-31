@@ -36,6 +36,13 @@ Limits: only Linux x86-64 was tested. The only browser is Chromium's headless sh
 must be JSON. An unsafe container is reported after it was created, not prevented. Only a local Docker daemon is
 accepted. The recorded curl commands need the application to be in the state it was in.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import base64
 import json
@@ -53,6 +60,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import live_results
+import safe_files
+import secure_start
 import test_integrity as ti
 import test_results as results
 import upstreams
@@ -202,14 +211,13 @@ def containers(run, policy, pin, seed):
         if docker("image", "inspect", image)[0] != 0:
             raise Blocked(f"the image {image} is not on this machine")
     run.prefix = []  # the published ports are on the host's loopback interface
-    folder, label, trx = ti.dotnet_env(run, "TEST-12"), secrets.token_hex(8), run.tmp / "trx"
+    folder, label = ti.dotnet_env(run, "TEST-12"), secrets.token_hex(8)
     run.env.update(UAG_RUN=label, TESTCONTAINERS_RYUK_DISABLED="true", DOCKER_HOST=endpoint)
     watch = Watch(f"uag.run={label}")
     try:
-        code, _ = run("dotnet", "test", "--no-restore", "--logger", "trx;LogFileName=result.trx", "--results-directory", trx, cwd=folder)
+        code, path = ti.dotnet_test(run, folder)
     finally:
         seen = watch.finish()
-    path = trx / "result.trx"
     if not path.is_file():
         raise Blocked(f"dotnet test exited {code} without writing its report")
     return code, {"docker": version, "containers": seen, "tool_report": HOST_FACTS.sub(r"\1: [removed]", run.scrub(path.read_text(encoding="utf-8-sig")))}
@@ -291,13 +299,13 @@ def run_api(run, policy, seed, phases):
     python, port = ti.python_env(run, "TEST-13"), str(free_port())
     status, out, events = (run.tmp / name for name in ("status.json", "schemathesis.json", "schemathesis.ndjson"))
     url, declared = f"http://127.0.0.1:{port}", ti.api_operations(run.work / policy["schema"])
-    tool = [str(python), "-m", "schemathesis.cli", "run", policy["schema"], "--url", url, "--checks", "all", "--mode", "all",
+    tool = [str(python), "-P", "-m", "schemathesis.cli", "run", policy["schema"], "--url", url, "--checks", "all", "--mode", "all",
             "--phases", phases, "--seed", str(seed), "--max-examples", str(policy.get("max_examples", 25)),
             "--generation-database", "none", "--no-color", "--report", "json,ndjson", "--report-json-path", str(out),
             "--report-ndjson-path", str(events)]
     for entry in policy.get("excluded", []):
         tool += ["--exclude-name", entry["operation"]] if "operation" in entry else ["--exclude-checks", entry["check"]]
-    code, _ = run(python, SCRIPTS / "serve_and_run.py", status, url + policy.get("ready", "/"), policy.get("startup_seconds", 10),
+    code, _ = run(python, *secure_start.OPTIONS, "-B", SCRIPTS / "serve_and_run.py", status, url + policy.get("ready", "/"), policy.get("startup_seconds", 10),
                   json.dumps([word.replace("{port}", port) for word in policy["start"]]), json.dumps(tool))
     app, raw = read_json(run, status), read_json(run, out)
     if app is None:
@@ -348,10 +356,16 @@ def main(argv=None):
         for code, detail in problems:
             print(f"  {code}: {detail}")
         return 1
-    path = args.project / args.report
-    path.unlink(missing_ok=True)  # an earlier report must not outlive a run that dies
+    try:
+        with safe_files.Report(args.project, args.report) as report:  # an earlier one does not outlive a run that dies
+            return publish_run(args, report, testing, applicable)
+    except OSError as exc:
+        return safe_files.refused(exc)
+
+
+def publish_run(args, destination, testing, applicable):
     if not applicable:
-        reason = f"the project does not declare the capability '{meta['capability']}'"
+        reason = f"the project does not declare the capability '{CHECKS[args.action]['capability']}'"
         verdict, problems, counts = results.NOT_APPLICABLE, [("E_NOT_APPLICABLE", reason)], {}
         text = json.dumps({"schema": "uag-not-applicable/1", "not_applicable": reason}) + "\n"
     else:
@@ -360,8 +374,7 @@ def main(argv=None):
         except (Blocked, upstreams.Unusable, OSError) as exc:
             verdict, problems, counts = results.BLOCKED, [("E_TOOL_UNAVAILABLE", str(exc))], {}
             text = json.dumps({"schema": "uag-blocked/1", "blocked": str(exc).replace(str(Path.home()), "~")}) + "\n"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    destination.publish(text)
     print(f"{verdict} {args.action}: {', '.join(f'{k}={v}' for k, v in counts.items())}".rstrip(": "))
     for code, detail in problems:
         print(f"  {code}: {detail}")

@@ -1,0 +1,451 @@
+{
+ "schema": "uag-documented-changes/1",
+ "note": "Written by the implementing agent. The files that the remediation of the Phase 5 audit changed or added, apart from prose, with SHA-256 before and after; null where there was none. The owner authorized the remediation and the section local_only of the CI policy on 2026-12-31 and has not yet reviewed these changes. tests/test_phase5_changes.py refuses any other difference from the Phase 4 merge.",
+ "base": "ea7bd16b16825c952a6f06e279470c0da2286ed5",
+ "files": [
+  {
+   "path": ".github/workflows/governance-verdict.yml",
+   "before": "1b4ab2ddd43e8e744d1903752f26d12a3bc58936ff91dca042b5f55923cb5aed",
+   "after": "f7cd3096b5222fd57947bd496c209dce2d1f00d96c30ec269785114d101ab099",
+   "reason": "H4, third round: ci.py is started with -I -S; nothing else"
+  },
+  {
+   "path": ".github/workflows/uag-checks.yml",
+   "before": "e620d7efc7c91c77ea97e690157fb3f808c4037e28d0d0d6aee2460752ee283f",
+   "after": "978fec960df37ff2adc576c0b4ddd0c086088b1a3f57c38f4af81bacec1af905",
+   "reason": "H4, third round: ci.py is started with -I -S; nothing else"
+  },
+  {
+   "path": "02-testing-and-validation/integrations/README.md",
+   "before": "58e3cd5a0709cde707dd162a815d7b187c0f5e3e2f2cd82ab545a2ab07a4e4bc",
+   "after": "66cca90d3073b590360fdd12955583c4d6cd59800e4587206ee3283772c5f47c",
+   "reason": "H3, H4: how results are judged and run again"
+  },
+  {
+   "path": "03-independent-enforcement/ci/README.md",
+   "before": "cea516c05cca27324418d3bbd811334300fe08f7536945be68c466450debcfaa",
+   "after": "eedb703ff42ef355b66473193cf00368a0b3254cb02e2a9b29c7d2d4bc36ad71",
+   "reason": "H4, H5, L1: what the checks do and that they run at GitHub"
+  },
+  {
+   "path": "03-independent-enforcement/ci/branch-protection.md",
+   "before": "f70711694a750b0f07633a246e7765f6c3a5b98bd7c706f721079a22228c6ab7",
+   "after": "79b3eac3e1a33face2f8afe5b28d9c8c020a2ccde1a5dd8d1561562ce7525467",
+   "reason": "L1: outdated statement"
+  },
+  {
+   "path": "03-independent-enforcement/integrations/README.md",
+   "before": "03716a70ecd8eb77e5dec8663258cb4f4b424877801dfd00f4ee8546c8a97f14",
+   "after": "3d7b615d2f83718dc0c697839e622d28f65075741880fede9c8757db6de73f52",
+   "reason": "H4, second round: how a claim is judged"
+  },
+  {
+   "path": "03-independent-enforcement/integrations/actions-runner/README.md",
+   "before": "06090760b8f917e583699d01a3473790473b1845ba570e04ea31cdcdfeed0942",
+   "after": "d8d6dd4670a95d71b196ff99ccd8e327aa63f690ae9ab962dd33c4815be0eeca",
+   "reason": "L1: outdated statement, kept as a dated quote"
+  },
+  {
+   "path": "03-independent-enforcement/integrations/pre-commit/README.md",
+   "before": "0965c2fd0ea460a65a20df1c5e2a1c08ab985add5d5b81d1322f7bc381fe45a5",
+   "after": "efb0c6c19537d685e26b06b2decf2e9589c73c25e13ebe8d2a3c44e11e1bd560",
+   "reason": "H4, fourth round: which Python the hook keeps, and what status compares"
+  },
+  {
+   "path": "AGENTS.md",
+   "before": "f5e86bdb2eb03bcc2932e48d2fb1632b296727ff45f62ea25fa9091328fa5710",
+   "after": "1245b4744b2fd58977a89dbf8356bf7339af5e3ca912e14166c2dfc1c6076db5",
+   "reason": "generated from the instructions"
+  },
+  {
+   "path": "examples/integration-validation/README.md",
+   "before": "5b849b247b25ee3c46cb156b61a709a651cd0ffdb74bd9e0bb52191686285ba2",
+   "after": "92940343c7f19b46ee73388659bcccfb804069a9c407acc3b6e3777ed0d86bbd",
+   "reason": "H4: the command now needs the pinned tools"
+  },
+  {
+   "path": "examples/integration-validation/service/claims/STOCK-1.json",
+   "before": "1575fda056646d644c49414ff648571d3f56e2633fdf6b3d02e9559047218d93",
+   "after": "a3d2f0b0659729627f5844256189112ae15309b039edcc2865dac4d14393b404",
+   "reason": "cites the new local run; nothing else"
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-phase5.json",
+   "before": null,
+   "after": "d1b10e800d3d57d88d2915a5f26124cddc0fed964b32890ef7372d29fdfdbcd1",
+   "reason": "new local run, recorded with the digest of its programs"
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-phase5.log",
+   "before": null,
+   "after": "39c583d8fa5de27a65217bf9a7354a9683889ea40015d245d55d8e79a1c30be5",
+   "reason": "new local run, recorded with the digest of its programs"
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-phase5.report.json",
+   "before": null,
+   "after": "89e3dc29c365867a2dc43b3715104f3613b30371eb4248f4458df0e7011a3b53",
+   "reason": "new local run, recorded with the digest of its programs"
+  },
+  {
+   "path": "examples/integration-validation/web/claims/SEATS-1.json",
+   "before": "9cb07d5d93b47501deb35268f77b1141a9b80d8548ecdc2e73228f8ffc697eef",
+   "after": "20b22f162f26b40d7ab08f06819c4680454f00c9f0fe7953be0d2110c9e464da",
+   "reason": "cites the new local run; nothing else"
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-phase5.json",
+   "before": null,
+   "after": "905340e93b75b80c6f29c7c3b61bf0e3ec94da530e1846421344728ea3b2e7e0",
+   "reason": "new local run, recorded with the digest of its programs"
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-phase5.log",
+   "before": null,
+   "after": "52c3919e1cb1ec6bcd8e427f9f2afff35f1bb930971e771e7a3ef5f00ce3874a",
+   "reason": "new local run, recorded with the digest of its programs"
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-phase5.report.json",
+   "before": null,
+   "after": "9f578d65fad612afce50fe738883194c3ed3f060c08fc8f20514b0c4bb45fa61",
+   "reason": "new local run, recorded with the digest of its programs"
+  },
+  {
+   "path": "examples/local-enforcement/README.md",
+   "before": "e1c36942752eef5404bcf0a1e589637a12d361f92f9206262d3944aff57a6aa1",
+   "after": "595217ec2629f8e9fb1616828d4ffdcc4f8c9e6ea4c8b367805bda58aff30490",
+   "reason": "H4: the command now needs the pinned tools"
+  },
+  {
+   "path": "examples/test-integrity/README.md",
+   "before": "fa26f6946f4b48365abe4e5a6c597bd0671eb4591a36869e30ef268b8bcb8ce2",
+   "after": "4e958b39b75d5bbba82bfab41260baa613b89f2f87ca4cc38b0f5a1401d86a9d",
+   "reason": "H4: the command now needs the pinned tools"
+  },
+  {
+   "path": "governance/RULES.md",
+   "before": "a6db6a51d851dd01955fd0a14909ffe859a6ca064f766d2b324f14c8a9d7f8c5",
+   "after": "5b3e151851b5c67083d79c657eb45f88de2e87081954441944ade85d2eee1dd3",
+   "reason": "L1: one sentence of the introduction, no rule"
+  },
+  {
+   "path": "governance/ci-policy.json",
+   "before": "39fb1cce20202a2012632d61dcbc6c243296a84192db63b2b016784cba20184d",
+   "after": "b58e19390d309318cbdfc69d2cc38afc16e9d684aed0ac83e988d9d98ab4ddff",
+   "reason": "H4, second round: 30 instead of 10 minutes for evidence, which now runs the tools; and local_only for two samples, approved by the owner on 2026-12-31"
+  },
+  {
+   "path": "governance/instructions/framework.md",
+   "before": "5cc10ecb77d64247b51536cd3a5fe19b44520791a4e4d590d2afe5e174f11cd0",
+   "after": "7bd8cdd42edeb41ff27e599e34aa06df803f642af304f49e6421f5eded6f1fff",
+   "reason": "H4, L1: how completion is claimed; the secure start, the two variables and upgrades"
+  },
+  {
+   "path": "governance/instructions/generated.lock.json",
+   "before": "bda5c7cb78b61e6a0d78b880842719dd62dee5cc9090796ff2dd8f598ab7d880",
+   "after": "8fd0e0b78271551eceaaa54227676034c287721399849c41e7f2ef85403531f8",
+   "reason": "generated from the two files above"
+  },
+  {
+   "path": "governance/instructions/project.md",
+   "before": "f48159f9aadc8b2d5a5412c59b983392058a7c8635397f4f60be14c65649cd6a",
+   "after": "b412c769144cb69e96f9de0333fbf59beb13648c2acc59297b25ad72dc2f68af",
+   "reason": "L1: facts about this repository; the secure start"
+  },
+  {
+   "path": "scripts/agent_instructions.py",
+   "before": "54aa16dd163a6a9417bdce9b8ed0154237695af478fe6ea8c97039ec19f9ef84",
+   "after": "1ea51b5edcad9c234bcebbfb39ac5be1ffee8d4bcbb336d571eea3d13752459b",
+   "reason": "H1, H2: safe writes; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/ai_evaluation.py",
+   "before": "91bb5487fb98d31aa7e4a02c148bc2f3b0de32f3afa94941ea3c427648f86a58",
+   "after": "74f63fc8df5dafe855fa032bf8d1a26d8203e642ac85afeef5ffc5748a1e4eda",
+   "reason": "M1: report places; second round: the evidence of stated claims is run again (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/ai_evaluation_results.py",
+   "before": "7e5b2fdba082d3a647ba0bf660828788a1fd71a7fcf774d662a68cd43cedbeb5",
+   "after": "504b4286c32c7e80b159de0d2ed8ec40b9f273bbdf53387f20c241efee0f9e52",
+   "reason": "M5: whole profiles"
+  },
+  {
+   "path": "scripts/check_completion.py",
+   "before": "2782f1d33dda22792c96832aa7645111a172565af4a7aa40c6951e7cf4c7eb54",
+   "after": "c270801b796adf0a785ce1370832aafc298f9ff1d6f14b4736a1e485884c41bf",
+   "reason": "H4, M1, M3, M4: authorized runners, contradictions, red runs; second round: nothing is ACCEPTED without a new run; records of container and browser checks end with a change of their programs; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+  },
+  {
+   "path": "scripts/ci.py",
+   "before": "74e6eaac12c73ef9ca287abd58db6dc0ef068fb337fcaf9f057856624c342076",
+   "after": "5fe29ed6d23845667d311ea9496fe2375c0d47ef8df6899102edd264562e7e0a",
+   "reason": "H5, M1: job conclusions, report places; second round: every claim is run again in the sandbox, BLOCKED otherwise (H4); LOCAL_ONLY checks, and runtime to run them before a release; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+  },
+  {
+   "path": "scripts/ci_results.py",
+   "before": "cf739eae2625736e4d4915fb246574f85eac17796da821e75276e7d2568a5b6d",
+   "after": "89130ce7ed7fd0b3a76ba2992889204a5972166b13036777861e0a7ca12f7da1",
+   "reason": "H5, M3: explicit success of every job, contradictions in logs; LOCAL_ONLY checks are never part of a pass"
+  },
+  {
+   "path": "scripts/context7_lookup.py",
+   "before": "755bc408a76a229032248e4ef9461e2c2f46581c98c29fac0dd6cd9526f72b26",
+   "after": "6231e085884f3d872a6374da3da022b4cb038b27a7f9d94d0dabb4fc33740769",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/enforce.py",
+   "before": "0d04afb6085fbaa450214d3c6388605e26897a5e39d21e30c9d771fbc1ddc67b",
+   "after": "dff16563840b38e461be744a25f85f13f8b93816caabddba680c6333c0afe478",
+   "reason": "M1: report places; second round: says that it compares claims with records only (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/enforcement_results.py",
+   "before": "cb22d8a0f41a148b46e4ee04fe2f85292a1087bea853255bf0d3157dfd3f0173",
+   "after": "6a9123ff187c82a752840380cc5cb1d4938a7c76fdee8183c871b689c0dc29d0",
+   "reason": "M5: whole profiles"
+  },
+  {
+   "path": "scripts/fault_inject.py",
+   "before": "71e1ee67806dfa3271292bd63e1e6de4a32f03ab08de04e0aa478b1a64ab2dc4",
+   "after": "65c477419c9065383bb3d1222c1ce7c94af52a427f0d14f52d28371174891b18",
+   "reason": "faults for the new controls; entries whose code changed were adapted; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/installer.py",
+   "before": "ce2d89d3e468cb6868238ce67ac2565d9a1e42a46599f7dcbdfc4af7dafed2e8",
+   "after": "ecd574e8a418ccc88b3d5ff53be8f4c720b4c2f150bf052be7fde61c2822e062",
+   "reason": "H1, H2, M2, M5: safe writes, a kept state of its own for each action, whole profiles; second round: settings and leftovers after a kill, one action at a time; third round: starts isolated from files of the project (H4); fourth round (H4): a message names the framework's own uag.py"
+  },
+  {
+   "path": "scripts/isolated_runner.py",
+   "before": null,
+   "after": "9f17cc68bece3480c959f81c54c9226efd5d37153a3018ac9b7f117f3ea14fd5",
+   "reason": "H4, second round: unittest and pytest start before files of the project can be loaded; an unexpected pass of pytest fails"
+  },
+  {
+   "path": "scripts/live_validation.py",
+   "before": "a249f101dbf611543af546131c69d695be7767f199726148e4077436c5b1b606",
+   "after": "a9761accc3dd60e0cbe9e1669d52432f1b3a737eab2374913ad571a3d278760d",
+   "reason": "M1: report places; second round: .NET assembly, Schemathesis without the project on its import path (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/local_ci.py",
+   "before": "58b826b133c70681e019dcd20db6fd43cc800e424229a70aa1f2a58a94b3f33e",
+   "after": "5bc70a29ef8a6680610b42c0e0c0419c5e54202085d900487c192a3af1c11ddb",
+   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/local_hook.py",
+   "before": "b0660cf8f75fe9c4cd090788796bc4d5946cfd6d44bdad778c5a54b2261c3136",
+   "after": "3da8d3c88de6c38468889e16d22fd5b67d104f55b2e4466b19c82978060706dd",
+   "reason": "H2: only the two files of the hook are replaced and removed; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the interpreter and the integrity of an installed hook are checked"
+  },
+  {
+   "path": "scripts/project_launcher.py",
+   "before": "2fc5d22984961853fa95b99e61472424f150f3312b7e0a89f8b0b8edba5e5dd8",
+   "after": "c5c24dee6a146259217d25a3065880461f854572cdfa3d935407d2b9f4f431c9",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round (H4): the same"
+  },
+  {
+   "path": "scripts/runner_check.py",
+   "before": "36b1ef5138bf69fe8f160a69a6f78f25d9b98456a52bf0d2fa915d8293232c54",
+   "after": "c948d40dbb4ecbbe6b6c34b2c8896983522b22da79fd037e9b5608080a3b0324",
+   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/safe_documents.py",
+   "before": "0ef9c846ccac2dd3a762a106b0027092d31bf99f5ffbaa5d13990fdf6cfdca6b",
+   "after": "e4825201edd7712391764f496d6c335009bfe312c4408f116640bf7f059514e0",
+   "reason": "M5: one description of the whole profile"
+  },
+  {
+   "path": "scripts/safe_files.py",
+   "before": null,
+   "after": "a4e32236d601bddc1a4f0ff8476e041acd7a8d993761942ad3a31b5123e84227",
+   "reason": "H1, H2, M1, M2: writing without following links, exclusive temporary files, reports; second round: temporary files that belong to an action"
+  },
+  {
+   "path": "scripts/secure_start.py",
+   "before": null,
+   "after": "3f225b2e894de8ed0ddd88802ce14ac30cf73bf373adb92f7f7e1fefea5243c8",
+   "reason": "H4, third round: the isolated start of every program; fourth round (H4): the interpreter comes from the kernel, not from a variable"
+  },
+  {
+   "path": "scripts/serve_and_run.py",
+   "before": "8ad3e236e993c71d4f70b07848e713dea71ae87437892c85c549aef13c51ec56",
+   "after": "d55ef6b5232e0d005614ec3916a5e230f2a73afc360cdb655a73fa0d95c67d25",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/snapshot_upstreams.py",
+   "before": "595dbf3bf41549d13aa1ee1cc904034c8483cdb2b136af40764800f92ad87ff0",
+   "after": "5917648d2c50b388179e500cca41ae613c8d3d2b728e1d97b91f71e9565e5971",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/spec_trace.py",
+   "before": "7d0bac3f061b86a01264ced25c41d12de80b98115cef9ff691fb8b3fad00e417",
+   "after": "4c11e48f9b127dec1fa59ebb8524ddd7427711a8d00cb6c71840634c0ea58195",
+   "reason": "H4, second round: nothing is TRACED without a new run; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/supply_chain.py",
+   "before": "ea4b7ab929bc44c7c0d289717c4d84a2ee51b83210028829524f24ec41601925",
+   "after": "80d6292e9c4cc9b832fa55fe83cf17b4b38c419e7b81a764bd178a6b6a61ac7d",
+   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/supply_chain_results.py",
+   "before": "626682ec5b109d31f4bd465a4fc37d768766432728c6c5a87e0fe73f312435c2",
+   "after": "a1e434386b387ed3747530db880243548caf381ca0ecfb88111d4569eaf909e7",
+   "reason": "M5: whole profiles"
+  },
+  {
+   "path": "scripts/test_integrity.py",
+   "before": "17671aa45a4ab9764793df9b018977c107379f1cce7f0d61e2659a9511492316",
+   "after": "62530d2f886b22eb7622c6fd57995c59a23bd9fce1da3bea9e2057bc509e0da8",
+   "reason": "H3, M1: no pass with skipped or expected failures; second round: required tests, .only, isolated runners, .NET assembly instead of project file (H3, H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+  },
+  {
+   "path": "scripts/test_results.py",
+   "before": "71f3871445d4565ca1c19cc4166dd83d55b766da795693ad83cdb82877aaf117",
+   "after": "d8b870a67b508d10935d5c9d6313d9369e1b5e6b333985ab456da7ae12912182",
+   "reason": "H3: no pass without a passed test; an unexpected pass of pytest is counted"
+  },
+  {
+   "path": "scripts/trivy_database.py",
+   "before": "58062f58a47c8770d8124630f4f73a346977d3d1e0dc48ed7a5bc44f159d3d9d",
+   "after": "954d984a72a9e70be9ab48adc7325122a6c1ed092418ccc0f5b60327fb822f3a",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/uag.py",
+   "before": "b381a6531e911ab5167289d57db24620d82b540e15890be8f17f1727ec161844",
+   "after": "9cca6539cb88bd12ba142a82ebb0ac4a59cc16ea471cc619220f0d5b3eb6784d",
+   "reason": "H1, M1, H4: safe writes, report places; second round: required tests compared with everything that was executed (H3); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the command uag unsets the two variables"
+  },
+  {
+   "path": "scripts/upstreams.py",
+   "before": "4e6fb4788e6fbe6e26537363487eedde75e095d47409bee8eb4caa13b05b9161",
+   "after": "1b2ad7264beec29ac669a14e730a7a3ce0305c39c0963ffe4d64c612c7707be1",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+  },
+  {
+   "path": "scripts/validate_inventory.py",
+   "before": "926ae928dcdb7056c1b3e487638e0d13c203d4286438f41be6c51067ca69b82c",
+   "after": "b7d4220dd7af3d8b253f67c94d27e9a650374c8272864d242aee11cbf7f88d4d",
+   "reason": "M6: registry compared with the lock files; the required inventory is unchanged; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "scripts/workflow_profile.py",
+   "before": "eb47d536f469c2fc8ed8df177d9fa7e6e7c0824d626872ffbba3836b5d2a7858",
+   "after": "ec7dd8adc3d5d5f882e415852be564b887e744ab7d54398d100400fd88901be8",
+   "reason": "M5: whole profiles; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+  },
+  {
+   "path": "tests/test_audit_regressions.py",
+   "before": null,
+   "after": "b73374eecd1f3bec6151acfd226b62f843d80367cd31b54c2c9d624dc507d9f8",
+   "reason": "regression tests of the audit's findings"
+  },
+  {
+   "path": "tests/test_ci.py",
+   "before": "aa904e9af38088a5e35b6450aca2cae45f41624ce9d22613b6edc7ace0a3234c",
+   "after": "45a61f8e6a8f5c7e2930af32a6f95bca9984155b0e92423c47a56d42fe54c04a",
+   "reason": "H4, second round: a new test that Node.js is found in the sandbox; no existing test changed"
+  },
+  {
+   "path": "tests/test_completion_gate.py",
+   "before": "bb01e6d7dbc2b3e01d5ed8e4295320365ea69ab36946bdd7f724217ddf6b5c8e",
+   "after": "908113a493ba677ec30ec078e36eb4ce9a28e9dd0fee7c9274d0e482bf1d6db1",
+   "reason": "M3, H4: a fixture; records are judged as history, and new tests of the new run"
+  },
+  {
+   "path": "tests/test_enforcement_results.py",
+   "before": "f3550fd6867600a7890257dd4911fbefb3ea25cf2e748324849c57d36e0f4be5",
+   "after": "d4f45f293699b70a1961ba8b64092954e2034efc1b5a6168147a53b43cd29153",
+   "reason": "M5: another code for a wrong profile"
+  },
+  {
+   "path": "tests/test_integrity_tools.py",
+   "before": "7bb621954782716fe960c11c5953ee27d8b9122328843578cdbcdbf786945a3f",
+   "after": "55a8f10710b2a31639aa25b6a1fa79ea0e6e7bb5c44353efa3bc867f34a0c555",
+   "reason": "M1: a real earlier report; new tests of how the runners start; fourth round (H4): a named interpreter that does not run is ignored"
+  },
+  {
+   "path": "tests/test_inventory_validator.py",
+   "before": "8d3def18616dd9d6a49d68c774fe16b800b7a9e3bacb5f618a9bf3029c767b42",
+   "after": "ebaf97cb01a9003951ba57e7474cf6f5d4df8e55e601a5025e4dcd6ad523c866",
+   "reason": "M6: the valid case uses the real registry"
+  },
+  {
+   "path": "tests/test_live_validation.py",
+   "before": "4cba7e3b25ab04ccea5922c5fccbcc2334ba163b03b2b6837e929e39b12e1c3c",
+   "after": "8de1b3fedc256245d2a33c4e6533509b8217313455b5c91620bc0081482ea040",
+   "reason": "M1: a real earlier report"
+  },
+  {
+   "path": "tests/test_local_hook.py",
+   "before": "667b1bd8166199a25350b1ad0aaaef7ea27ffc3dc6c45fce2dc9b9d8fb720f9e",
+   "after": "226fc6e27ba236a44206ed481380caebed70f468c66cf663523e4f522e777184",
+   "reason": "H4, third round: the command that starts a tool, and the real start line in the stand-in; fourth round: interpreter, links, altered hooks, upgrades"
+  },
+  {
+   "path": "tests/test_local_runtime.py",
+   "before": null,
+   "after": "6061977e410c9f0ddeb166206fa646f51ab8cab5021a50dfaa99da2c6ddc62f4",
+   "reason": "tests of the checks that only run locally"
+  },
+  {
+   "path": "tests/test_retest_regressions.py",
+   "before": null,
+   "after": "6698ea59bf6667cb58be1a52a96fc7da35f65a062d6380946ec58e85b7fab6ca",
+   "reason": "regression tests of what the retest reproduced"
+  },
+  {
+   "path": "tests/test_safe_documents.py",
+   "before": "8f1e70e354fd11c92a1c76166e566153448ae884bd75a6045dbdb2dad3c96639",
+   "after": "19143ff0e9ea7dfc7aca0689b28776ed2ff96f9a298664c2ebc1b981326d73ed",
+   "reason": "M5: full path in a message"
+  },
+  {
+   "path": "tests/test_safe_files.py",
+   "before": null,
+   "after": "3359ae916d9a01fc34193cd8e190ede4f61bd0e123369dec7216e08fca492720",
+   "reason": "tests of safe_files.py"
+  },
+  {
+   "path": "tests/test_secure_start.py",
+   "before": null,
+   "after": "5f32712d203a2704b3adfc6212c5a15a0168053bd44ff0afe24c9817b6d2cac1",
+   "reason": "H4, third round: regression tests of the isolated start; fourth round: interpreter, links, altered hooks, upgrades"
+  },
+  {
+   "path": "tests/test_spec_trace.py",
+   "before": "ead7d135ce50e4267089a28a21eb5a13d506c9db48390289d3e69398806fcd6d",
+   "after": "0a74e4a46faccbb9dfbb3c430c75592958f04f7f9f9de43e35967e18134b3713",
+   "reason": "H4: new case of blocked evidence"
+  },
+  {
+   "path": "tests/test_uag.py",
+   "before": "6c04c95b48bdc0e5addc11472c8528081f318b93d6854ea375ed25ef76ca9a6b",
+   "after": "70aab3e83b470183190d5e90841e05117c4fa707ec4d51b0e0cf0422e2b14de2",
+   "reason": "M2, M5, H2: signature of a stand-in, common message, the hook's file; new tests of recovery; the command that starts a tool (H4)"
+  },
+  {
+   "path": "tests/test_verify_phase3b.py",
+   "before": "c0842657f0208d0efdb960bb7fce93a1ba52629382c3a459495960e3ad72bdd5",
+   "after": "475a7dad3da6ad9ea4de8bf5ef0de85e61b0c08f25352bc7e3cab247efed5433",
+   "reason": "The rule of Phase 3B is tested on its own merge; tests/test_phase5_changes.py guards the present files"
+  },
+  {
+   "path": "tests/test_verify_phase4.py",
+   "before": "12130203e5476f4d006d2b74d0b40d4bb334635aaa6d2074d5957102b5e2a4f2",
+   "after": "f8f8171129b031ecadeb2b935ab0ea16f31254065c549c774e308c49c76ebab9",
+   "reason": "H4, third round: the guide is read without -I -S, which the unchanged verifier does not know"
+  }
+ ]
+}

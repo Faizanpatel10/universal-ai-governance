@@ -73,7 +73,7 @@ class GuideTests(unittest.TestCase):
             for name in ("01-ai-governance/integrations", "02-testing-and-validation/integrations", "03-independent-enforcement/integrations"):
                 shutil.copytree(ROOT / name, root / name)
             (root / "docs").mkdir()
-            text = (ROOT / v4.GUIDE).read_text()
+            text = (ROOT / v4.GUIDE).read_text().replace("python3 -I -S ", "python3 ")  # the form that the verifier of Phase 4 knows
             for old, new, problem in (("", "", None), ("upgrade --write", "upgrade --force", "'uag.py upgrade' has no --force"), ("uag.py fetch", "uag.py download", "'uag.py download' has no such command"),
                                       ("## Roll back", "## Undo", "says nothing on 'Roll back'")):
                 (root / v4.GUIDE).write_text(text.replace(old, new) if old else text)

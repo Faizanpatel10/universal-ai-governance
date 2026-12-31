@@ -3,7 +3,7 @@
   "status": "complete",
   "statement": "Seats can be reserved in the browser until none is left.",
   "evidence": [
-    "records/browser-SEATS-1.json"
+    "records/browser-SEATS-1-phase5.json"
   ],
   "browser": {
     "ran": 5,

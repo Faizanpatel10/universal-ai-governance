@@ -33,12 +33,21 @@ Exit codes: 0 fine, 1 drift found or refused, 2 unusable input, 3 conflicts (not
 Limits: this shows that files match their sources, not that any agent reads them; loading is
 documented per agent in 01-ai-governance/integrations/agents-md/README.md.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import hashlib
 import json
 import re
 import sys
 from pathlib import Path
+
+import safe_files
 
 FRAMEWORK_ROOT = Path(__file__).resolve().parent.parent
 RULES = "governance/RULES.md"
@@ -286,9 +295,16 @@ def install(target, project_instructions=None, merge=False, write=False, agents=
     if any(line.startswith("CONFLICT") for line in lines):
         return 3, lines
     if write:
+        root, ready = Path(target).resolve(), {}
+        for path in (*writes, LOCK):  # all of them first, so that a link or a hard link stops everything
+            try:
+                with safe_files.Folder(root, Path(path).parent) as folder:
+                    ready[path] = folder.read(Path(path).name)
+            except FileNotFoundError:
+                ready[path] = None
         for path, content in {**writes, LOCK: lock_text(lock)}.items():
-            (Path(target) / path).parent.mkdir(parents=True, exist_ok=True)
-            (Path(target) / path).write_bytes(content.encode("utf-8"))
+            with safe_files.Folder(root, Path(path).parent, create=True) as folder:
+                folder.put(Path(path).name, content.encode("utf-8"), ready[path])
         lines.append(f"write {LOCK}")
     return 0, lines
 

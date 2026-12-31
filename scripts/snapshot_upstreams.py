@@ -10,6 +10,13 @@ Exit codes: 0 every repository was read, 1 otherwise.
 Limits: a point-in-time observation. It confirms that a repository exists and
 what GitHub reports about it, not that the software works or is safe.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import json
 import subprocess
 import sys

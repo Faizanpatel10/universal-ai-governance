@@ -46,7 +46,7 @@ Each run works on a throwaway copy, with a private home directory and, where `un
 
 ### Completion claims
 
-`scripts/check_completion.py run --results FORMAT:FILE` keeps a tool's result with the evidence, and `check` judges that file again. A requirement lists what it needs in `required_tests` and `required_checks` (`mutation`, `properties`). Formats: `pytest-junit`, `mocha-json`, `vstest-trx`, `mutation`, `properties`, and `unittest`'s own output as before. Other test frameworks are not supported and are refused.
+`scripts/check_completion.py run --results FORMAT:FILE` keeps a tool's result with the evidence. `check` judges that file and then runs the tool again, for which it needs `--cache DIR` or `UAG_CACHE`. A requirement lists what it needs in `required_tests` and `required_checks` (`mutation`, `properties`). Formats: `pytest-junit`, `mocha-json`, `vstest-trx`, `mutation`, `properties`, and `unittest`'s own output as before. Other test frameworks are not supported and are refused.
 
 ### The project's own dependencies
 
@@ -98,10 +98,11 @@ An **exclusion** names one `test`, `operation` or `check` under `excluded` and g
 
 ### Completion claims for running applications
 
-`check_completion.py` takes the formats `browser`, `containers` and `api`. `required_checks` may name them, and `required_tests` may name a browser test, a .NET test or an API operation such as `GET /quotes/{quote_id}`. A required test or operation may not be excluded, and a check that does not apply supports no claim.
+`check_completion.py` takes the formats `browser`, `containers` and `api`. `required_checks` may name them, and `required_tests` may name a browser test, a .NET test or an API operation such as `GET /quotes/{quote_id}`. A record of `browser` or `containers` is stale as soon as the project, or a program or pinned version of the framework that runs or judges the check, changes. A required test or operation may not be excluded, and a check that does not apply supports no claim.
 
 ### Limits of these runs
 
 - Tested only on Linux x86-64 with the versions in the evidence record, on one small sample each.
+- A relative `--report` lies inside the project; an absolute one is a place you chose elsewhere. A file that is no report of the framework is never replaced, and no link is followed.
 - The adapter judges the reports the tools write. It cannot tell whether the tests ask the right questions, and it does not detect a forged report.
 - A container run is not isolated from the network; see [its README](testcontainers/README.md#safety).

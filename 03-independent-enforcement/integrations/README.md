@@ -23,7 +23,7 @@ python3 scripts/upstreams.py fetch --cache DIR ENF-14 ENF-17 ENF-18 ENF-19   # n
 export UAG_CACHE=DIR
 python3 scripts/enforce.py profile --project P --cache DIR                   # which checks apply, and are the tools there?
 python3 scripts/enforce.py run     --project P --report records/enforcement.report.json
-python3 scripts/local_hook.py install --project P --cache DIR                # optional
+python3 -I -S scripts/local_hook.py install --project P --cache DIR                # optional
 ```
 
 ## Profile
@@ -73,7 +73,7 @@ python3 scripts/check_completion.py run --project P --requirement ID --out enfor
   --results enforcement:records/enforcement.report.json -- python3 scripts/enforce.py run --report records/enforcement.report.json
 ```
 
-It judges the kept report again, under today's profile. A failed or blocked check, a report of staged files only, and one made before the files, policies, rules or pins changed all reject the claim, whatever its statement says. Record the tests first, then enforcement, then write the claim.
+It judges the kept report under today's profile, then runs the enforcement checks again. In the other direction, `enforce.py` compares claims with their records only and runs no tests of the project. A failed or blocked check, a report of staged files only, and one made before the files, policies, rules or pins changed all reject the claim, whatever its statement says. Record the tests first, then enforcement, then write the claim.
 
 ## Limits
 
