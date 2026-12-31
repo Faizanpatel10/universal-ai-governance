@@ -4,11 +4,11 @@ Last updated 2026-12-30. This file is a summary. Source code, Git history and ev
 
 ## Current phase
 
-Phase 3B, CI, supply chain checks and evaluation of agents' statements: authorized by the owner on 2026-12-30 and implemented on the branch `phase-3b/automated-enforcement`, created from the Phase 3A merge. It covers ENF-15 GitHub Actions Runner, ENF-16 Act, ENF-20 Trivy and ENF-21 Promptfoo. It was merged by the owner through pull request 7. **Phase 3 is not complete**: P3B-AC16 is open until both verdicts were right at GitHub, and branch protection is only proposed. See `verification/phase-3-assessment.md`.
+Phase 3B, CI, supply chain checks and evaluation of agents' statements: authorized by the owner on 2026-12-30 and implemented on the branch `phase-3b/automated-enforcement`, created from the Phase 3A merge. It covers ENF-15 GitHub Actions Runner, ENF-16 Act, ENF-20 Trivy and ENF-21 Promptfoo. It was merged by the owner through pull request 7. **Phase 3 is not complete**: GitHub gave the right verdict for both test pull requests (P3B-AC16), but branch protection is only proposed (P3B-AC17). See `verification/phase-3-assessment.md`.
 
 Phases 0 to 3B are merged into `main` and on the official remote:
 
-- Phase 3B was committed as `b445fd3`, `6022acb`, `440f899` and `d8027e1`, pushed and merged on 2026-12-30 as `8908bc1d48a0f5da03deed54bd9e73f22a95f630` (pull request 7), with the verdict `PARTIAL`.
+- Phase 3B was committed as `b445fd3`, `6022acb`, `440f899` and `d8027e1`, pushed and merged on 2026-12-30 as `8908bc1d48a0f5da03deed54bd9e73f22a95f630` (pull request 7), with the verdict `PARTIAL`. The correction of the verdict was committed as `18a5c0c` and `4f13e5b` and merged by the owner the same day as `e3f7a375023e04d3c0373a4c7719fbb1111cb950` (pull request 10).
 - Phase 3A was committed as `b0c6763`, pushed and merged on 2026-12-30 as `d9a117ccab9d37001f4c551efdd494b1108ac1b2` (pull request 6).
 - Phase 2B was committed as `dfca28d`, pushed and merged on 2026-12-29 as `78e80f6352c566f90694e48ae667b78727198351` (pull request 5).
 - Phase 2A was committed as `6daa44e`, pushed and merged on 2026-12-28 as `1f4c11416b773b83fbad04f1f7dd12e7751c5519` (pull request 4).
@@ -50,7 +50,7 @@ Phases 4 to 6 are **not authorized**.
 - Phase 2A: the 17 criteria in `verification/acceptance/phase-2a.json`, derived by the implementing agent. The evidence record states the result of each.
 - Phase 2B: the 17 criteria in `verification/acceptance/phase-2b.json`, derived by the implementing agent. The evidence record states the result of each.
 - Phase 3A: the 18 criteria in `verification/acceptance/phase-3a.json`, derived by the implementing agent. The evidence record states the result of each. Roadmap criteria 1 and 5 of Phase 3 are covered for these four tools.
-- Phase 3B, **in part**: the 22 criteria in `verification/acceptance/phase-3b.json`, derived by the implementing agent. The evidence record states the result of each. P3B-AC16 and P3B-AC17 need GitHub and the owner; P3B-AC15 is `FAIL`, because `dependencies` fails on this repository and one sample there cannot be assessed.
+- Phase 3B, **in part**: the 22 criteria in `verification/acceptance/phase-3b.json`, derived by the implementing agent. The evidence record states the result of each. P3B-AC16 and P3B-AC17 need GitHub and the owner.
 - The agent's assessment of Phase 3 against the five roadmap criteria: `verification/phase-3-assessment.md`.
 - The agent's assessment of Phase 2 against the five roadmap criteria: `verification/phase-2-assessment.md`.
 - The agent's assessment of Phase 1 against the 15 roadmap criteria: `verification/phase-1-assessment.md`.
@@ -121,7 +121,24 @@ In the registry these twenty-one are `INTEGRATED` with verification `NOT_RUN`. N
   | `uag/verdict` | failure, **wrong** | failure, right |
 
   Earlier runs, both failed as expected because the revision compared with had no `scripts/ci.py`: 52836740983 for pull request 7 and 52837489248 for the merge on `main`.
-- **The verdict was wrong for every pull request.** It compares the files in `.github` with GitHub's list, which contains folders, while `git ls-tree -r` lists none. So it always saw a changed workflow, and demanded the owner's approval. It failed closed. The stand-in in the unit tests had no folders, so no test noticed. The comparison now leaves folders out, still sees files, modes, links and submodules, and refuses a list that is malformed, cut off or incomplete. A test uses GitHub's recorded answer. The agent replayed the corrected code on both runs without writing to GitHub: success for 8, failure for 9. The statuses at GitHub change only after the correction is on `main` and both pull requests are brought up to date.
+- **The verdict was wrong for every pull request.** It compares the files in `.github` with GitHub's list, which contains folders, while `git ls-tree -r` lists none. So it always saw a changed workflow, and demanded the owner's approval. It failed closed. The stand-in in the unit tests had no folders, so no test noticed. The comparison now leaves folders out, still sees files, modes, links and submodules, and refuses a list that is malformed, cut off or incomplete. A test uses GitHub's recorded answer. The agent replayed the corrected code on both runs without writing to GitHub: success for 8, failure for 9. The next entry has the runs after the merge.
+- **Runs at GitHub with the corrected verdict, 2026-12-30 (P3B-AC16).** Both pull requests were brought up to date with `main` and judged against `e3f7a375023e04d3c0373a4c7719fbb1111cb950`, with the code from there, on GitHub's machines. `github-actions[bot]` set every status:
+
+  | | Pull request 8, compliant | Pull request 9, noncompliant |
+  |---|---|---|
+  | Commit | `89dcbfe30173c9077c2d2a776f7f387ebb5f1efa` | `fe2fc53042b63acd9dae85be7f1a22571c5b8760` |
+  | Run of `governance` | 52847913134, success | 52847920019, attempts 1 and 2, failure |
+  | Run of `governance-verdict` | 52848180131 | 52848183097, then 52848878335 |
+  | Checks | all nine passed | attempt 2: only `tests` failed, with `test_ac16_deliberate_failure` as the only failed test |
+  | `uag/verdict` | **success** | **failure**, both times |
+
+  In attempt 1 of pull request 9 `enforcement` had no result either: the download of the pinned Gitleaks archive from GitHub failed with an HTTP error. The verdict refused the missing result. The agent had GitHub repeat the failed jobs on the same commit, to see the planted test as the only reason. `check_hosted_execution` in `scripts/verify_phase3b.py`, unchanged, returned `PASS` on 2026-12-31. `verification/evidence/phase-3b/record.json` has the result of the last complete run.
+- **`enforcement` failed once at GitHub without a finding.** The run on `main` after the merge of pull request 10, 52847638718, was red. The protected files without an approval were expected. `enforcement` was also `BLOCKED`, because Semgrep's engine ended early. It failed closed. The agent investigated on 2026-12-31 and found no reproducible defect:
+  - Run 52844241829 passed with the same files, trusted revision and configuration. Of the six completed `enforcement` checks compared, this one failed. It took 24 seconds, the others 5 to 6.
+  - UAG's own limit is an unlikely cause. Semgrep reserved 3.0 GB of the allowed 6 GB and used 0.17 GB. With a limit of 2 GB it failed with the same message, but sooner than a normal scan, not later.
+  - 19 unchanged local scans passed, 18 of them on four processors. Killing the scanning engine from outside gave the same message.
+  - So a passing disturbance of GitHub's machine is the likely cause. It is not proven: Semgrep prints this message for every early end, and its exit code was not kept.
+  - No limit, rule or check was changed. The failed job was not repeated, because that would replace its stored result.
 - The license check of Phase 3A takes any line that starts with `pattern:` for a Semgrep rule. The workflow therefore writes that option of `download-artifact` on one line with the others; the check is unchanged.
 - Two optional npm packages in the Promptfoo lock are held at older versions, because the current ones trip the secret scan of Phase 0. They are never installed.
 
@@ -195,7 +212,7 @@ Two AI reviews covered Phase 0. Phases 1A to 3B have had no independent review: 
 
 ## Open blockers
 
-- Hosted execution (P3B-AC16) needs the corrected verdict on `main`, then new runs of pull requests 8 and 9.
+- `enforcement` failed once at GitHub without a finding, see the entry on Semgrep above. If the status becomes required, such a failure blocks a good pull request until the job is repeated.
 - Branch protection (P3B-AC17) needs the owner.
 
 ## Git
@@ -208,7 +225,7 @@ Two AI reviews covered Phase 0. Phases 1A to 3B have had no independent review: 
 - Phase 2A merge on `main`: `1f4c11416b773b83fbad04f1f7dd12e7751c5519`
 - Phase 2B merge on `main`: `78e80f6352c566f90694e48ae667b78727198351`
 - Phase 3A merge on `main`: `d9a117ccab9d37001f4c551efdd494b1108ac1b2`
-- Phase 3B merge on `main`: `8908bc1d48a0f5da03deed54bd9e73f22a95f630`
+- Phase 3B merge on `main`: `8908bc1d48a0f5da03deed54bd9e73f22a95f630`; correction of the verdict: `e3f7a375023e04d3c0373a4c7719fbb1111cb950`
 - Working branch: `phase-3b/automated-enforcement`, used again for the correction because P3B-AC01 accepts only this name or `main`. `git log` and `git ls-remote origin` show the current state.
 
 ## Verification evidence
@@ -224,10 +241,10 @@ Two AI reviews covered Phase 0. Phases 1A to 3B have had no independent review: 
 
 ## Next steps
 
-1. `python3 scripts/verify_phase3b.py --check` says whether the evidence fits the files; `verification/evidence/phase-3b/record.json` has the result of the last complete run. The verdict can be `PARTIAL` at best while P3B-AC16 and P3B-AC17 are open. A complete run needs a time without other Docker activity.
-2. Owner reviews the pull request with the corrected verdict and merges it by hand. It changes protected files, which need the approval of an owner, and GitHub lets nobody approve their own pull request; so its gate stays closed. Use a merge commit, because the evidence names a commit of the branch.
+1. `python3 scripts/verify_phase3b.py --check` says whether the evidence fits the files; `verification/evidence/phase-3b/record.json` has the result of the last complete run. The verdict can be `PARTIAL` at best while P3B-AC17 is open. A complete run needs a time without other Docker activity.
+2. If Semgrep's engine ends early at GitHub again, keep its exit code and error output in the result, without weakening the check.
 3. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
 4. Owner decides on a second identity and restricted credentials for the agent, then on the ruleset. The order of steps is in `03-independent-enforcement/ci/branch-protection.md`.
-5. After that merge, bring pull requests 8 and 9 up to date. When `uag/verdict` is a success for 8 and a failure for 9: `python3 scripts/verify_phase3b.py --cache DIR --state committed`.
+5. Owner decides on pushing the record of P3B-AC16 and its evidence. After that the owner can close pull requests 8 and 9, unmerged.
 6. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.
 7. Phase 4 needs separate authorization and approved criteria.
