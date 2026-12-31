@@ -2,11 +2,11 @@
   "schema_version": 1,
   "phase": "4",
   "generator": "scripts/verify_phase4.py",
-  "started_at": "2026-12-31T09:25:04+00:00",
-  "finished_at": "2026-12-31T09:30:07+00:00",
-  "state": "pre-commit",
-  "commit": "e10cfd972d0d2b6c376a439683939cf5e9ca0127",
-  "tree_digest": "97e79dfdfaabe10888ab0cc7156ca7ce02bf629b666019e2f69517021dc6cbe1",
+  "started_at": "2026-12-31T09:51:04+00:00",
+  "finished_at": "2026-12-31T09:55:56+00:00",
+  "state": "committed",
+  "commit": "242fef9d1a2b647e5928a295e370ca2a0b1a45e2",
+  "tree_digest": "74afc63de8bc71b82dac2750883ffc78449d08cd72a13e274edb7586963a18d5",
   "platform": {
     "system": "Linux",
     "machine": "x86_64"
@@ -23,25 +23,25 @@
       "task_id": "4.1",
       "check": "repository_state",
       "description": "Before an approved commit: the branch is the Phase 4 branch at the Phase 3B merge, no local branch or tag holds another commit, and main on the official remote is that merge. After one: HEAD builds on that merge and holds exactly the verified files. Not checked: whether the owner approved.",
-      "started_at": "2026-12-31T09:25:05+00:00",
+      "started_at": "2026-12-31T09:51:05+00:00",
       "status": "PASS",
       "command": "git ls-remote; git rev-list --branches --tags HEAD --not <Phase 3B merge>",
       "exit_code": 0,
       "details": {
-        "state": "pre-commit",
+        "state": "committed",
         "branch": "phase-4/universal-integration",
-        "head": "e10cfd972d0d2b6c376a439683939cf5e9ca0127",
+        "head": "242fef9d1a2b647e5928a295e370ca2a0b1a45e2",
         "remote_main": "e10cfd972d0d2b6c376a439683939cf5e9ca0127",
-        "commits_beyond_phase3b": 0
+        "commits_beyond_phase3b": 2
       },
-      "finished_at": "2026-12-31T09:25:06+00:00"
+      "finished_at": "2026-12-31T09:51:07+00:00"
     },
     {
       "requirement_id": "P4-AC02",
       "task_id": "4.1",
       "check": "earlier_phases",
       "description": "In a clean clone of its merge the stored evidence of Phase 3B is accepted by its own verifier, with only branch protection open. The evidence, criteria and verifiers of Phases 0 to 3B, the binding rules, the registry, the locks, the policies, the rules of the scanners, the workflows, the CI policy and this repository's profile are unchanged since. The Phase 1A check of the generated agent files, whose generator changed, passes unmodified. Other checks of earlier phases are not repeated.",
-      "started_at": "2026-12-31T09:25:05+00:00",
+      "started_at": "2026-12-31T09:51:05+00:00",
       "status": "PASS",
       "command": "verify_phase3b.py --check in a clean clone; compare the controls with the merge; Phase 1A's agent_instructions check",
       "exit_code": 0,
@@ -55,26 +55,21 @@
         ],
         "unchanged": 67
       },
-      "finished_at": "2026-12-31T09:25:08+00:00"
+      "finished_at": "2026-12-31T09:51:08+00:00"
     },
     {
       "requirement_id": "P4-AC03",
       "task_id": "4.2",
       "check": "clean_install",
       "description": "Sample projects in Python, JavaScript, C#, Go and without code are recognised, set up with every optional check that fits, found valid through their own launcher, and taken back out. Afterwards every file, its mode and the clone's Git configuration are as before. The only documented difference is the kept state inside .git.",
-      "started_at": "2026-12-31T09:25:05+00:00",
+      "started_at": "2026-12-31T09:51:05+00:00",
       "status": "PASS",
       "command": "uag.py detect, install, check and uninstall on five clean projects; compare every file",
       "exit_code": 0,
       "details": {
         "commands": [
           {
-            "command": "uag.py detect (javascript)",
-            "exit_code": 0,
-            "expected": 0
-          },
-          {
-            "command": "uag.py detect (dotnet)",
+            "command": "uag.py detect (python)",
             "exit_code": 0,
             "expected": 0
           },
@@ -84,17 +79,12 @@
             "expected": 0
           },
           {
-            "command": "uag.py detect (python)",
+            "command": "uag.py detect (javascript)",
             "exit_code": 0,
             "expected": 0
           },
           {
-            "command": "uag.py install --checks testing,enforcement,supply-chain (javascript)",
-            "exit_code": 0,
-            "expected": 0
-          },
-          {
-            "command": "uag.py install --checks testing,enforcement,supply-chain (dotnet)",
+            "command": "uag.py detect (dotnet)",
             "exit_code": 0,
             "expected": 0
           },
@@ -109,12 +99,12 @@
             "expected": 0
           },
           {
-            "command": "uag.py install --checks testing,enforcement,supply-chain --write (javascript)",
+            "command": "uag.py install --checks testing,enforcement,supply-chain (javascript)",
             "exit_code": 0,
             "expected": 0
           },
           {
-            "command": "uag.py install --checks testing,enforcement,supply-chain --write (dotnet)",
+            "command": "uag.py install --checks testing,enforcement,supply-chain (dotnet)",
             "exit_code": 0,
             "expected": 0
           },
@@ -129,12 +119,12 @@
             "expected": 0
           },
           {
-            "command": "governance/uag.py check (javascript)",
+            "command": "uag.py install --checks testing,enforcement,supply-chain --write (javascript)",
             "exit_code": 0,
             "expected": 0
           },
           {
-            "command": "governance/uag.py check (dotnet)",
+            "command": "uag.py install --checks testing,enforcement,supply-chain --write (dotnet)",
             "exit_code": 0,
             "expected": 0
           },
@@ -149,12 +139,17 @@
             "expected": 0
           },
           {
-            "command": "uag.py uninstall --write (dotnet)",
+            "command": "governance/uag.py check (javascript)",
             "exit_code": 0,
             "expected": 0
           },
           {
-            "command": "uag.py uninstall --write (javascript)",
+            "command": "governance/uag.py check (dotnet)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "uag.py uninstall --write (go)",
             "exit_code": 0,
             "expected": 0
           },
@@ -164,7 +159,12 @@
             "expected": 0
           },
           {
-            "command": "uag.py uninstall --write (go)",
+            "command": "uag.py uninstall --write (javascript)",
+            "exit_code": 0,
+            "expected": 0
+          },
+          {
+            "command": "uag.py uninstall --write (dotnet)",
             "exit_code": 0,
             "expected": 0
           },
@@ -316,14 +316,14 @@
           }
         }
       },
-      "finished_at": "2026-12-31T09:25:09+00:00"
+      "finished_at": "2026-12-31T09:51:09+00:00"
     },
     {
       "requirement_id": "P4-AC04",
       "task_id": "4.3",
       "check": "existing_project",
       "description": "In a project with its own agent files, profile and instructions nothing is written while a file is in the way. With --merge the existing text stays byte for byte in front of a marked block, a configuration file that cannot be merged still stops everything, and uninstalling restores the files. An existing profile and existing instructions are used, never replaced.",
-      "started_at": "2026-12-31T09:25:05+00:00",
+      "started_at": "2026-12-31T09:51:05+00:00",
       "status": "PASS",
       "command": "uag.py install on projects with files of their own, refused and with --merge",
       "exit_code": 0,
@@ -366,14 +366,14 @@
           }
         ]
       },
-      "finished_at": "2026-12-31T09:25:08+00:00"
+      "finished_at": "2026-12-31T09:51:08+00:00"
     },
     {
       "requirement_id": "P4-AC05",
       "task_id": "4.4",
       "check": "global_separate",
       "description": "Setting up, checking, upgrading, rolling back and removing a project write nothing to the home directory, the framework or a neighbouring project. The command for all projects is a separate action, needs a named directory, writes one file there, does not replace a foreign file, and can be removed.",
-      "started_at": "2026-12-31T09:25:06+00:00",
+      "started_at": "2026-12-31T09:51:07+00:00",
       "status": "PASS",
       "command": "uag.py on one project, with an empty home, the framework and a neighbour compared; uag.py command",
       "exit_code": 0,
@@ -431,14 +431,14 @@
           }
         ]
       },
-      "finished_at": "2026-12-31T09:25:10+00:00"
+      "finished_at": "2026-12-31T09:51:12+00:00"
     },
     {
       "requirement_id": "P4-AC06",
       "task_id": "4.5",
       "check": "upgrade_rollback",
       "description": "After the framework moved on, the project's checks are refused until it is upgraded. The upgrade changes the generated files only and keeps the project's own text. A rollback restores every file exactly, is refused after later work, and the project is valid again with the earlier framework. An uninstall can be undone the same way.",
-      "started_at": "2026-12-31T09:25:08+00:00",
+      "started_at": "2026-12-31T09:51:08+00:00",
       "status": "PASS",
       "command": "uag.py upgrade and rollback between two commits of the framework",
       "exit_code": 0,
@@ -506,31 +506,31 @@
           }
         ],
         "versions": [
-          "fabf4f71b6bb",
-          "6a87f01ee957"
+          "ac5b10cfdc57",
+          "e5f867e21b45"
         ],
         "first_files": 24
       },
-      "finished_at": "2026-12-31T09:25:13+00:00"
+      "finished_at": "2026-12-31T09:51:14+00:00"
     },
     {
       "requirement_id": "P4-AC07",
       "task_id": "4.6",
       "check": "working_project",
       "description": "In projects outside this repository, with a space in the path, the launcher runs the real tools that the profile selects: tests in Python, JavaScript and C#, Semgrep, Gitleaks, Conftest and Trivy. They pass on the good project. A failing test, a secret, unsafe code and a vulnerable dependency each fail for that reason. A missing tool and a missing framework are BLOCKED. A completion claim recorded through the launcher is accepted, and rejected after a change.",
-      "started_at": "2026-12-31T09:25:08+00:00",
+      "started_at": "2026-12-31T09:51:08+00:00",
       "status": "PASS",
       "command": "governance/uag.py verify and run in projects outside this repository, with the real tools",
       "exit_code": 0,
       "details": {
         "commands": [
           {
-            "command": "uag.py install --checks testing,enforcement,supply-chain --write (javascript)",
+            "command": "uag.py install --checks testing,enforcement --write (python)",
             "exit_code": 0,
             "expected": 0
           },
           {
-            "command": "uag.py install --checks testing,enforcement --write (python)",
+            "command": "uag.py install --checks testing,enforcement,supply-chain --write (javascript)",
             "exit_code": 0,
             "expected": 0
           },
@@ -650,14 +650,14 @@
           ]
         }
       },
-      "finished_at": "2026-12-31T09:25:42+00:00"
+      "finished_at": "2026-12-31T09:51:46+00:00"
     },
     {
       "requirement_id": "P4-AC08",
       "task_id": "4.7",
       "check": "configuration",
       "description": "A misspelt section, an unknown workflow, two workflows, a tool for another language, a weakened policy, an edited or missing generated file and another framework version are each reported by name, and the checks do not run on such a setup.",
-      "started_at": "2026-12-31T09:25:09+00:00",
+      "started_at": "2026-12-31T09:51:09+00:00",
       "status": "PASS",
       "command": "governance/uag.py check and verify on broken configurations",
       "exit_code": 0,
@@ -759,14 +759,14 @@
           "MISSING CLAUDE.md"
         ]
       },
-      "finished_at": "2026-12-31T09:25:16+00:00"
+      "finished_at": "2026-12-31T09:51:18+00:00"
     },
     {
       "requirement_id": "P4-AC09",
       "task_id": "4.8",
       "check": "agent_loading",
       "description": "The installed Claude Code, started in a project that was set up, sends the project's own instructions and the binding rules with its request. A local endpoint receives the request; no model is called. Only the files of the chosen agents are written. The other agents are not run.",
-      "started_at": "2026-12-31T09:25:10+00:00",
+      "started_at": "2026-12-31T09:51:12+00:00",
       "status": "PASS",
       "command": "start Claude Code in a project that was set up, against a local capture endpoint",
       "exit_code": 0,
@@ -786,14 +786,14 @@
         "claude_code": "2.1.358",
         "model_called": false
       },
-      "finished_at": "2026-12-31T09:25:13+00:00"
+      "finished_at": "2026-12-31T09:51:15+00:00"
     },
     {
       "requirement_id": "P4-AC10",
       "task_id": "4.9",
       "check": "documentation",
       "description": "Every command and option that the guide shows exists. The guide covers installation, existing projects, configuration, upgrade, rollback, removal and the optional global command, and says what is not verified. Branch protection is described as optional and as not active. Links in the documents lead to files.",
-      "started_at": "2026-12-31T09:25:13+00:00",
+      "started_at": "2026-12-31T09:51:14+00:00",
       "status": "PASS",
       "command": "compare the guide with uag.py --help; follow the links in the documents",
       "exit_code": 0,
@@ -806,14 +806,14 @@
           }
         ]
       },
-      "finished_at": "2026-12-31T09:25:15+00:00"
+      "finished_at": "2026-12-31T09:51:17+00:00"
     },
     {
       "requirement_id": "P4-AC11",
       "task_id": "4.9",
       "check": "own_checks",
       "description": "The nine required checks run on this repository as CI would, and all pass.",
-      "started_at": "2026-12-31T09:25:42+00:00",
+      "started_at": "2026-12-31T09:51:46+00:00",
       "status": "PASS",
       "command": "python3 scripts/ci.py run (on throwaway clones of these files)",
       "exit_code": 0,
@@ -852,14 +852,14 @@
           "03-independent-enforcement/integrations/semgrep/runtime/requirements.lock: mcp 1.29.0: HIGH": 1
         }
       },
-      "finished_at": "2026-12-31T09:27:31+00:00"
+      "finished_at": "2026-12-31T09:53:29+00:00"
     },
     {
       "requirement_id": "P4-AC12",
       "task_id": "4.9",
       "check": "unit_tests",
       "description": "Every defined unit test runs and passes. Each test module has a clean summary of its own, and none is skipped.",
-      "started_at": "2026-12-31T09:27:31+00:00",
+      "started_at": "2026-12-31T09:53:29+00:00",
       "status": "PASS",
       "command": "python3 -m unittest -v MODULE, for every module in tests/",
       "exit_code": 0,
@@ -876,7 +876,7 @@
           "defined": 777
         }
       },
-      "finished_at": "2026-12-31T09:28:17+00:00",
+      "finished_at": "2026-12-31T09:54:14+00:00",
       "artifact": "verification/evidence/phase-4/logs/unit_tests.log"
     },
     {
@@ -884,7 +884,7 @@
       "task_id": "4.9",
       "check": "fault_injection",
       "description": "For every listed fault whose file or test module changed since the Phase 3B merge, the tests fail by assertion. The number of faults that were not repeated is recorded.",
-      "started_at": "2026-12-31T09:28:17+00:00",
+      "started_at": "2026-12-31T09:54:14+00:00",
       "status": "PASS",
       "command": "python3 scripts/fault_inject.py --since e10cfd9",
       "exit_code": 0,
@@ -893,7 +893,7 @@
         "injected": "57",
         "not_repeated": 418
       },
-      "finished_at": "2026-12-31T09:30:06+00:00",
+      "finished_at": "2026-12-31T09:55:55+00:00",
       "artifact": "verification/evidence/phase-4/logs/fault_injection.log"
     },
     {
@@ -901,7 +901,7 @@
       "task_id": "4.9",
       "check": "global_config_unchanged",
       "description": "The configuration outside the repository that is compared, and this repository's own Git hooks and configuration, are the same before and after the run.",
-      "started_at": "2026-12-31T09:30:06+00:00",
+      "started_at": "2026-12-31T09:55:55+00:00",
       "status": "PASS",
       "command": "compare configuration outside the repository, and its hooks, before and after this run",
       "exit_code": 0,
@@ -976,12 +976,12 @@
           "~/.trivyignore"
         ]
       },
-      "finished_at": "2026-12-31T09:30:06+00:00"
+      "finished_at": "2026-12-31T09:55:56+00:00"
     }
   ],
   "artifacts": {
     "verification/evidence/phase-4/logs/fault_injection.log": "34359e6e9f2f0cde454ddd2c3ea5ea0ec87b1c2c9071551f0543ec0014e1fbd3",
-    "verification/evidence/phase-4/logs/unit_tests.log": "3c4ff5803b5db59885d1c81ce5bc9bbae1bbfbbbb5ce1e493d2c4fb55df0630f"
+    "verification/evidence/phase-4/logs/unit_tests.log": "05e021ef350f90eb89216a7d1d1021e538648f215e7975402ac44901ef88b538"
   },
   "summary": {
     "PASS": 14

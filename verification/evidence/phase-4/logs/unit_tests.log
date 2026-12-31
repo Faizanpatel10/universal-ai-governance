@@ -18,7 +18,7 @@ test_generated_files_only_import_or_point_to_the_rules (test_agent_instructions.
 test_this_repository_is_current (test_agent_instructions.RepositoryTests.test_this_repository_is_current) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 0.064s
+Ran 17 tests in 0.057s
 
 OK
 ===== test_ai_evaluation: exit code 0
@@ -36,7 +36,7 @@ test_no_text_of_an_answer_reaches_promptfoo_s_configuration (test_ai_evaluation.
 test_statements_of_another_shape_are_refused (test_ai_evaluation.StatementTests.test_statements_of_another_shape_are_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.342s
+Ran 12 tests in 0.335s
 
 OK
 ===== test_ci: exit code 0
@@ -85,7 +85,7 @@ test_the_answer_recorded_from_github_is_read_as_git_reads_the_tree (test_ci.Verd
 test_the_folders_that_github_lists_are_no_change_of_a_workflow (test_ci.VerdictTests.test_the_folders_that_github_lists_are_no_change_of_a_workflow) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 4.250s
+Ran 43 tests in 4.069s
 
 OK
 ===== test_completion_gate: exit code 0
@@ -149,7 +149,7 @@ test_an_unknown_claim_wording_is_rejected (test_completion_gate.UnsupportedClaim
 test_evidence_recorded_for_another_requirement_is_rejected (test_completion_gate.UnsupportedClaimTests.test_evidence_recorded_for_another_requirement_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 1.191s
+Ran 58 tests in 1.102s
 
 OK
 ===== test_context7_lookup: exit code 0
@@ -167,7 +167,7 @@ test_an_ordinary_question_is_sent (test_context7_lookup.RefusalTests.test_an_ord
 test_risky_queries_are_refused_before_anything_starts (test_context7_lookup.RefusalTests.test_risky_queries_are_refused_before_anything_starts) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 3.444s
+Ran 12 tests in 3.416s
 
 OK
 ===== test_enforce: exit code 0
@@ -211,7 +211,7 @@ test_tracked_and_untracked_files_are_checked_but_not_ignored_ones_or_links (test
 test_without_a_repository_every_file_but_installed_ones_is_checked (test_enforce.SnapshotTests.test_without_a_repository_every_file_but_installed_ones_is_checked) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 4.505s
+Ran 37 tests in 4.635s
 
 OK
 ===== test_enforcement_results: exit code 0
@@ -246,7 +246,7 @@ test_fail_outranks_blocked (test_enforcement_results.WholeReportTests.test_fail_
 test_only_the_profile_decides_what_does_not_apply (test_enforcement_results.WholeReportTests.test_only_the_profile_decides_what_does_not_apply) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.051s
+Ran 29 tests in 0.052s
 
 OK
 ===== test_fault_inject: exit code 0
@@ -257,7 +257,7 @@ test_a_fault_in_the_workflow_leaves_a_script_that_the_shell_can_read (test_fault
 Otherwise a syntax error would count as detection. ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 1.979s
+Ran 4 tests in 1.964s
 
 OK
 ===== test_gate_reviews: exit code 0
@@ -281,7 +281,7 @@ test_a_failed_step_ends_the_job_and_the_commit_is_the_requested_one (test_gate_r
 test_every_step_with_a_pipe_propagates_a_failure (test_gate_reviews.WorkflowTests.test_every_step_with_a_pipe_propagates_a_failure) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 8.866s
+Ran 17 tests in 8.964s
 
 OK
 ===== test_integrity_tools: exit code 0
@@ -309,7 +309,7 @@ test_tools_work_on_a_copy_without_caches_or_records (test_integrity_tools.RunTes
 test_what_a_tool_leaves_in_the_temporary_directory_goes_with_the_run (test_integrity_tools.RunTests.test_what_a_tool_leaves_in_the_temporary_directory_goes_with_the_run) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 1.980s
+Ran 22 tests in 1.911s
 
 OK
 ===== test_inventory_validator: exit code 0
@@ -360,7 +360,7 @@ test_approved_inventory_has_21_split_6_7_8 (test_inventory_validator.ValidInvent
 test_real_registry_is_valid (test_inventory_validator.ValidInventoryTests.test_real_registry_is_valid) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 0.577s
+Ran 44 tests in 0.643s
 
 OK
 ===== test_live_results: exit code 0
@@ -396,7 +396,7 @@ test_missing_and_malformed_reports_are_unsupported_not_empty (test_live_results.
 test_the_real_reports_pass_and_name_every_required_test (test_live_results.SharedTests.test_the_real_reports_pass_and_name_every_required_test) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 0.025s
+Ran 30 tests in 0.028s
 
 OK
 ===== test_live_validation: exit code 0
@@ -448,7 +448,7 @@ test_the_tool_does_not_run_against_an_application_that_is_not_ready (test_live_v
 test_the_tool_runs_once_the_application_answers_and_its_exit_code_is_kept (test_live_validation.SupervisorTests.test_the_tool_runs_once_the_application_answers_and_its_exit_code_is_kept) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 5.389s
+Ran 31 tests in 5.410s
 
 OK
 ===== test_local_hook: exit code 0
@@ -465,7 +465,7 @@ test_status_reports_missing_tools (test_local_hook.HookTests.test_status_reports
 test_the_hook_runs_the_checks_on_staged_files_always_and_quotes_its_paths (test_local_hook.HookTests.test_the_hook_runs_the_checks_on_staged_files_always_and_quotes_its_paths) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.635s
+Ran 11 tests in 0.779s
 
 OK
 ===== test_phase0_checks: exit code 0
@@ -549,7 +549,7 @@ test_noassertion_license_is_pinned_to_the_reviewed_file (test_phase0_checks.Upst
 test_unarchived_predecessor_fails (test_phase0_checks.UpstreamSnapshotTests.test_unarchived_predecessor_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 78 tests in 26.161s
+Ran 78 tests in 25.777s
 
 OK
 ===== test_result_formats: exit code 0
@@ -581,7 +581,7 @@ test_trx_skips_and_unknown_outcomes_are_not_passes (test_result_formats.TestRepo
 test_two_tests_with_one_name_are_reported (test_result_formats.TestReportTests.test_two_tests_with_one_name_are_reported) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.011s
+Ran 26 tests in 0.012s
 
 OK
 ===== test_safe_documents: exit code 0
@@ -599,7 +599,7 @@ test_every_document_in_this_repository_is_accepted (test_safe_documents.TypeTest
 test_missing_and_unknown_fields_are_left_to_the_policies (test_safe_documents.TypeTests.test_missing_and_unknown_fields_are_left_to_the_policies) ... ok
 
 ----------------------------------------------------------------------
-Ran 12 tests in 0.683s
+Ran 12 tests in 0.674s
 
 OK
 ===== test_spec_trace: exit code 0
@@ -621,7 +621,7 @@ test_without_feature_json_the_only_feature_is_used (test_spec_trace.SpecKitFeatu
 test_without_feature_json_two_features_are_ambiguous (test_spec_trace.SpecKitFeatureTests.test_without_feature_json_two_features_are_ambiguous) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.283s
+Ran 16 tests in 0.253s
 
 OK
 ===== test_supply_chain: exit code 0
@@ -653,7 +653,7 @@ test_a_report_judged_again_from_its_text_gives_the_same_verdict (test_supply_cha
 test_the_repository_s_own_section_is_valid_and_has_only_the_approved_exception (test_supply_chain.ReportTests.test_the_repository_s_own_section_is_valid_and_has_only_the_approved_exception) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.027s
+Ran 26 tests in 0.031s
 
 OK
 ===== test_uag: exit code 0
@@ -690,7 +690,7 @@ test_the_worst_result_decides (test_uag.VerifyTests.test_the_worst_result_decide
 test_what_was_not_run_is_said (test_uag.VerifyTests.test_what_was_not_run_is_said) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 6.568s
+Ran 31 tests in 6.156s
 
 OK
 ===== test_upstreams: exit code 0
@@ -735,7 +735,7 @@ test_the_testing_lock_pins_the_four_phase_2a_tools (test_upstreams.RealLockTests
 test_a_verbatim_upstream_file_in_the_repository_is_reported (test_upstreams.VendoringTests.test_a_verbatim_upstream_file_in_the_repository_is_reported) ... ok
 
 ----------------------------------------------------------------------
-Ran 39 tests in 0.421s
+Ran 39 tests in 0.427s
 
 OK
 ===== test_verify_phase0: exit code 0
@@ -760,7 +760,7 @@ test_no_results_is_blocked (test_verify_phase0.VerdictTests.test_no_results_is_b
 test_only_all_pass_is_verified (test_verify_phase0.VerdictTests.test_only_all_pass_is_verified) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.340s
+Ran 18 tests in 0.322s
 
 OK
 ===== test_verify_phase1a: exit code 0
@@ -799,7 +799,7 @@ test_reworded_or_dropped_criteria_fail (test_verify_phase1a.VerdictTests.test_re
 test_the_best_result_is_partial_because_the_owners_check_is_open (test_verify_phase1a.VerdictTests.test_the_best_result_is_partial_because_the_owners_check_is_open) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 20.589s
+Ran 32 tests in 20.270s
 
 OK
 ===== test_verify_phase1b: exit code 0
@@ -837,7 +837,7 @@ test_the_best_result_is_partial_because_the_owners_check_is_open (test_verify_ph
 test_the_manual_check_cannot_be_recorded_as_passed (test_verify_phase1b.VerdictTests.test_the_manual_check_cannot_be_recorded_as_passed) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 6.329s
+Ran 31 tests in 6.172s
 
 OK
 ===== test_verify_phase2a: exit code 0
@@ -865,7 +865,7 @@ test_every_module_needs_its_own_clean_summary (test_verify_phase2a.UnitTestRunTe
 test_the_log_can_be_read_back (test_verify_phase2a.UnitTestRunTests.test_the_log_can_be_read_back) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 3.338s
+Ran 21 tests in 3.293s
 
 OK
 ===== test_verify_phase2b: exit code 0
@@ -887,7 +887,7 @@ test_after_commit_and_clone_the_record_stays_usable (test_verify_phase2b.RecordT
 test_missing_infrastructure_blocks_and_never_passes (test_verify_phase2b.RecordTests.test_missing_infrastructure_blocks_and_never_passes) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 3.234s
+Ran 15 tests in 3.143s
 
 OK
 ===== test_verify_phase3a: exit code 0
@@ -910,7 +910,7 @@ test_a_missing_tool_blocks_and_never_passes (test_verify_phase3a.RecordTests.tes
 test_after_commit_and_clone_the_record_stays_usable (test_verify_phase3a.RecordTests.test_after_commit_and_clone_the_record_stays_usable) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 3.632s
+Ran 16 tests in 3.461s
 
 OK
 ===== test_verify_phase3b: exit code 0
@@ -940,7 +940,7 @@ test_after_commit_and_clone_the_record_stays_usable (test_verify_phase3b.RecordT
 test_open_criteria_leave_the_verdict_partial_and_the_record_usable (test_verify_phase3b.RecordTests.test_open_criteria_leave_the_verdict_partial_and_the_record_usable) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 5.321s
+Ran 23 tests in 5.080s
 
 OK
 ===== test_verify_phase4: exit code 0
@@ -955,7 +955,7 @@ test_faults_are_chosen_by_file_and_by_test (test_verify_phase4.RepositoryTests.t
 test_only_a_complete_run_of_the_chosen_faults_counts (test_verify_phase4.RepositoryTests.test_only_a_complete_run_of_the_chosen_faults_counts) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 9.593s
+Ran 9 tests in 8.958s
 
 OK
 ===== test_verify_remediation: exit code 0
