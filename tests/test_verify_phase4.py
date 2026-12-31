@@ -34,7 +34,7 @@ class RepositoryTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.clone = Path(tmp.name) / "clone"
-        subprocess.run(["git", "clone", "-q", str(ROOT), str(self.clone)], check=True)
+        subprocess.run(["git", "clone", "-q", str(ROOT), str(self.clone)], check=True, capture_output=True)  # newer Git prints a hint here
         subprocess.run(["git", "checkout", "-q", "--detach", v4.PHASE3B_MERGE], cwd=self.clone, check=True)
 
     def test_a_changed_removed_or_added_control_is_named(self):

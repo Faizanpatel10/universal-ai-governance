@@ -4,7 +4,7 @@ Last updated 2026-12-31. This file is a summary. Source code, Git history and ev
 
 ## Current phase
 
-Phase 4, universal integration: started by the owner on 2026-12-31 according to the roadmap, implemented on the branch `phase-4/universal-integration`, created from the last Phase 3B merge. **Not committed, pushed or merged**; that needs the owner's approval. It lets other projects use the framework: `docs/GETTING_STARTED.md`.
+Phase 4, universal integration: started by the owner on 2026-12-31 according to the roadmap, implemented on the branch `phase-4/universal-integration`, created from the last Phase 3B merge. Committed as `ea0174a`, with a correction after it, and pushed as pull request 12. **Not merged**; that needs the owner's approval. It lets other projects use the framework: `docs/GETTING_STARTED.md`.
 
 **Phase 3 is closed with one open criterion.** GitHub gave the right verdict for both test pull requests (P3B-AC16 `PASS`). Branch protection (P3B-AC17) stays `NOT_RUN`: the owner decided on 2026-12-31 that it is an optional future configuration. Nothing blocks a merge. See `verification/phase-3-assessment.md`, written before that decision.
 
@@ -42,6 +42,7 @@ Phases 5 and 6 are **not authorized**.
 - 2026-12-30, later: the owner authorized one local commit of Phase 3B (`b445fd3`), then the correction of the gate job and, if the complete run has only P3B-AC16 and P3B-AC17 open, a second local commit (`6022acb`). Then two more: a correction of this file, and the evidence of a complete run on that correction. Still not allowed: pushing, merging, amending a commit, branch protection and Phase 4.
 - 2026-12-30, after that: the owner authorized the push and pull request 7, merged it, and authorized two disposable pull requests for P3B-AC16 and the correction of the verdict in a pull request of its own. The agent does not merge, set statuses, activate branch protection or start Phase 4.
 - 2026-12-31: the owner authorized recording P3B-AC16, pull request 11 and its merge by the agent with a merge commit.
+- 2026-12-31, last: the owner approved one commit of Phase 4, its push and pull request 12, then a correction, one complete verification of it, a separate commit of the evidence and their push. Not approved: the merge and Phase 5.
 - 2026-12-31, later: the approach is simplified. No GitHub App, second account or other infrastructure. P3B-AC17 stays `NOT_RUN`, and branch protection is an optional future configuration. Phase 4 starts according to the roadmap, within this repository, without unnecessary features or dependencies and without repeating earlier phases. Evidence, criteria and security controls stay. Results are reported before any commit, push or merge.
 - From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
@@ -89,6 +90,7 @@ In the registry these twenty-one are `INTEGRATED` with verification `NOT_RUN`. N
 
 ## Findings recorded in Phase 4
 
+- **The first run of pull request 12 failed in `tests`, although all tests passed.** Git 2.56.1 at GitHub prints a hint when it clones a detached commit. A new test let it into the log, where it split the result lines of three tests, so CI could not account for them and refused the run. The test now captures Git's output; the check was not changed. Git 2.53.0, used locally, prints nothing there.
 - **Merging an agent file changed Windows line endings.** `agent_instructions.py install --merge` promised to keep the existing text byte for byte, but turned CRLF into LF. Fixed, with a test.
 - A supply-chain check on a project without lock files fails, because it assessed nothing. `detect` therefore suggests only checks that have something to check, and `install` refuses the others.
 - The launcher is itself Python, so in every project that chooses `enforcement` static analysis has a file to scan and is mandatory.
@@ -263,7 +265,7 @@ Two AI reviews covered Phase 0. Phases 1A to 4 have had no independent review: t
 
 ## Next steps
 
-1. The owner reviews Phase 4 and decides on a commit, a push and a pull request. After a commit of exactly these files `python3 scripts/verify_phase4.py --check` still accepts the evidence.
+1. The owner reviews pull request 12 and decides on the merge, with a merge commit so that the evidence stays usable. `checks / gate` and `uag/verdict` stay red until the owner has approved the protected files that it changes.
 2. If Semgrep's engine ends early at GitHub again, keep its exit code and error output in the result, without weakening the check.
 3. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
 4. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.
