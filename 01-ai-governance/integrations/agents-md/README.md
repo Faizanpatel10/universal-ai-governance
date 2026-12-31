@@ -47,6 +47,8 @@ The Claude Code test runs Claude Code from a throwaway configuration, with no lo
 
 ## Adding the framework to an existing project
 
+Since Phase 4 the way to do this is `scripts/uag.py`, which also adds the profile, a launcher, upgrade, rollback and removal: [Using the framework in your project](../../../docs/GETTING_STARTED.md). It uses the generator below, which still works alone and writes the agent files only.
+
 ```sh
 python3 scripts/agent_instructions.py install PROJECT_DIR                      # shows the plan, writes nothing
 python3 scripts/agent_instructions.py install PROJECT_DIR --merge --write      # writes it

@@ -2,6 +2,10 @@
 
 Read [`governance/RULES.md`](governance/RULES.md) before doing anything. Those rules are binding, and where the steps below or any third-party skill conflict with them, the rules win. These steps apply to every project that adopts Universal AI Governance.
 
+### Running the framework's tools
+
+If the project has `governance/uag.py`, it was set up by the framework, whose scripts are kept outside the project. There, run every `scripts/NAME.py ACTION ...` named below as `python3 governance/uag.py run NAME ACTION ...`; the project and the tools are filled in. `python3 governance/uag.py verify` runs all checks that `uag-profile.json` selects. If it prints BLOCKED because the framework or a tool is missing, nothing was checked: report that, and do not download or install anything without the owner's approval.
+
 ### Superpowers skills
 
 Superpowers is an optional third-party plugin, pinned to version 7.1.0. If it is installed, use these skills at these points. They are instructions to you: nothing checks that you followed them.
@@ -28,7 +32,7 @@ A project may select one specification workflow in `uag-profile.json`: GitHub Sp
 
 ### Completion claims
 
-Where the project has `scripts/check_completion.py`, record verification with its `run` command and claim completion only after its `check` command prints ACCEPTED. Otherwise state which evidence status applies (PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE or PARTIAL), with the command and its result.
+Where the project has `scripts/check_completion.py` or `governance/uag.py`, record verification with its `run` command and claim completion only after its `check` command prints ACCEPTED. Otherwise state which evidence status applies (PASS, FAIL, BLOCKED, NOT_RUN, NOT_APPLICABLE or PARTIAL), with the command and its result.
 
 ### Enforcement checks
 

@@ -1,6 +1,6 @@
 # Proposed protection of `main`
 
-**Nothing here is active.** On 2026-12-30 GitHub reported no branch protection and no ruleset for this repository. Activating it is the owner's decision.
+**Nothing here is active.** On 2026-12-30 GitHub reported no branch protection and no ruleset for this repository. Activating it is the owner's decision. On 2026-12-31 the owner decided that it is an **optional future configuration**: no second account, GitHub App or other infrastructure is set up for it, and P3B-AC17 stays `NOT_RUN`. Until it is active, the checks report but block no merge.
 
 ## The proposal
 

@@ -4,7 +4,7 @@ This document separates what exists from what is planned. If it does not say a t
 
 ## Purpose
 
-A framework intended to be reusable and language-independent, to improve the reliability, accountability, accuracy, verification and governance of AI-assisted software development. The intended scope is security, quantitative and financial software, web, desktop and mobile applications, data and machine learning work, and infrastructure. It has not been tried on any project of these types yet.
+A framework intended to be reusable and language-independent, to improve the reliability, accountability, accuracy, verification and governance of AI-assisted software development. The intended scope is security, quantitative and financial software, web, desktop and mobile applications, data and machine learning work, and infrastructure. It has been tried on small samples in Python, JavaScript and C#, not on a real project of these types.
 
 It cannot guarantee zero hallucinations or defect-free software.
 
@@ -16,6 +16,7 @@ It cannot guarantee zero hallucinations or defect-free software.
 | Local checks | Scripts that fail on specific violations | Exist for this repository's Phases 0 and 1A, plus a completion-claim check that a project can call |
 | Documentation grounding | Version-specific lookups through Context7 | Exists, optional and off by default |
 | Workflows | Specification workflows | Exist for three workflows, one per project |
+| Setting up a project | Puts rules, agent files, a profile and a launcher into another project, and takes them out again | Exists, tried on small samples; see below |
 | Test integrity | Mutation and property-based testing, judged results | Exists for C#, Python, JavaScript and TypeScript; see below |
 | Running applications | Browser, real-service and API contract tests, judged results | Exists for a web page, a .NET service with a container, and an HTTP API with an OpenAPI file; see below |
 | Local enforcement | Static analysis, secret detection and policies that a completion claim cannot override | Exists, run locally or by an optional hook; can be skipped by whoever commits; see below |
@@ -27,7 +28,7 @@ It cannot guarantee zero hallucinations or defect-free software.
 
 Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enforcement/`, `governance/`, `verification/`, `scripts/`, `tests/`, `docs/`, `examples/`, and the generated agent files listed in `01-ai-governance/integrations/agents-md/README.md`. `01-ai-governance/integrations/` holds one directory per integrated upstream and the lock that pins them; `02-testing-and-validation/integrations/` and `03-independent-enforcement/integrations/` do the same for the test and enforcement tools. `03-independent-enforcement/policies/` and `rules/` hold this project's own Rego policies and Semgrep rules, `workflow-policies/` the rules for workflows, `evaluation/` the fixtures and assertions for Promptfoo, `ci/` the documents of CI. `.github/workflows/` holds the workflows, `governance/ci-policy.json` what they must run.
 
-Deferred until they have content: `workflows/`, `adapters/`, `profiles/` and `gates/` directories, and `agents/` and `templates/`.
+Not created: `workflows/`, `adapters/`, `profiles/`, `gates/`, `agents/` and `templates/`. The scripts generate what such directories would have held.
 
 The proposed layout is otherwise unchanged. One addition: the registry lives at `governance/upstream-registry.json`. It is JSON so the validator needs only the standard library.
 
@@ -119,7 +120,7 @@ The order matters: the scans run first, the policies see their results, the gate
 
 ## Continuous integration
 
-Written in Phase 3B. **Not yet run by GitHub, and not binding without branch protection.** Design, trust boundaries and limits: [the CI README](../03-independent-enforcement/ci/README.md).
+Written in Phase 3B. GitHub runs it since 2026-12-30. **It is not binding without branch protection, which is optional and not active.** Design, trust boundaries and limits: [the CI README](../03-independent-enforcement/ci/README.md).
 
 | Part | Role |
 |---|---|
@@ -133,6 +134,22 @@ Written in Phase 3B. **Not yet run by GitHub, and not binding without branch pro
 | `scripts/local_ci.py`, `scripts/runner_check.py` | Rehearse a workflow with act; check the pinned runner. Neither gives evidence for a claim |
 
 The judge comes from the trusted revision, and the candidate cannot write results. What is missing for independent enforcement is that GitHub refuses a merge without them: [the proposal](../03-independent-enforcement/ci/branch-protection.md).
+
+## Setting up other projects
+
+Implemented in Phase 4. How to use it: [Using the framework in your project](GETTING_STARTED.md).
+
+| Part | Role |
+|---|---|
+| `scripts/uag.py` | The one command: `detect`, `install`, `check`, `fetch`, `verify`, `run`, `upgrade`, `rollback`, `uninstall`, and the separate `command` |
+| `scripts/installer.py` | Plans and carries out the changes. A plan is shown first; writing needs `--write`; one conflict stops everything; a failed write is undone |
+| `scripts/agent_instructions.py` | Generates the agent files, for all six agents or the chosen ones |
+| `scripts/project_launcher.py` | Copied into the project as `governance/uag.py`. Finds the framework, or says `BLOCKED` |
+
+- **The framework is not copied.** A project holds text files and the launcher. The scripts, policies, rules and pins stay in one checkout, and the project names the commit it was set up with. Checks refuse another commit or a checkout with local changes, so that all who work on a project get the same judgement.
+- **State lives where it belongs.** What a team shares is in the committed lock file `governance/instructions/generated.lock.json`. What concerns one clone, the place of the framework and the copy for `rollback`, is inside `.git`.
+- **No new tools.** `verify` runs the scripts of the earlier phases, as the profile selects them, and adds up their exit codes. It judges nothing itself.
+- **It is not independent.** It runs where the agent runs.
 
 ## Agent compatibility
 
@@ -155,7 +172,7 @@ The record format and its limits are in [verification/README.md](../verification
 
 | Platform | Status |
 |---|---|
-| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0 to 3B run |
+| Linux x86-64 with the tool versions named in the evidence records | The scripts of Phases 0 to 4 run |
 | Other Python versions, other Linux architectures, macOS, Windows | Unverified |
 
 ## Failure modes

@@ -6,11 +6,15 @@ tree is modified. A fault counts as detected only if the mutated file still
 compiles, the tests run, an assertion fails and nothing crashes. A crash would
 show that the code broke, not that a test checks the behaviour.
 
+    fault_inject.py                  every fault
+    fault_inject.py --since COMMIT   only the faults whose file or test module differs from COMMIT
+
 Exit codes: 0 all detected, 1 a fault went unnoticed, 2 no conclusion possible.
 
-Limits: covers only the faults listed here. This is not mutation testing with
+Limits: --since does not see that a module which a test merely imports has changed. Covers only the faults listed here. This is not mutation testing with
 a mutation tool.
 """
+import argparse
 import os
 import re
 import shutil
@@ -67,6 +71,12 @@ GW = (".github/workflows/uag-checks.yml", "test_gate_reviews")
 GC = ("scripts/ci.py", "test_gate_reviews")
 LC = ("scripts/local_ci.py", "test_ci.LocalJudgeTests")
 RC = ("scripts/runner_check.py", "test_ci.LocalJudgeTests")
+IN = ("scripts/installer.py", "test_uag")
+UC = ("scripts/uag.py", "test_uag")
+UA = ("scripts/agent_instructions.py", "test_uag")
+UL = ("scripts/project_launcher.py", "test_uag.LauncherTests")
+V4 = ("scripts/verify_phase4.py", "test_verify_phase4")
+FI = ("scripts/fault_inject.py", "test_verify_phase4.RepositoryTests")
 
 # (description, target, exact original text, replacement)
 FAULTS = [
@@ -196,7 +206,7 @@ FAULTS = [
     # Phase 1A: generated agent instructions
     ("hand edit reported as current", A, '    return "MODIFIED"\n', '    return "OK"\n'),
     ("stale file reported as current", A, '        return "STALE"\n', '        return "OK"\n'),
-    ("install overwrites a foreign file", A, '            plan.append(f"CONFLICT {path}: exists and was not generated here")',
+    ("install overwrites a foreign file", A, '            lines.append(f"CONFLICT {path}: exists and was not generated here")',
      "            writes[path] = content"),
     ("restated rule accepted", A, "if (root / path).is_file() and RULE_ROW.search(read(root / path)):", "if False:"),
     # Phase 1A: pinned upstreams
@@ -555,6 +565,57 @@ FAULTS = [
     ("another failing check hidden behind the vulnerabilities", QB, 'if failing != ["dependencies"] or results', "if results"),
     ("unassessed target hidden behind the vulnerabilities", QB, '- {"E_VULNERABILITY"})', '- {"E_VULNERABILITY", "E_UNASSESSED"})'),
     ("runner service for this repository accepted", QB, 'steps.need(not own_services(), "a runner service', 'steps.need(True, "a runner service'),
+    ("setup: plan written without being asked", UC, "    if not write:\n        print(\"PLAN ONLY: run it again with --write to do this\")\n        return 0\n    installer", "    installer"),
+    ("setup: conflict reported as success", UC, "        return 3\n    if not changes:", "        return 0\n    if not changes:"),
+    ("setup: existing launcher replaced", IN, "    if (project / LAUNCHER).exists() or (project / LAUNCHER).is_symlink():", "    if (project / LAUNCHER).is_symlink():"),
+    ("setup: existing profile replaced", IN, "    if (project / PROFILE).exists() or (project / PROFILE).is_symlink():", "    if False:"),
+    ("setup: linked directory followed", IN, "return any(p.is_symlink() or p.exists() and not p.is_dir()", "return any(p.exists() and not p.is_dir()"),
+    ("setup: framework with local changes used", IN, "    if changed.stdout.strip():", "    if False:"),
+    ("setup: subdirectory of a repository accepted", IN, "or Path(top.stdout.strip()).resolve() != path:", "or False:"),
+    ("setup: framework set up in itself", IN, "    if path == FRAMEWORK_ROOT:", "    if False:"),
+    ("setup: second install accepted", IN, "    if installed(project):\n        raise", "    if False:\n        raise"),
+    ("setup: failed write not undone", IN, "        restore(project, state, fresh)\n", ""),
+    ("setup: empty directories left behind", IN, "            folder.rmdir()\n", "            pass\n"),
+    ("setup: setting left in the clone after uninstall", IN, '        done = git(project, "config", "--local", "--unset-all", "uag.home")\n', '        done = git(project, "version")\n'),
+    ("setup: edited file removed by uninstall", IN, 'ours = sha(ai.read(file).encode()) == entry["sha256"]', "ours = True"),
+    ("setup: edited block removed by uninstall", IN, '    if block is None or ai.sha(block) != entry["sha256"]:', "    if block is None:"),
+    ("setup: the project's own profile removed by uninstall", IN, "and seed == sha(file.read_bytes()):", "and True:"),
+    ("setup: hook left without its framework", IN, "    if hook.is_dir():", "    if False:"),
+    ("setup: edited launcher replaced by upgrade", IN, 'or sha(file.read_bytes()) != setup["launcher"]):', "or False):"),
+    ("setup: deleted instructions replaced by upgrade", IN, "    if ai.PROJECT in writes:\n        lines.append(f\"CONFLICT", "    if False:\n        lines.append(f\"CONFLICT"),
+    ("setup: downgrade called upgrade", IN, "'DOWNGRADE' if older else 'upgrade'", "'upgrade'"),
+    ("setup: rollback over later work", IN, '        if now != entry["after"] or linked(project, path):', "        if False:"),
+    ("setup: altered copy restored by rollback", IN, 'elif entry["before"] is not None and sha((store / entry["before"]).read_bytes()) != entry["before"]:', "elif False:"),
+    ("setup: rollback possible twice", IN, "        set_home(project)\n        shutil.rmtree(store)\n", "        set_home(project)\n"),
+    ("setup: other framework version accepted", IN, 'if lock["setup"].get("framework") != commit:', "if False:"),
+    ("setup: edited launcher accepted", IN, 'or sha(launcher.read_bytes()) != lock["setup"].get("launcher"):', "or False:"),
+    ("setup: drift not reported", IN, 'found += [("E_DRIFT", line) for line in ai.check(project)]', "found += []"),
+    ("setup: misspelt section accepted", IN, "for name in profile if name not in SECTIONS]", "for name in profile if False]"),
+    ("setup: testing profile not checked", IN, "        found += ti.check_profile(project)[1]\n", "        pass\n"),
+    ("setup: enforcement and supply chain profile not checked", IN, "        found += judge.load(project)[1]\n", "        pass\n"),
+    ("setup: check with nothing to check accepted", IN, "    if missing := [c for c in checks if c not in fitting(found)]:", "    if missing := []:"),
+    ("setup: two workflows accepted", IN, '    if len(found["workflows"]) > 1:', "    if False:"),
+    ("setup: launcher taken for the project's language", IN, " if f.as_posix() != LAUNCHER]", "]"),
+    ("verify: broken setup not noticed", UC, "        raise Refused(*problem)\n    return workflow", "        if problem[0] != \"E_DRIFT\":\n            raise Refused(*problem)\n    return workflow"),
+    ("verify: failure not the worst", UC, 'WORST = ("FAIL", "BLOCKED", "INCONCLUSIVE")', 'WORST = ("INCONCLUSIVE", "BLOCKED", "FAIL")'),
+    ("verify: unknown exit code passes", UC, 'VERDICTS.get(done.returncode, "BLOCKED")', 'VERDICTS.get(done.returncode, "PASS")'),
+    ("verify: checks that did not run not named", UC, "    if left:\n", "    if False:\n"),
+    ("verify: unselected check ignored", UC, "if unknown := set(args.only or ()) - set(selected) - kinds:", "if unknown := set():"),
+    ("verify: claims left out", UC, 'for claim in sorted((project / "claims").glob("*.json")):', "for claim in ():"),
+    ("fetch: everything fetched again", UC, "absent = [name for name in needed if ti.missing(args.cache, name)]", "absent = needed"),
+    ("Phase 4: added control not noticed", V4, "for n in (*tracked, *added) if n", "for n in tracked if n"),
+    ("Phase 4: any fault log accepted", V4, "[] if good else", "[] if True else"),
+    ("Phase 4: record without its log accepted", V4, 'if result["check"] != "fault_injection" or result["status"] != "PASS":', "if True:"),
+    ("Phase 4: wrong guide accepted", V4, "[o for o in options if o not in helps[name]]", "[]"),
+    ("Phase 4: changed file mode not noticed", V4, "(path.stat().st_mode, vp.sha256_file(path))", "vp.sha256_file(path)"),
+    ("faults of a changed test not chosen", FI, "if {f[1][0], *(f\"tests/{m.split('.')[0]}.py\" for m in f[1][1].split())} & changed]", "if {f[1][0]} & changed]"),
+    ("fetch: outdated vulnerability database kept", UC, "        if state != trivy_database.OK:", "        if state == trivy_database.MISSING:"),
+    ("command: foreign file replaced", UC, "    if (target.exists() or target.is_symlink()) and not ours or", "    if"),
+    ("launcher: exit code lost", UL, '"--project", str(PROJECT)] + sys.argv[1:]).returncode', '"--project", str(PROJECT)] + sys.argv[1:]).returncode * 0'),
+    ("launcher: missing framework passes", UL, "file=sys.stderr)\n        return 2", "file=sys.stderr)\n        return 0"),
+    ("agent files: line endings changed by a merge", UA, "            before = raw(existing)\n", "            before = read(existing)\n"),
+    ("agent files: separator not remembered", UA, 'entries[path]["separator"] = (separators or {}).get(path, "\\n\\n")', 'entries[path]["separator"] = "\\n\\n"'),
+    ("agent files: selection ignored", UA, "unwanted = {path for name, path in AGENTS.items() if agents is not None and name not in agents}", "unwanted = set()"),
 ]
 
 
@@ -611,17 +672,29 @@ def inject(number, fault, tmp):
     return outcome, label
 
 
-def main():
+def since(commit, root=ROOT):
+    """The faults whose file or test module is not as at the commit."""
+    def names(*args):
+        return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout.split("\0")
+    changed = {*names("diff", "--no-renames", "--name-only", "-z", commit, "--"), *names("ls-files", "--others", "--exclude-standard", "-z")}
+    return [f for f in FAULTS if {f[1][0], *(f"tests/{m.split('.')[0]}.py" for m in f[1][1].split())} & changed]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--since", metavar="COMMIT")
+    args = parser.parse_args(argv)
+    chosen = since(args.since) if args.since else FAULTS
     with tempfile.TemporaryDirectory() as tmp:
         clean = Path(tmp) / "clean"
         make_copy(clean)
-        modules = list(dict.fromkeys([V[1], H[1], C[1], E[1], F[1], *(fault[1][1] for fault in FAULTS)]))
+        modules = list(dict.fromkeys([V[1], H[1], C[1], E[1], F[1], *(fault[1][1] for fault in chosen)]))
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
             for module, baseline in zip(modules, pool.map(lambda name: run_tests(clean, name), modules)):
                 if baseline.returncode != 0:
                     print(f"INCONCLUSIVE: {module} fails without any fault\n{baseline.stderr}")
                     return 2
-            outcomes = list(pool.map(lambda item: inject(*item, tmp), enumerate(FAULTS)))
+            outcomes = list(pool.map(lambda item: inject(*item, tmp), enumerate(chosen)))
 
         detected = inconclusive = 0
         for outcome, label in outcomes:
@@ -633,8 +706,10 @@ def main():
             print(f"{'detected' if outcome else 'MISSED  '}  {label}")
         if inconclusive:
             return 2
-        print(f"DETECTED {detected}/{len(FAULTS)} injected faults")
-        return 0 if detected == len(FAULTS) else 1
+        print(f"DETECTED {detected}/{len(chosen)} injected faults")
+        if args.since:
+            print(f"NOT RUN: {len(FAULTS) - len(chosen)} faults, because their files and tests are as at {args.since}")
+        return 0 if detected == len(chosen) else 1
 
 
 if __name__ == "__main__":

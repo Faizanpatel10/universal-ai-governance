@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A was merged on 2026-12-28; Phase 2B was merged on 2026-12-29. Phase 3 is split into 3A and 3B; Phase 3A was merged on 2026-12-30; Phase 3B is implemented on its branch, not merged, and not complete. Phases 4 to 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. **Acceptance criteria for Phases 3 to 6 are proposals and need the owner's approval before that phase starts.**
+Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A was merged on 2026-12-28; Phase 2B was merged on 2026-12-29. Phase 3 is split into 3A and 3B; Phase 3A was merged on 2026-12-30; Phase 3B was merged on 2026-12-30 with branch protection open, which the owner has made an optional future configuration. Phase 4 is implemented on its branch, not merged. Phases 5 and 6 are not implemented. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. The owner started Phase 4 on 2026-12-31 according to this roadmap. **Acceptance criteria for Phases 3, 5 and 6 are proposals and need the owner's approval before that phase starts.**
 
 ## Phase 0: Repository foundation
 
@@ -53,7 +53,7 @@ Approved criteria:
 Deliverables: integrations for ENF-14 to ENF-21, verification gates, CI templates, policies, static analysis, secret and vulnerability scanning, optional AI evaluation, failure propagation, evidence collection.
 
 - **Phase 3A**, authorized 2026-12-29: ENF-14 pre-commit, ENF-17 Conftest, ENF-18 Semgrep and ENF-19 Gitleaks, run locally. Criteria: [verification/acceptance/phase-3a.json](../verification/acceptance/phase-3a.json), which maps each check to criteria 1 and 5 below. Result: `verification/evidence/phase-3a/record.json`.
-- **Phase 3B**, authorized 2026-12-30: ENF-15 GitHub Actions Runner, ENF-16 Act, ENF-20 Trivy and ENF-21 Promptfoo, CI, and a proposal for branch protection and required review. Criteria: [verification/acceptance/phase-3b.json](../verification/acceptance/phase-3b.json). Result: `verification/evidence/phase-3b/record.json`. **Criteria 2, 3 and 4 below stay open** until GitHub has run the workflows and the owner has activated the protection. The agent's assessment: [verification/phase-3-assessment.md](../verification/phase-3-assessment.md).
+- **Phase 3B**, authorized 2026-12-30: ENF-15 GitHub Actions Runner, ENF-16 Act, ENF-20 Trivy and ENF-21 Promptfoo, CI, and a proposal for branch protection and required review. Criteria: [verification/acceptance/phase-3b.json](../verification/acceptance/phase-3b.json). Result: `verification/evidence/phase-3b/record.json`. GitHub has run the workflows (P3B-AC16). **Criterion 3 below stays open**: the owner decided on 2026-12-31 that branch protection is an optional future configuration, and P3B-AC17 stays `NOT_RUN`. The agent's assessment: [verification/phase-3-assessment.md](../verification/phase-3-assessment.md).
 
 Proposed criteria:
 
@@ -67,7 +67,9 @@ Proposed criteria:
 
 Deliverables: installation and onboarding, project-type detection or configuration, agent adapters, selective installation, verification commands, initialization, existing-project integration, configuration validation, upgrades, uninstall and rollback.
 
-Proposed criteria:
+Started by the owner on 2026-12-31. Criteria: [verification/acceptance/phase-4.json](../verification/acceptance/phase-4.json), which maps each check to the criteria below. Result: `verification/evidence/phase-4/record.json`. How to use it: [GETTING_STARTED.md](GETTING_STARTED.md).
+
+Criteria:
 
 1. Install into and uninstall from a clean sample project, leaving only documented differences.
 2. Integration into an existing project never overwrites a file without approval.
