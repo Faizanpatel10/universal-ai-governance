@@ -67,7 +67,7 @@ def isolate():
     if followed and not running():
         sys.stderr.write(f"BLOCKED: {' and '.join(followed)} may name another Python, and this system does not say which one runs. Unset it.\n")
         sys.exit(2)
-    sys.dont_write_bytecode = sys.dont_write_bytecode or bool(os.environ.get(KEPT))
+    sys.dont_write_bytecode = True  # nothing of the framework leaves a cache in a checkout; -I ignores the variable that would say so
     given = [value for option, value in zip(sys.argv, sys.argv[1:]) if option == "--project"] + [a[10:] for a in sys.argv if a.startswith("--project=")]
     wanted = running() if followed else interpreter(given[0] if given else os.getcwd())
     if sys.flags.isolated and sys.flags.no_site and wanted == sys.executable and not followed:

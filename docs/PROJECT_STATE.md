@@ -1,10 +1,10 @@
 # Project state
 
-Last updated 2026-12-31. This file is a summary. Source code, Git history and evidence override it.
+Last updated 2027-01-01. This file is a summary. Source code, Git history and evidence override it.
 
 ## Current phase
 
-Phase 5, independent audit: **remediation implemented in four rounds and proposed for `main` in a pull request; not merged; final independent closure outstanding.** On 2026-12-31 an independent auditor examined the Phase 4 merge and reported twelve findings: five High (H1 to H5), six Medium (M1 to M6) and one Low (L1). The owner authorized their remediation the same day, on the branch `phase-5/audit-remediation`, created from that merge. Cause, change, tests, output and limits of each: `verification/phase-5-remediation.md`. The implementing agent's own retest found H3, H4 and M2 still open after the first round; the owner authorized the correction of these three the same day, and the second round made it. The agent calls no finding closed; the auditor retests.
+Phase 5, independent audit: **remediation implemented in four rounds and proposed for `main` in pull request 13; not merged; final independent closure outstanding.** On 2026-12-31 an independent auditor examined the Phase 4 merge and reported twelve findings: five High (H1 to H5), six Medium (M1 to M6) and one Low (L1). The owner authorized their remediation the same day, on the branch `phase-5/audit-remediation`, created from that merge. Cause, change, tests, output and limits of each: `verification/phase-5-remediation.md`. The implementing agent's own retest found H3, H4 and M2 still open after the first round; the owner authorized the correction of these three the same day, and the second round made it. The agent calls no finding closed; the auditor retests.
 
 **Final independent closure is outstanding.** On 2026-12-31 the owner reported that Codex blocked the independent security retest. No verdict of that retest is recorded, so none of the twelve findings is closed, and the remediation has had no independent review. The owner then authorized committing it, the verification of that exact commit, pushing the branch and opening a pull request, not merging it. The results of that verification are in the pull request, not in an evidence record.
 
@@ -56,6 +56,7 @@ Phase 6 is **not authorized**. In Phase 5 only the audit and the remediation of 
 - 2026-12-31, Phase 5, last: a further retest by the agent found H4 still open. The owner authorized an isolated start of Python for the command line, the launchers, the checks' own processes and CI, for H4 only. The same things stay not allowed.
 - 2026-12-31, Phase 5, fourth directive for H4: the agent's closure review found that `PYTHONEXECUTABLE` and `__PYVENV_LAUNCHER__` still decided which Python ran the tools. The owner authorized the correction: interpreter identity from a trusted source, clean variables, links, the check of an installed hook, and upgrades from the framework's own checkout. Then the implementation stops and the auditor verifies. No commit, push or merge.
 - 2026-12-31, Phase 5, then: the owner reported that Codex blocked the independent security retest, and authorized one commit of the completed remediation, its exact-commit verification, the push of the branch and a pull request. The missing independent closure is to be documented, and evidence and limitations stay. Merging stays not allowed.
+- 2027-01-01, Phase 5: the owner authorized the correction of how the workflows start the programs, on the same branch and pull request: compatible with `main` and with the remediation, no weaker isolation, no unwanted bytecode files, then commit and push. The independent-review limitation stays documented. Merging and Phase 6 stay not allowed.
 - From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
@@ -106,6 +107,7 @@ In the registry these twenty-one are `INTEGRATED` with verification `NOT_RUN`. N
 - **Python loads files from the project.** A module beside `governance/uag.py`, a `unittest.py` at the top of a candidate, a `pre_commit.py` and any folder in `PYTHONPATH` could answer in the framework's place. The programs now start with `-I -S`: `scripts/secure_start.py`. The phase verifiers were not edited; `secure_start.py NAME` starts them in the same way.
 - **The Phase 4 verifier cannot pass on this branch.** It requires the Phase 4 branch and unchanged controls of earlier phases, and the audit asked for changes to several of them. Verifiers, criteria, recorded evidence and the registry were not touched. The Phase 4 evidence is checked in a clean clone of its merge.
 - **Existing tests were adapted,** because they asserted what the audit calls a defect or used a stand-in that is no report of the framework. Every one is listed in `verification/phase-5-remediation.md` and needs the owner's review.
+- **The first run of pull request 13 at GitHub checked nothing.** The changed workflow started the programs of `main` in a way they could not run in. Corrected on 2027-01-01, together with the bytecode caches that `python3 -I -S` wrote: `verification/phase-5-remediation.md`, "Found while committing, and corrected". The results of GitHub's runs are in the pull request.
 - TEST-12, ENF-16 and ENF-20 were blocked for the auditor, who had no Docker images. They ran on the owner's computer; the results are in the same document.
 
 ## Findings recorded in Phase 4
@@ -226,8 +228,7 @@ Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI
 ## Outstanding gaps
 
 - **Final independent closure of the Phase 5 audit is outstanding,** see above. The agent's own last read-only review found no open finding where the operating system, the interpreter and the framework's installation are trusted and the project's content is not. It is the implementer's review and closes nothing.
-- **GitHub cannot run the checks of the Phase 5 pull request.** Its workflow starts the programs of the trusted revision, `main`, with `python3 -I -S`, and those cannot start that way. The same will happen to the run on `main` right after a merge. Cause and options: `verification/phase-5-remediation.md`, "Found while committing".
-- `-I` also ignores `PYTHONDONTWRITEBYTECODE`, so a program started with `python3 -I -S` writes `scripts/__pycache__`. A checkout that runs its own programs and is also the candidate then counts as unclean. No change was authorized; run the programs from another clone.
+- **GitHub judges pull request 13 with the programs of `main`.** The changed checking programs run there only after a merge; until then they are tested locally and by the candidate's test suite.
 - The auditor's third release condition, a hosted Context7 lookup, has not been run. It needs the owner's approval.
 - **Phase 4 was tried on small samples only,** never on a real project, and not on macOS, Windows or another processor. Several setups in one repository are not supported.
 - **Tests of other projects** run only with pytest, Mocha or `dotnet test`, offline, with the dependencies already on disk.
@@ -293,7 +294,7 @@ Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI
 ## Next steps
 
 1. Obtain the independent retest of H1 to H5, M1 to M6 and L1 by an auditor other than the implementer, on the branch `phase-5/audit-remediation`. Codex's was blocked. Findings that stay open are corrected before anything else; a correction of any file needs an updated entry in `verification/phase-5-changes.json`.
-   The owner reviews the adapted tests and the changed controls, chooses how to treat the pull request's failing checks (see the outstanding gaps), and decides on the merge. Do not merge without that decision. `checks / gate` and `uag/verdict` are red.
+   The owner reviews the adapted tests and the changed controls and decides on the merge. Do not merge without that decision. `checks / gate` and `uag/verdict` stay red until the owner has approved the protected files.
 2. If Semgrep's engine ends early at GitHub again, keep its exit code and error output in the result, without weakening the check.
 3. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
 4. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.

@@ -1,0 +1,20 @@
+  Determining projects to restore...
+  Restored [project]/StockLedger.Tests/StockLedger.Tests.csproj (in 278 ms).
+  Restored [project]/StockLedger/StockLedger.csproj (in 274 ms).
+  StockLedger -> [project]/StockLedger/bin/Debug/net10.0/StockLedger.dll
+  StockLedger.Tests -> [project]/StockLedger.Tests/bin/Debug/net10.0/StockLedger.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.90
+[project]/StockLedger.Tests/bin/Debug/net10.0/StockLedger.Tests.dll
+VSTest version 18.7.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+Results File: [tmp]/trx/result.trx
+
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 4 s - StockLedger.Tests.dll (net10.0)
+PASS containers: ran=5, passed=5, failed=0, skipped=0, excluded=0, containers=2, removed=2, left_over=0

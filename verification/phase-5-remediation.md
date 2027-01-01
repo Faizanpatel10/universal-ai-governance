@@ -299,6 +299,7 @@ These judge the work, so the owner should review them. None was deleted, skipped
 | `test_spec_trace.py`, `test_ci.py` | A new test each: blocked evidence; Node.js in the sandbox. No existing test changed | H4 |
 | `test_uag.py`, `test_local_hook.py`, third round | Three assertions and one compare the command that starts a tool; they now expect `-I -S` before it. The stand-in for pre-commit writes the line that the real one writes | H4 |
 | `test_integrity_tools.py`, `test_secure_start.py`, `test_local_hook.py`, fourth round | Tests of the second and third round. An empty file named as the interpreter is now ignored in favour of the program that runs, and only one that really runs blocks. Any link inside the project is resolved, not only that of a virtual environment. The expected start lines of the hook have the new form, and its command always has `-B`. The hook's stand-in gets a `python` in the cache | H4 |
+| `test_secure_start.py`, after the first run at GitHub | The expected start block has the new line, and the workflow lines must have `-B`. New tests cover how the workflows start `ci.py` and that a start writes no cache | H4 |
 | `test_verify_phase4.py`, third round | One test reads the guide without `-I -S`, because the unchanged verifier of Phase 4 finds commands only in the form `python3 ...uag.py`. Every command of the guide is still checked | H4 |
 | `fault_inject.py` | Entries whose code changed were adapted, two that became the same were merged, and one was added for each new safeguard | Otherwise they would match nothing |
 
@@ -346,31 +347,38 @@ Known, not changed because it is outside H4: `VerdictTests` in `tests/test_ci.py
 Not run, and not claimed:
 
 - `verify_phase4.py` as a whole: `NOT_RUN`. It cannot pass here, because it requires the Phase 4 branch, unchanged controls and a guide whose commands lack `-I -S`.
-- GitHub's run of the changed workflow programs: `NOT_RUN`. Nothing had been pushed when the checks above were made, and the pull request of this branch cannot run them, see "Found while committing".
+- GitHub's run of the changed workflow programs: `NOT_RUN`. Nothing had been pushed when the checks above were made, and the pull request of this branch runs those of `main`, see "Found while committing, and corrected".
 - P3B-AC17, branch protection: `NOT_RUN`, deferred by the owner.
 - Other platforms than Linux x86-64: `NOT_RUN`.
 - Systems without `/proc`: `NOT_RUN`. That they print `BLOCKED` is tested with a stand-in only.
 - The auditor's retest: blocked, so there is no independent result. The owner's review: open.
 
-## Found while committing
+## Found while committing, and corrected
 
-Found on 2026-12-31, before the commit, after the four rounds. Not corrected: the owner had ended the implementation, and the correction would change a control.
+Found on 2026-12-31, before the commit, after the four rounds. It was committed as it was, and GitHub's first run of pull request 13 showed it: `plan` and `gate` failed, no check ran, and the verdict from `main` was `BLOCKED`. The owner authorized the correction on 2027-01-01.
 
-**GitHub cannot run the checks of this pull request.** The workflow comes from the pull request and starts the programs with `python3 -I -S`. The programs come from the trusted revision, here the audited commit. `-I` keeps Python from putting a program's folder on the import path. The changed programs add it themselves; the audited ones do not.
+**GitHub could not run the checks.** The workflow comes from the pull request, the programs from the trusted revision, here the audited commit. The workflow started them with `python3 -I -S`. `-I` keeps Python from putting a program's folder on the import path. The changed programs add it themselves; the audited ones do not.
 
 ```
 $ python3 -I -S framework/scripts/ci.py plan --base base      (framework: the audited commit)
 ModuleNotFoundError: No module named 'ci_results'                                    exit 1
-$ python3 framework/scripts/ci.py plan --base base            (as the audited workflow starts it)
-matrix={"include":[...                                                                exit 0
 ```
 
-So the job `plan` fails and no check runs: a failure, not a pass. The run on `main` right after a merge takes the previous commit as trusted and fails in the same way. With the changed programs as the trusted revision the command works.
+**The start now.** Each step of `uag-checks.yml` runs `python3 -I -S -B -c CODE framework/scripts/ci.py ...`, with this code:
 
-Options, for the owner to choose:
+```python
+import os, runpy, sys; program = os.path.realpath(sys.argv[1]); sys.argv = [program, *sys.argv[2:]]; sys.path.insert(0, os.path.dirname(program)); runpy.run_path(program, run_name="__main__")
+```
 
-- Accept the failed runs this once and rely on local verification, as pull request 7 of Phase 3B was red because `main` had no `ci.py` yet.
-- Start the programs in the workflows with `-E -s -S` instead of `-I -S`. That keeps the program's own folder, which belongs to the trusted revision, on the import path, and `ci.py plan` of the audited commit starts that way. Only this command was tried, and the change needs the auditor's look, because it touches H4.
+`-I` and `-S` stay. The code does what `secure_start.py` does for a program that does not isolate itself: it adds the program's own folder, of the trusted revision, to the import path, and nothing else. The changed programs add that folder themselves, so they get no other import path than before. `-E -s -S`, proposed first, was not used: it leaves out `-P` and is weaker than `-I`. The code stands in each step in full, because `python3 -c` with an empty variable would run nothing and exit with 0.
+
+`WorkflowStartTests` in `tests/test_secure_start.py`: with hostile modules in the folder that the step runs in and in `PYTHONPATH`, the import path is that of `-I -S` with exactly the program's folder in front, and no cache is written. The audited commit's programs, which fail without the code, and the present ones both start. Entries in `fault_inject.py` show that these tests notice a removed safeguard.
+
+**No bytecode caches.** `-I` also ignores `PYTHONDONTWRITEBYTECODE`, so `python3 -I -S` wrote `scripts/__pycache__`, and a checkout that ran its own programs counted as unclean. A cache is written on import, so each of the 21 programs now switches it off before its first import of the framework, `secure_start.py` does so for the programs it starts, and the workflows pass `-B`. `python3 -m unittest`, started by hand, still writes caches, as Python does.
+
+This made the two runtime records stale. Both checks were recorded again; the earlier records stay.
+
+**What GitHub's run of pull request 13 does and does not show.** It runs the programs and the policy of `main`, and the code of this branch only as the candidate, in its tests. The changed programs judge at GitHub only after a merge. Their steps were run locally, see the pull request.
 
 ## For the auditor
 

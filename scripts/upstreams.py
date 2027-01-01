@@ -33,6 +33,7 @@ the upstream is free of defects, or that a hosted service behaves the same tomor
 if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
     import os
     import sys
+    sys.dont_write_bytecode = True  # a cache file would make a checkout unclean
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
     import secure_start
     secure_start.isolate()

@@ -6,6 +6,11 @@
 #   candidate  the revision under test: data, except for its tests, which run in a sandbox
 #
 # See 03-independent-enforcement/ci/README.md.
+#
+# -I -S keep Python from taking modules from the folder a step runs in, from PYTHON* variables and from start-up
+# files, and -B from writing a cache into a checkout. -I also leaves out the folder of the program itself, which a
+# trusted revision from before scripts/secure_start.py needs. The code after -c adds that folder and nothing else.
+# It stands here in full: a variable that turned out empty would run nothing and exit with 0.
 name: uag-checks
 
 on:
@@ -62,7 +67,7 @@ jobs:
       - name: Read the required checks from the trusted policy
         id: plan
         shell: bash  # with pipefail, which the default shell lacks
-        run: python3 -I -S framework/scripts/ci.py plan --base base | tee -a "$GITHUB_OUTPUT"
+        run: python3 -I -S -B -c 'import os, runpy, sys; program = os.path.realpath(sys.argv[1]); sys.argv = [program, *sys.argv[2:]]; sys.path.insert(0, os.path.dirname(program)); runpy.run_path(program, run_name="__main__")' framework/scripts/ci.py plan --base base | tee -a "$GITHUB_OUTPUT"
 
   check:
     name: check (${{ matrix.check }})
@@ -107,9 +112,9 @@ jobs:
       - name: Allow the sandbox on this disposable machine
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Fetch the pinned tools
-        run: python3 -I -S framework/scripts/ci.py prepare --check "$CHECK" --cache "$CACHE" --candidate candidate
+        run: python3 -I -S -B -c 'import os, runpy, sys; program = os.path.realpath(sys.argv[1]); sys.argv = [program, *sys.argv[2:]]; sys.path.insert(0, os.path.dirname(program)); runpy.run_path(program, run_name="__main__")' framework/scripts/ci.py prepare --check "$CHECK" --cache "$CACHE" --candidate candidate
       - name: Check
-        run: python3 -I -S framework/scripts/ci.py check --check "$CHECK" --base base --candidate candidate --cache "$CACHE" --results results --run "$RUN"
+        run: python3 -I -S -B -c 'import os, runpy, sys; program = os.path.realpath(sys.argv[1]); sys.argv = [program, *sys.argv[2:]]; sys.path.insert(0, os.path.dirname(program)); runpy.run_path(program, run_name="__main__")' framework/scripts/ci.py check --check "$CHECK" --base base --candidate candidate --cache "$CACHE" --results results --run "$RUN"
       - name: Keep the result
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -173,7 +178,7 @@ jobs:
             echo '[]' > reviews.json
           fi
       - name: Decide
-        run: python3 -I -S framework/scripts/ci.py gate --base base --candidate candidate --results results --jobs "$JOBS" --reviews reviews.json --run "$RUN" --commit "$CANDIDATE"
+        run: python3 -I -S -B -c 'import os, runpy, sys; program = os.path.realpath(sys.argv[1]); sys.argv = [program, *sys.argv[2:]]; sys.path.insert(0, os.path.dirname(program)); runpy.run_path(program, run_name="__main__")' framework/scripts/ci.py gate --base base --candidate candidate --results results --jobs "$JOBS" --reviews reviews.json --run "$RUN" --commit "$CANDIDATE"
       - name: Keep the verdict
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -17,6 +17,7 @@ a mutation tool.
 if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
     import os
     import sys
+    sys.dont_write_bytecode = True  # a cache file would make a checkout unclean
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
     import secure_start
     secure_start.isolate()
@@ -92,6 +93,10 @@ IR = ("scripts/isolated_runner.py", "test_integrity_tools.IsolatedRunnerTests")
 
 # (description, target, exact original text, replacement)
 SS, ST = "scripts/secure_start.py", "test_secure_start."
+WS = (GW[0], ST + "WorkflowStartTests")  # how a workflow starts the programs of a trusted revision
+START = ('import os, runpy, sys; program = os.path.realpath(sys.argv[1]); sys.argv = [program, *sys.argv[2:]]; '
+         'sys.path.insert(0, os.path.dirname(program)); runpy.run_path(program, run_name="__main__")')
+NO_CACHE = ST + "StartTests.test_a_start_leaves_no_cache_in_the_checkout"
 FAULTS = [
     ("total count not checked", V, "if len(entries) != EXPECTED_TOTAL:", "if False:"),
     ("category counts not checked", V, "if categories[category] != expected:", "if False:"),
@@ -747,6 +752,12 @@ FAULTS = [
     ("start: a program loads what lies beside its link", (G[0], ST + "StartTests"), "os.path.dirname(os.path.realpath(__file__))", "os.path.dirname(os.path.abspath(__file__))"),
     ("start: launcher follows a named interpreter", (UL[0], ST + "LauncherTests"), '    if followed or python != sys.executable or not (', "    if not ("),
     ("start: command for all projects keeps the variables", (UC[0], ST + "LauncherTests"), """unset {" ".join(secure_start.FOLLOWED)}""", "true"),
+    ("start: a program writes its cache into the checkout", ("scripts/ci.py", NO_CACHE), "    sys.dont_write_bytecode = True  # a cache", "    pass  # a cache"),
+    ("start: a verifier writes caches", (SS, NO_CACHE), "    sys.dont_write_bytecode = True  # nothing", "    pass  # nothing"),
+    ("workflow: a step starts a program without isolation", WS, f"python3 -I -S -B -c '{START}' framework/scripts/ci.py plan", f"python3 -S -B -c '{START}' framework/scripts/ci.py plan"),
+    ("workflow: a step leaves out the folder of the program", WS, f"{START}' framework/scripts/ci.py gate",
+     f"{START.replace('sys.path.insert(0, os.path.dirname(program)); ', '')}' framework/scripts/ci.py gate"),
+    ("workflow: a step writes a cache", WS, f"-I -S -B -c '{START}' framework/scripts/ci.py prepare", f"-I -S -c '{START}' framework/scripts/ci.py prepare"),
     ("start: linked folder hides that Python is the project's", ("scripts/test_integrity.py", ST + "StartTests"), "    python = python.resolve() if (python.parent.resolve() / python.name).is_relative_to(project) else python  # the folder may be named through a link\n    if python.resolve().is_relative_to(project):", "    if python.is_relative_to(project):"),
     ("CI: file of the candidate runs its tests", (CC[0], ST + "CiTests"), '    if command[:3] == ["python3", "-m", "unittest"]:', "    if False:"),
     ("hook: file of the project taken for pre-commit", (J[0], ST + "HookTests"), "data.replace(STARTS, ISOLATED)", "data"),

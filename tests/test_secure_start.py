@@ -13,6 +13,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -89,7 +90,8 @@ class EntryPointTests(unittest.TestCase):
             with self.subTest(name):
                 first = tree.body[1] if isinstance(tree.body[0], ast.Expr) else tree.body[0]
                 self.assertEqual([ast.unparse(line) for line in getattr(first, "body", [])],
-                                 ["import os", "import sys", "sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))", "import secure_start", "secure_start.isolate()"])
+                                 ["import os", "import sys", "sys.dont_write_bytecode = True", "sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))",
+                                  "import secure_start", "secure_start.isolate()"])
 
     def test_the_startup_module_imports_only_what_python_has_already_loaded(self):
         tree = ast.parse((SCRIPTS / "secure_start.py").read_text())
@@ -104,7 +106,77 @@ class EntryPointTests(unittest.TestCase):
                         self.assertIsNone(re.search(r"\[sys\.executable, (str\()?\(?(FRAMEWORK|SCRIPTS|ROOT|Path|framework)", line), f"{path.name}: {line}")
         lines = [line for path in (ROOT / ".github/workflows").glob("*.yml") for line in path.read_text().splitlines() if "ci.py" in line and "run:" in line]
         self.assertGreater(len(lines), 3)
-        self.assertEqual([line for line in lines if "python3 -I -S " not in line], [])
+        self.assertEqual([line for line in lines if "python3 -I -S -B " not in line], [])
+
+
+def workflow_commands():
+    """(workflow, action, words) of every command with which a workflow starts ci.py. The words end with the program."""
+    found = []
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        for value in re.findall(r"^ +run: (python3 .*ci\.py .*)$", path.read_text(encoding="utf-8"), re.M):
+            words = shlex.split(value)
+            at = next(i for i, word in enumerate(words) if word.endswith("ci.py"))
+            found.append((path.name, words[at + 1], words[:at + 1]))
+    return found
+
+
+class WorkflowStartTests(unittest.TestCase):
+    """uag-checks.yml starts the programs of the trusted revision, which may be from before secure_start.py.
+
+    Such a program expects Python to find the modules beside it, and -I stops that. The workflow therefore names the
+    program's own folder itself, and keeps -I -S."""
+
+    def commands(self, workflow="uag-checks.yml"):
+        return {action: words for name, action, words in workflow_commands() if name == workflow}
+
+    def starter(self):
+        """This interpreter with the options and the code that every step of uag-checks.yml has."""
+        commands = self.commands()
+        self.assertEqual(sorted(commands), ["check", "gate", "plan", "prepare"])
+        self.assertEqual({words[-1] for words in commands.values()}, {"framework/scripts/ci.py"})
+        starts = {tuple(words[:-1]) for words in commands.values()}
+        self.assertEqual(len(starts), 1, starts)
+        words = list(starts.pop())
+        self.assertEqual(words[:5], ["python3", "-I", "-S", "-B", "-c"])
+        return [sys.executable, *words[1:]]
+
+    def test_only_the_folder_of_the_program_is_added_to_what_i_and_s_give(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            trusted = tmp / "framework/scripts"
+            trusted.mkdir(parents=True)
+            (trusted / "ci_helper.py").write_text("")
+            (trusted / "ci.py").write_text("import json, sys\nimport ci_helper\nflags = [sys.flags.isolated, sys.flags.no_site, sys.flags.ignore_environment, "
+                                           "sys.flags.no_user_site, sys.dont_write_bytecode]\nprint(json.dumps([sys.path, flags, ci_helper.__file__, json.__file__, sys.argv[1:]]))\n")
+            hostile = (*SHADOWS, *STARTUP, "ci_helper", "importlib", "types", "encodings")
+            plant(tmp, hostile)  # the folder that the step runs in
+            plant(tmp / "elsewhere", hostile)
+            env = {"PYTHONPATH": f"{tmp / 'elsewhere'}:", "PYTHONDONTWRITEBYTECODE": ""}
+            code, out = start(*self.starter(), "framework/scripts/ci.py", "plan", "--x", cwd=tmp, **env)
+            self.assertEqual(code, 0, out)
+            path, flags, helper, library, arguments = json.loads(out)
+            code, out = start(sys.executable, *SECURE, "-c", "import json, sys; print(json.dumps(sys.path))", cwd=tmp, **env)
+            self.assertEqual((code, path), (0, [str(trusted), *json.loads(out)]), out)
+            self.assertEqual((flags, helper, arguments), ([1, 1, 1, 1, True], str(trusted / "ci_helper.py"), ["plan", "--x"]))
+            self.assertFalse(Path(library).is_relative_to(tmp))
+            self.assertEqual(list(tmp.rglob("*.pyc")), [])
+
+    def test_the_programs_of_the_audited_commit_and_of_this_one_both_start(self):
+        """main, whose programs a pull request's workflow runs, was the Phase 4 merge when this was written."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp).resolve()
+            archive = test_phase5_changes.git(ROOT, "archive", "--format=tar", test_phase5_changes.BASE, "scripts", "governance")
+            with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+                tar.extractall(tmp / "framework", filter="data")
+            plant(tmp, SHADOWS)
+            code, out = start(sys.executable, *SECURE, "-B", "framework/scripts/ci.py", "plan", "--base", "framework", cwd=tmp)
+            self.assertEqual((code, "ModuleNotFoundError" in out), (1, True), out)  # what GitHub met
+            for framework in ("framework", str(ROOT)):
+                code, out = start(*self.starter(), f"{framework}/scripts/ci.py", "plan", "--base", framework, cwd=tmp)
+                self.assertEqual((code, out.startswith("matrix=")), (0, True), out)
+
+    def test_the_verdict_which_runs_the_programs_beside_it_is_started_isolated(self):
+        self.assertEqual(self.commands("governance-verdict.yml"), {"verdict": ["python3", "-I", "-S", "-B", "scripts/ci.py"]})
 
 
 class HostileProjectTests(unittest.TestCase):
@@ -271,6 +343,18 @@ class StartTests(unittest.TestCase):
                     with self.subTest(name, options=options):
                         code, out = start(sys.executable, *options, f"link-{name}.py", *(["check_completion"] if name == "secure_start" else []), "--help", cwd=tmp)
                         self.assertEqual((code, "forged" in out, out.startswith("usage: ")), (0, False, True), out)
+
+    def test_a_start_leaves_no_cache_in_the_checkout(self):
+        """A cache file makes a checkout unclean, so that a result from it would belong to no commit."""
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = Path(tmp) / "scripts"
+            shutil.copytree(SCRIPTS, scripts, ignore=shutil.ignore_patterns("__pycache__"))
+            programs = [[f"{name}.py"] for name in ("ci", "check_completion", "uag", "enforce", "local_hook")] + [["secure_start.py", "verify_phase4"]]
+            for words in programs:
+                for options in ((), SECURE):
+                    code, out = start(sys.executable, *options, scripts / words[0], *words[1:], "--help", cwd=tmp, PYTHONDONTWRITEBYTECODE="")
+                    self.assertEqual((code, out.startswith("usage: ")), (0, True), out)
+                    self.assertEqual([p.name for p in scripts.rglob("*.pyc")], [], f"{words} {options}")
 
     def test_a_program_that_does_not_isolate_itself_can_be_started_securely(self):
         with tempfile.TemporaryDirectory() as tmp:

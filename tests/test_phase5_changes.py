@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 BASE = "ea7bd16b16825c952a6f06e279470c0da2286ed5"  # the Phase 4 merge, which the auditor examined
 LIST = "verification/phase-5-changes.json"
-LIST_SHA256 = "115c777b8075e8b9a3869e5cd2984f530a98b2c9fad217d5fd8f44ee374a4ab2"
+LIST_SHA256 = "3d9863953f4bf8803f316a2ba1e3101b54a1daef531dfa658992a5d0e1702756"
 # Prose, the list and this file. Everything else that Git knows, or would add, is compared.
 NOT_COMPARED = ("docs/", "verification/phase-5-remediation.md", "verification/README.md", "README.md", LIST, "tests/test_phase5_changes.py")
 

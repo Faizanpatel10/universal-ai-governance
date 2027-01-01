@@ -1,19 +1,19 @@
 {
  "schema": "uag-documented-changes/1",
- "note": "Written by the implementing agent. The files that the remediation of the Phase 5 audit changed or added, apart from prose, with SHA-256 before and after; null where there was none. The owner authorized the remediation and the section local_only of the CI policy on 2026-12-31 and has not yet reviewed these changes. tests/test_phase5_changes.py refuses any other difference from the Phase 4 merge.",
+ "note": "Written by the implementing agent. The files that the remediation of the Phase 5 audit changed or added, apart from prose, with SHA-256 before and after; null where there was none. The owner authorized the remediation and the section local_only of the CI policy on 2026-12-31, and the correction of how the workflows start the programs on 2027-01-01. They have not yet reviewed these changes. tests/test_phase5_changes.py refuses any other difference from the Phase 4 merge.",
  "base": "ea7bd16b16825c952a6f06e279470c0da2286ed5",
  "files": [
   {
    "path": ".github/workflows/governance-verdict.yml",
    "before": "1b4ab2ddd43e8e744d1903752f26d12a3bc58936ff91dca042b5f55923cb5aed",
-   "after": "f7cd3096b5222fd57947bd496c209dce2d1f00d96c30ec269785114d101ab099",
-   "reason": "H4, third round: ci.py is started with -I -S; nothing else"
+   "after": "35bb7d62549383974fc251733a9fdd52b30d3de568bb386454743efdcdb92289",
+   "reason": "H4, third round: ci.py is started with -I -S; nothing else. 2027-01-01, after pull request 13's first run at GitHub: -B, so that the verdict writes no cache"
   },
   {
    "path": ".github/workflows/uag-checks.yml",
    "before": "e620d7efc7c91c77ea97e690157fb3f808c4037e28d0d0d6aee2460752ee283f",
-   "after": "978fec960df37ff2adc576c0b4ddd0c086088b1a3f57c38f4af81bacec1af905",
-   "reason": "H4, third round: ci.py is started with -I -S; nothing else"
+   "after": "3139e5b0c6d4da898288905aee9f2e604684419f03a71998aad2da2e1cbd97ce",
+   "reason": "H4, third round: ci.py is started with -I -S; nothing else. 2027-01-01, after pull request 13's first run at GitHub: ci.py keeps -I -S, gets -B, and code after -c adds the program's own folder, so that a trusted revision without secure_start.py starts"
   },
   {
    "path": "02-testing-and-validation/integrations/README.md",
@@ -66,8 +66,26 @@
   {
    "path": "examples/integration-validation/service/claims/STOCK-1.json",
    "before": "1575fda056646d644c49414ff648571d3f56e2633fdf6b3d02e9559047218d93",
-   "after": "a3d2f0b0659729627f5844256189112ae15309b039edcc2865dac4d14393b404",
-   "reason": "cites the new local run; nothing else"
+   "after": "67eabc4d91d22845d4ac551e4051dd6cf6a7ce8adcf20ee1fcad286ee50ba412",
+   "reason": "cites the new local run; nothing else. 2027-01-01, after pull request 13's first run at GitHub: the claim cites the record made after the change of the start"
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-phase5-startup.json",
+   "before": null,
+   "after": "93e9169fcade5751a30e6814e5fc0400077e06e981f05e56c5ae0accf2b57abb",
+   "reason": "2027-01-01, after pull request 13's first run at GitHub: record of the check made again after the change of the start; the earlier records stay"
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-phase5-startup.log",
+   "before": null,
+   "after": "38fb69e4911e7952e27fc0d16ee2e5f72b4e9c5492d7611d38a474be5f906d32",
+   "reason": "2027-01-01, after pull request 13's first run at GitHub: record of the check made again after the change of the start; the earlier records stay"
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-phase5-startup.report.json",
+   "before": null,
+   "after": "8fb7239d739cbfa4cecc7fbaedac9a3d6dde3c3de26bfcf8ee033c32c18ec2cf",
+   "reason": "2027-01-01, after pull request 13's first run at GitHub: record of the check made again after the change of the start; the earlier records stay"
   },
   {
    "path": "examples/integration-validation/service/records/containers-STOCK-1-phase5.json",
@@ -90,8 +108,26 @@
   {
    "path": "examples/integration-validation/web/claims/SEATS-1.json",
    "before": "9cb07d5d93b47501deb35268f77b1141a9b80d8548ecdc2e73228f8ffc697eef",
-   "after": "20b22f162f26b40d7ab08f06819c4680454f00c9f0fe7953be0d2110c9e464da",
-   "reason": "cites the new local run; nothing else"
+   "after": "fad5cfd9af3e6b1eeea7d41d02ec0012620fb9742b642fe058a60c6e5f29bf6b",
+   "reason": "cites the new local run; nothing else. 2027-01-01, after pull request 13's first run at GitHub: the claim cites the record made after the change of the start"
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-phase5-startup.json",
+   "before": null,
+   "after": "176c313249bf96b4746f3e2bbbb098074cc26cd1f38f61b042f56f1867268ded",
+   "reason": "2027-01-01, after pull request 13's first run at GitHub: record of the check made again after the change of the start; the earlier records stay"
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-phase5-startup.log",
+   "before": null,
+   "after": "823a6a6fdd475ca91f51272a3193ff1556389c1091a67999bb6a6601adac521b",
+   "reason": "2027-01-01, after pull request 13's first run at GitHub: record of the check made again after the change of the start; the earlier records stay"
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-phase5-startup.report.json",
+   "before": null,
+   "after": "3dbfae125f2e9a17a729acad44cdab1baaf29fd4a6ae24528f21b936c4cb7bea",
+   "reason": "2027-01-01, after pull request 13's first run at GitHub: record of the check made again after the change of the start; the earlier records stay"
   },
   {
    "path": "examples/integration-validation/web/records/browser-SEATS-1-phase5.json",
@@ -156,14 +192,14 @@
   {
    "path": "scripts/agent_instructions.py",
    "before": "54aa16dd163a6a9417bdce9b8ed0154237695af478fe6ea8c97039ec19f9ef84",
-   "after": "1ea51b5edcad9c234bcebbfb39ac5be1ffee8d4bcbb336d571eea3d13752459b",
-   "reason": "H1, H2: safe writes; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "09f559f79399b4390fdd0152b49f3e02b05e5bc64374160ce38e0f67da0ebc03",
+   "reason": "H1, H2: safe writes; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/ai_evaluation.py",
    "before": "91bb5487fb98d31aa7e4a02c148bc2f3b0de32f3afa94941ea3c427648f86a58",
-   "after": "74f63fc8df5dafe855fa032bf8d1a26d8203e642ac85afeef5ffc5748a1e4eda",
-   "reason": "M1: report places; second round: the evidence of stated claims is run again (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "a5ebe181781258233a3e45d448fdd57800dbd56cd872e4d9a327e22cb990499c",
+   "reason": "M1: report places; second round: the evidence of stated claims is run again (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/ai_evaluation_results.py",
@@ -174,14 +210,14 @@
   {
    "path": "scripts/check_completion.py",
    "before": "2782f1d33dda22792c96832aa7645111a172565af4a7aa40c6951e7cf4c7eb54",
-   "after": "c270801b796adf0a785ce1370832aafc298f9ff1d6f14b4736a1e485884c41bf",
-   "reason": "H4, M1, M3, M4: authorized runners, contradictions, red runs; second round: nothing is ACCEPTED without a new run; records of container and browser checks end with a change of their programs; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+   "after": "045a3510820c44805337328983495590c8d9aaf64a8cbada4ad1a3b4f1d5cbca",
+   "reason": "H4, M1, M3, M4: authorized runners, contradictions, red runs; second round: nothing is ACCEPTED without a new run; records of container and browser checks end with a change of their programs; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/ci.py",
    "before": "74e6eaac12c73ef9ca287abd58db6dc0ef068fb337fcaf9f057856624c342076",
-   "after": "5fe29ed6d23845667d311ea9496fe2375c0d47ef8df6899102edd264562e7e0a",
-   "reason": "H5, M1: job conclusions, report places; second round: every claim is run again in the sandbox, BLOCKED otherwise (H4); LOCAL_ONLY checks, and runtime to run them before a release; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+   "after": "adae6c1e40229c8551fe4fe547e2920b75c1fb0ecc243ca14f7fb3e2f54055fc",
+   "reason": "H5, M1: job conclusions, report places; second round: every claim is run again in the sandbox, BLOCKED otherwise (H4); LOCAL_ONLY checks, and runtime to run them before a release; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/ci_results.py",
@@ -192,14 +228,14 @@
   {
    "path": "scripts/context7_lookup.py",
    "before": "755bc408a76a229032248e4ef9461e2c2f46581c98c29fac0dd6cd9526f72b26",
-   "after": "6231e085884f3d872a6374da3da022b4cb038b27a7f9d94d0dabb4fc33740769",
-   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+   "after": "a4e54a3f82101d3a159826fb5856832c0c7b3bfb1b37794398b537df40f04b46",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/enforce.py",
    "before": "0d04afb6085fbaa450214d3c6388605e26897a5e39d21e30c9d771fbc1ddc67b",
-   "after": "dff16563840b38e461be744a25f85f13f8b93816caabddba680c6333c0afe478",
-   "reason": "M1: report places; second round: says that it compares claims with records only (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "a5853aa041db8ddde3e71d6fc319f887c390e06066f206212cf74fbde35b5f8c",
+   "reason": "M1: report places; second round: says that it compares claims with records only (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/enforcement_results.py",
@@ -210,8 +246,8 @@
   {
    "path": "scripts/fault_inject.py",
    "before": "71e1ee67806dfa3271292bd63e1e6de4a32f03ab08de04e0aa478b1a64ab2dc4",
-   "after": "65c477419c9065383bb3d1222c1ce7c94af52a427f0d14f52d28371174891b18",
-   "reason": "faults for the new controls; entries whose code changed were adapted; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "2caa4d354b642dcc3a984f20fb3ee98adf4666a109e65aa7b485c0aa12d9df08",
+   "reason": "faults for the new controls; entries whose code changed were adapted; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: five faults for the new safeguards"
   },
   {
    "path": "scripts/installer.py",
@@ -228,20 +264,20 @@
   {
    "path": "scripts/live_validation.py",
    "before": "a249f101dbf611543af546131c69d695be7767f199726148e4077436c5b1b606",
-   "after": "a9761accc3dd60e0cbe9e1669d52432f1b3a737eab2374913ad571a3d278760d",
-   "reason": "M1: report places; second round: .NET assembly, Schemathesis without the project on its import path (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "8ac9ed15ad29dce42bca1fed18f809c5d67777cfcbd0ef4a9a034ebc4bd746d4",
+   "reason": "M1: report places; second round: .NET assembly, Schemathesis without the project on its import path (H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/local_ci.py",
    "before": "58b826b133c70681e019dcd20db6fd43cc800e424229a70aa1f2a58a94b3f33e",
-   "after": "5bc70a29ef8a6680610b42c0e0c0419c5e54202085d900487c192a3af1c11ddb",
-   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "a85d7338f5cafad5a93bb1a930b49cb85b1733aee1906f6b174dca6078ac60d4",
+   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/local_hook.py",
    "before": "b0660cf8f75fe9c4cd090788796bc4d5946cfd6d44bdad778c5a54b2261c3136",
-   "after": "3da8d3c88de6c38468889e16d22fd5b67d104f55b2e4466b19c82978060706dd",
-   "reason": "H2: only the two files of the hook are replaced and removed; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the interpreter and the integrity of an installed hook are checked"
+   "after": "3218bbbda77952b49a3723510df38dcacba486b20cf8a1d64367bc892beab9ca",
+   "reason": "H2: only the two files of the hook are replaced and removed; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the interpreter and the integrity of an installed hook are checked. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/project_launcher.py",
@@ -252,8 +288,8 @@
   {
    "path": "scripts/runner_check.py",
    "before": "36b1ef5138bf69fe8f160a69a6f78f25d9b98456a52bf0d2fa915d8293232c54",
-   "after": "c948d40dbb4ecbbe6b6c34b2c8896983522b22da79fd037e9b5608080a3b0324",
-   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "b2410e97d7c2a7f94e60b97ded1a1c1ab5896509fc5cbd5071d1b8128435c578",
+   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/safe_documents.py",
@@ -270,32 +306,32 @@
   {
    "path": "scripts/secure_start.py",
    "before": null,
-   "after": "3f225b2e894de8ed0ddd88802ce14ac30cf73bf373adb92f7f7e1fefea5243c8",
-   "reason": "H4, third round: the isolated start of every program; fourth round (H4): the interpreter comes from the kernel, not from a variable"
+   "after": "8d6cb86d635f56f64acb216ec5e6e9a177bf7277af70d8bff5fd9c7fdaeca34f",
+   "reason": "H4, third round: the isolated start of every program; fourth round (H4): the interpreter comes from the kernel, not from a variable. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/serve_and_run.py",
    "before": "8ad3e236e993c71d4f70b07848e713dea71ae87437892c85c549aef13c51ec56",
-   "after": "d55ef6b5232e0d005614ec3916a5e230f2a73afc360cdb655a73fa0d95c67d25",
-   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+   "after": "b0a46f8cf6653e663c9c30bc3308cca16d406a5eecbf7a6a6c8a60f72a2de7a4",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/snapshot_upstreams.py",
    "before": "595dbf3bf41549d13aa1ee1cc904034c8483cdb2b136af40764800f92ad87ff0",
-   "after": "5917648d2c50b388179e500cca41ae613c8d3d2b728e1d97b91f71e9565e5971",
-   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+   "after": "a576ba60664bbbd9bc78836bcb7804bb01c5acd857d23e65bf42e1f1d86739ed",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/spec_trace.py",
    "before": "7d0bac3f061b86a01264ced25c41d12de80b98115cef9ff691fb8b3fad00e417",
-   "after": "4c11e48f9b127dec1fa59ebb8524ddd7427711a8d00cb6c71840634c0ea58195",
-   "reason": "H4, second round: nothing is TRACED without a new run; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "91223c0e97a066535b609963845560cfdf2f55a1ef2f2034c126b522572d663e",
+   "reason": "H4, second round: nothing is TRACED without a new run; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/supply_chain.py",
    "before": "ea4b7ab929bc44c7c0d289717c4d84a2ee51b83210028829524f24ec41601925",
-   "after": "80d6292e9c4cc9b832fa55fe83cf17b4b38c419e7b81a764bd178a6b6a61ac7d",
-   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "68e43626aa5c2de48f008820f52690feab8ad9dff5d55525e18099fda7d7b9c9",
+   "reason": "M1: report places; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/supply_chain_results.py",
@@ -306,8 +342,8 @@
   {
    "path": "scripts/test_integrity.py",
    "before": "17671aa45a4ab9764793df9b018977c107379f1cce7f0d61e2659a9511492316",
-   "after": "62530d2f886b22eb7622c6fd57995c59a23bd9fce1da3bea9e2057bc509e0da8",
-   "reason": "H3, M1: no pass with skipped or expected failures; second round: required tests, .only, isolated runners, .NET assembly instead of project file (H3, H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+   "after": "3284112087a6c7152026a107bc50da189f230de0adbf1a23e1b662670def698e",
+   "reason": "H3, M1: no pass with skipped or expected failures; second round: required tests, .only, isolated runners, .NET assembly instead of project file (H3, H4); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/test_results.py",
@@ -318,32 +354,32 @@
   {
    "path": "scripts/trivy_database.py",
    "before": "58062f58a47c8770d8124630f4f73a346977d3d1e0dc48ed7a5bc44f159d3d9d",
-   "after": "954d984a72a9e70be9ab48adc7325122a6c1ed092418ccc0f5b60327fb822f3a",
-   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded"
+   "after": "818a227e07788c6d23cace5699f3dc5cf5197b05d88b10e8ffd7fa405c764c7f",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/uag.py",
    "before": "b381a6531e911ab5167289d57db24620d82b540e15890be8f17f1727ec161844",
-   "after": "9cca6539cb88bd12ba142a82ebb0ac4a59cc16ea471cc619220f0d5b3eb6784d",
-   "reason": "H1, M1, H4: safe writes, report places; second round: required tests compared with everything that was executed (H3); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the command uag unsets the two variables"
+   "after": "2f5ff3bdb0641d1b355db8b11b0d23a4b090f17ae03d5615d13a99751fd1b6b3",
+   "reason": "H1, M1, H4: safe writes, report places; second round: required tests compared with everything that was executed (H3); third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded; fourth round (H4): the command uag unsets the two variables. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/upstreams.py",
    "before": "4e6fb4788e6fbe6e26537363487eedde75e095d47409bee8eb4caa13b05b9161",
-   "after": "1b2ad7264beec29ac669a14e730a7a3ce0305c39c0963ffe4d64c612c7707be1",
-   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter"
+   "after": "4400f5356572c2e28eb0fbcddced8fbbfb3ac8dcbd3beb11ae35e1d36985caeb",
+   "reason": "H4, third round: starts isolated from files of the project; fourth round: links are followed before modules are loaded; fourth round (H4): the trusted interpreter. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/validate_inventory.py",
    "before": "926ae928dcdb7056c1b3e487638e0d13c203d4286438f41be6c51067ca69b82c",
-   "after": "b7d4220dd7af3d8b253f67c94d27e9a650374c8272864d242aee11cbf7f88d4d",
-   "reason": "M6: registry compared with the lock files; the required inventory is unchanged; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "d302be15655d71901f26984a8bce1792d92fe7ae301f878b4b8f37dbce64e437",
+   "reason": "M6: registry compared with the lock files; the required inventory is unchanged; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "scripts/workflow_profile.py",
    "before": "eb47d536f469c2fc8ed8df177d9fa7e6e7c0824d626872ffbba3836b5d2a7858",
-   "after": "ec7dd8adc3d5d5f882e415852be564b887e744ab7d54398d100400fd88901be8",
-   "reason": "M5: whole profiles; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded"
+   "after": "62b957a48e6174962ad273185fcb570819700e563e5f23d57606112ce364a07b",
+   "reason": "M5: whole profiles; third round: starts isolated from files of the project (H4); fourth round: links are followed before modules are loaded. 2027-01-01, after pull request 13's first run at GitHub: a start writes no bytecode cache"
   },
   {
    "path": "tests/test_audit_regressions.py",
@@ -420,8 +456,8 @@
   {
    "path": "tests/test_secure_start.py",
    "before": null,
-   "after": "5f32712d203a2704b3adfc6212c5a15a0168053bd44ff0afe24c9817b6d2cac1",
-   "reason": "H4, third round: regression tests of the isolated start; fourth round: interpreter, links, altered hooks, upgrades"
+   "after": "798660bfa244735b5236a4a7da9f9a5b72d91232c2860d583bec2c4744092438",
+   "reason": "H4, third round: regression tests of the isolated start; fourth round: interpreter, links, altered hooks, upgrades. 2027-01-01, after pull request 13's first run at GitHub: tests of how the workflows start ci.py and that a start writes no cache; the expected start block has the new line"
   },
   {
    "path": "tests/test_spec_trace.py",
