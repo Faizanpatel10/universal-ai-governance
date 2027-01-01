@@ -3,7 +3,7 @@
 Written by the agent that made the changes. It is a report, not an evidence record and not an independent verification. The status here is `REMEDIATED`, never "closed": closing a finding is up to the auditor, who retests.
 
 - Audited commit: `ea7bd16b16825c952a6f06e279470c0da2286ed5`, the merge of Phase 4.
-- Branch: `phase-5/audit-remediation`. Nothing was committed when this was written. The owner authorized the commit, the push and a pull request afterwards, on 2026-12-31.
+- Branch: `phase-5/audit-remediation`. Nothing was committed when this was written. The owner authorized the commit, the push and a pull request afterwards, on 2026-12-31. It was merged into `main` on 2027-01-01, see "Merge and post-merge verification".
 - Every finding was reproduced on the audited commit first.
 - In the outputs `P` is a throwaway project, `F` a disposable clone of the framework with these changes as a commit of its own, `DIR` the cache.
 
@@ -19,7 +19,7 @@ To see them fail, copy `tests/test_audit_regressions.py` and `tests/test_retest_
 
 ## Independent closure: outstanding
 
-On 2026-12-31 the owner reported that Codex blocked the independent security retest. No verdict of that retest is recorded. **Final independent closure is outstanding: no finding below is closed, and the remediation has had no independent review.** The owner did not authorize a merge.
+On 2026-12-31 the owner reported that Codex blocked the independent security retest. No verdict of that retest is recorded. **Final independent closure is outstanding: no finding below is closed, and the remediation has had no independent review.** The owner authorized the merge on 2027-01-01. The merge closes no finding.
 
 ## Closure matrix
 
@@ -226,7 +226,7 @@ E_NO_FAILING_FIRST: records/red-DEMO-1.json: exit code 0 is not that of a failin
 - `ci.py runtime` runs both checks for real. A release needs its `PASS` for the exact commit. It refuses to run at GitHub and on files that are not committed. Nothing enforces this step.
 - Adding to `local_only` or `not_in_ci` is reported as a weaker policy and needs an owner's approval.
 
-Both samples were run and recorded again; the older records stay beside the new ones. The policy is read from the trusted revision, so the change takes effect at GitHub only after a merge.
+Both samples were run and recorded again; the older records stay beside the new ones. The policy is read from the trusted revision, so the change took effect at GitHub only with the merge.
 
 ```
 $ python3 F/scripts/ci.py check --check evidence --base F --candidate F ...                      exit 0
@@ -347,11 +347,11 @@ Known, not changed because it is outside H4: `VerdictTests` in `tests/test_ci.py
 Not run, and not claimed:
 
 - `verify_phase4.py` as a whole: `NOT_RUN`. It cannot pass here, because it requires the Phase 4 branch, unchanged controls and a guide whose commands lack `-I -S`.
-- GitHub's run of the changed workflow programs: `NOT_RUN`. Nothing had been pushed when the checks above were made, and the pull request of this branch runs those of `main`, see "Found while committing, and corrected".
+- GitHub's run of the changed workflow programs: `NOT_RUN`. Nothing had been pushed when the checks above were made, and the pull request of this branch ran those of `main`. The changed programs ran there after the merge, see "Merge and post-merge verification".
 - P3B-AC17, branch protection: `NOT_RUN`, deferred by the owner.
 - Other platforms than Linux x86-64: `NOT_RUN`.
 - Systems without `/proc`: `NOT_RUN`. That they print `BLOCKED` is tested with a stand-in only.
-- The auditor's retest: blocked, so there is no independent result. The owner's review: open.
+- The auditor's retest: blocked, so there is no independent result. The owner reported a review of the protected changes before the merge; no review of the adapted tests is recorded.
 
 ## Found while committing, and corrected
 
@@ -378,11 +378,28 @@ import os, runpy, sys; program = os.path.realpath(sys.argv[1]); sys.argv = [prog
 
 This made the two runtime records stale. Both checks were recorded again; the earlier records stay.
 
-**What GitHub's run of pull request 13 does and does not show.** It runs the programs and the policy of `main`, and the code of this branch only as the candidate, in its tests. The changed programs judge at GitHub only after a merge. Their steps were run locally, see the pull request.
+**What GitHub's run of pull request 13 does and does not show.** It runs the programs and the policy of `main`, and the code of this branch only as the candidate, in its tests. The changed programs judge at GitHub only after a merge. Their steps were run locally before it, see the pull request.
+
+## Merge and post-merge verification
+
+Pull request 13 was merged on 2027-01-01 with a merge commit, `8bda044b1989c0c70a2808ab6ffcbdf64f0183b8`. Its parents are `ea7bd16` and `bae4afe`, and its files are exactly those of `bae4afe`. The branch is kept.
+
+Before the merge, all nine checks of `bae4afe` passed at GitHub. `checks / gate` was red for protected files without approval (run 53122853923), and `uag/verdict` for those and the changed workflow (run 53123106186). The owner reported having reviewed the protected changes. GitHub records no review, and the agent added no review, approval or status.
+
+| What | Trusted revision | Result |
+|---|---|---|
+| GitHub run 53123635713, the push to `main` | `ea7bd16`, the previous `main` | the nine checks passed; `gate` FAIL: protected files without approval. Left as it is |
+| GitHub run 53123967859, started by hand (`workflow_dispatch`) | `8bda044` itself | the nine checks and `gate` passed; `evidence` ran the claims again; `service` and `web` `LOCAL_ONLY`, `NOT_RUN` |
+| `ci.py runtime` on a fresh clone of `8bda044` from GitHub | `8bda044` | PASS: containers and browser; the clone stayed clean |
+| `enforce.py run` and `supply_chain.py run` on `8bda044` | | PASS, with the exceptions that existed |
+
+In the run started by hand nothing differs from the trusted revision. Its green `gate` approves nothing, verifies nothing independently and does not replace the red one of the push. The verdict workflow runs for pull requests only and was skipped for both runs. The first pull request judged by its new form is the one that adds this section, and its result is recorded there.
+
+Still open: final independent closure, so no finding is closed, and P3B-AC17, `NOT_RUN`, deferred by the owner. These results are the implementing agent's report, not an evidence record; the local logs are not in the repository.
 
 ## For the auditor
 
-The remediation is committed on the branch. In a disposable clone of it:
+The remediation is merged into `main` as `8bda044`. In a disposable clone of that commit:
 
 ```sh
 python3 -m unittest discover -s tests -p test_secure_start.py -v     # start, interpreter, links, launcher, upgrade
