@@ -17,6 +17,14 @@ only a run on GitHub can.
 Everything happens on a throwaway copy without network: no account, no token, no registration, no
 service. Exit codes: 0 PASS, 1 FAIL, 2 BLOCKED.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.dont_write_bytecode = True  # a cache file would make a checkout unclean
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import http.server
 import json
@@ -31,6 +39,7 @@ import uuid
 from pathlib import Path
 
 import enforce
+import secure_start
 import test_results as results
 import upstreams
 from supply_chain import report_run
@@ -140,7 +149,7 @@ def perform(cache):
                   "unregistered_start": {"exit_code": started[0], "says_not_configured": "Not configured" in text}, "jobs": {},
                   "credentials": sorted(p.name for p in root.glob(".*credentials*"))}
         for name, script in JOBS.items():
-            code, out, log = tools("runner", "env", *SETTINGS, sys.executable, Path(__file__).resolve(), "_job", "--root", root, "--script", script, cwd=root)
+            code, out, log = tools("runner", "env", *SETTINGS, *secure_start.python(), Path(__file__).resolve(), "_job", "--root", root, "--script", script, cwd=root)
             if code != 0:
                 raise enforce.Blocked(f"the job could not be given to the worker: {tools.clean(log[-600:])}")
             report["jobs"][name] = json.loads(out)
@@ -162,7 +171,7 @@ def main(argv=None):
         return 0
     if not (args.cache and args.report):
         parser.error("give --report FILE and --cache DIR (or set UAG_CACHE)")
-    return report_run("actions-runner", args.project / args.report, ({}, []), lambda: perform(args.cache))
+    return report_run("actions-runner", args.project, args.report, ({}, []), lambda: perform(args.cache))
 
 
 if __name__ == "__main__":

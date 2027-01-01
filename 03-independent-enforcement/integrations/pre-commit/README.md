@@ -17,9 +17,9 @@
 `scripts/local_hook.py` installs, inspects and removes one hook for one clone, on request only. The hook runs `scripts/enforce.py run --staged` on what the commit would record.
 
 ```sh
-python3 scripts/local_hook.py install --project P --cache DIR
-python3 scripts/local_hook.py status  --project P --cache DIR
-python3 scripts/local_hook.py remove  --project P --cache DIR
+python3 -I -S scripts/local_hook.py install --project P --cache DIR
+python3 -I -S scripts/local_hook.py status  --project P --cache DIR
+python3 -I -S scripts/local_hook.py remove  --project P --cache DIR
 ```
 
 - Everything it writes is inside `.git/`: `uag/pre-commit-config.yaml`, `uag/last-run.json` and `hooks/pre-commit`. No file of the working tree and no global Git configuration changes.
@@ -35,6 +35,7 @@ It can be passed by with `git commit --no-verify`, `SKIP=uag-enforcement`, by de
 
 - pre-commit keeps a small database in `~/.cache/pre-commit`, or in `PRE_COMMIT_HOME`. Installing and removing through `local_hook.py` use a temporary one. When the hook runs on a commit, it creates the real one.
 - The hook file names the Python of the cache. If that is gone, pre-commit's own template looks for `pre-commit` on `PATH` and otherwise refuses the commit.
+- The hook keeps the Python it was installed with. `install` takes the one that the kernel says is running, refuses one that belongs to the project, and lets the hook unset `PYTHONEXECUTABLE` and `__PYVENV_LAUNCHER__`. `status` compares the hook and its settings with what `install` would write now; without `--cache` it prints `BLOCKED`, because nothing was compared. It notices a change only when somebody runs it.
 - The history is not scanned at each commit, only by a full `enforce.py run`.
 
 ## Limits

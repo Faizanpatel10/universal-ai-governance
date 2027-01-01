@@ -6,6 +6,7 @@
     ci.py check   --check NAME --base DIR --candidate DIR --cache DIR --results DIR
     ci.py gate    --base DIR --candidate DIR --results DIR --jobs JSON [--reviews FILE] [--commit SHA]
     ci.py run     --base DIR --candidate DIR --cache DIR --results DIR [--reviews FILE]   all checks and the gate
+    ci.py runtime --base DIR --candidate DIR --cache DIR --results DIR   before a release, never at GitHub: the LOCAL_ONLY checks
     ci.py verdict --base DIR --repository OWNER/NAME --run ID         in governance-verdict.yml only
 
 BASE is a checkout of the trusted revision: its governance/ci-policy.json says what is required, and this
@@ -20,8 +21,14 @@ have to run to be tested, and they do so in a sandbox (see sandbox below).
   integration   live and mutation tests of the samples that need neither Docker nor a browser, sandboxed
   dependencies  supply_chain.py on the candidate
   enforcement   enforce.py on the candidate: Semgrep, Gitleaks over all history, Conftest
-  evaluation    ai_evaluation.py: the fixtures, and the candidate's statements where its profile asks for it
-  evidence      check_completion.py on every completion claim of the listed projects
+  evaluation    ai_evaluation.py: the fixtures, and, sandboxed, the candidate's statements where its profile asks for it
+  evidence      check_completion.py on every completion claim of the listed projects: the records first, then
+                everything they cite is run again, sandboxed. A claim that rests on a check which the policy
+                lists under not_in_ci cannot be validated here, so it is BLOCKED. Only for the projects under
+                local_only its records are judged, and the check is reported as LOCAL_ONLY, NOT_RUN
+
+runtime runs those LOCAL_ONLY checks for real, on a computer with Docker and a browser. It starts the candidate's
+code without the sandbox, as these tools need, so use it only on code that you would run yourself.
 
 Results are written to RESULTS/NAME.json and judged by ci_results.py. Exit codes: 0 PASS, 1 FAIL, 2 BLOCKED.
 
@@ -29,6 +36,14 @@ Independence: on a developer's machine this is a convenience, because whoever ru
 independent only where the workflow, this program and the policy come from a revision the candidate's
 author cannot change, and where GitHub refuses to merge without its result.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.dont_write_bytecode = True  # a cache file would make a checkout unclean
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import ast
 import fnmatch
@@ -46,10 +61,14 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import check_completion
 import ci_results
 import enforce
 import safe_documents
+import safe_files
+import secure_start
 import supply_chain_results
+import test_integrity
 import test_results as results
 from test_integrity import Blocked
 
@@ -57,7 +76,9 @@ FRAMEWORK = Path(__file__).resolve().parent.parent
 POLICY = "governance/ci-policy.json"
 WORKFLOWS, WORKFLOW_RULES = ".github/workflows", "03-independent-enforcement/workflow-policies"
 TOOLS = {"workflows": ("ENF-17",), "integration": ("TEST-08", "TEST-10", "TEST-13"), "dependencies": ("ENF-20",),
-         "enforcement": ("ENF-17", "ENF-18", "ENF-19"), "evaluation": ("ENF-21",)}
+         "enforcement": ("ENF-17", "ENF-18", "ENF-19"), "evaluation": ("ENF-21",),
+         "evidence": ("TEST-07", "TEST-08", "TEST-09", "TEST-10", "TEST-13", "ENF-17", "ENF-18", "ENF-19", "ENF-20", "ENF-21")}
+OURS = re.compile(r"uag-ci-(result|verdict)/1")
 MAX_LOG, MAX_RESULT = 4 * enforce.MB, 32 * enforce.MB
 SANDBOX = r"""
 set -e
@@ -107,10 +128,11 @@ def sandbox(command, project, keep, timeout, tmp):
     It has its own user, mount, process and network namespaces: loopback only, no capabilities, no way to
     gain privileges, a clean environment. Home directories, /run with the Docker socket, and temporary
     directories, which on a runner hold the results, the workspace and the files that steer later steps,
-    are replaced by empty ones. KEEP is visible and read-only."""
+    are replaced by empty ones. KEEP is visible and read-only, and a Node.js among it comes first on the path."""
     copy = Path(tempfile.mkdtemp(prefix="candidate-", dir=tmp))
     shutil.copytree(project, copy, symlinks=True, dirs_exist_ok=True)
-    env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp/home", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1", "NO_COLOR": "1"}
+    path = ":".join([*(str(k / "bin") for k in map(Path, keep) if (k / "bin/node").is_file()), "/usr/local/bin:/usr/bin:/bin"])
+    env = {"PATH": path, "HOME": "/tmp/home", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1", "NO_COLOR": "1"}
     prefix = ["prlimit", "--core=0", f"--fsize={1024 * enforce.MB}", "--", "unshare", "--user", "--map-root-user", "--net", "--mount", "--pid", "--fork",
               "--kill-child", "--mount-proc", "sh", "-c", SANDBOX, "sh", str(copy), ":".join(map(str, keep))]
     probe = subprocess.run([*prefix, "true"], env=env, capture_output=True, text=True, timeout=60)
@@ -137,7 +159,7 @@ class Check:
     def __init__(self, base, candidate, cache, policy, name, tmp):
         self.base, self.candidate, self.cache = Path(base).resolve(), Path(candidate).resolve(), Path(cache).resolve() if cache else None
         self.policy, self.name, self.tmp = policy, name, Path(tmp)
-        self.options, self.steps, self.problems, self.needs_approval = policy["checks"][name], [], [], []
+        self.options, self.steps, self.problems, self.needs_approval, self.local_only = policy["checks"].get(name, {}), [], [], [], []
 
     def clean(self, text):
         for path, label in ((self.tmp, "[tmp]"), (self.candidate, "[candidate]"), (self.base, "[base]"), (FRAMEWORK, "[framework]"),
@@ -151,7 +173,7 @@ class Check:
 
     def script(self, name, script, *args, **more):
         """A program of the framework, which reads the candidate as data."""
-        done = subprocess.run([sys.executable, str(FRAMEWORK / "scripts" / script), *map(str, args)], capture_output=True, text=True, errors="replace",
+        done = subprocess.run([*secure_start.python(), str(FRAMEWORK / "scripts" / script), *map(str, args)], capture_output=True, text=True, errors="replace",
                               cwd=self.tmp, env={**enforce.plain_env(), "PYTHONDONTWRITEBYTECODE": "1"}, timeout=60 * self.options["timeout_minutes"])
         return self.step(name, done.returncode, done.stdout + done.stderr, **more)
 
@@ -172,7 +194,8 @@ class Check:
 
     def result(self):
         status = ci_results.worst([*(ci_results.step_status(s) for s in self.steps), *([results.FAIL] if self.problems else [])])
-        return {"status": status, "steps": self.steps, "problems": self.problems, "needs_approval": self.needs_approval}
+        return {"status": status, "steps": self.steps, "problems": self.problems, "needs_approval": self.needs_approval,
+                **({"local_only": self.local_only} if self.local_only else {})}
 
 
 def section_for(project, form):
@@ -258,6 +281,9 @@ def lost(before, after):
 def weaker_policy(old, new):
     found = [("E_CHECK_REMOVED", f"{POLICY}: the check {name}") for name in lost(old["checks"], new.get("checks"))]
     found += [("E_POLICY_WEAKENED", f"{POLICY}: {key}: {name} removed") for key in ("protected", "projects") for name in lost(old[key], new.get(key))]
+    for key, text in (("local_only", "is only checked locally from now on"), ("not_in_ci", "is not run in CI from now on")):
+        before, after = ({f"{k}: {v}" if key == "local_only" else k for k, v in (p.get(key) or {}).items()} for p in (old, new))
+        found += [("E_POLICY_WEAKENED", f"{POLICY}: {name} {text}") for name in sorted(after - before)]
     return found + [("E_POLICY_WEAKENED", f"{POLICY}: a new owner: {name}") for name in lost(new.get("owners"), old["owners"])]
 
 
@@ -376,19 +402,27 @@ def profiles(check):
 
 
 def tests(check):
-    code, log, _ = sandbox(check.options["command"], check.candidate, [], 60 * check.options["timeout_minutes"] - 60, check.tmp)
+    command, keep = check.options["command"], []
+    if command[:3] == ["python3", "-m", "unittest"]:  # "-m" would take a unittest.py of the candidate for the runner
+        command, keep = test_integrity.isolated_python("python3", "unittest", *command[3:]), [FRAMEWORK / "scripts"]
+    code, log, _ = sandbox(command, check.candidate, keep, 60 * check.options["timeout_minutes"] - 60, check.tmp)
     expected = sorted(tests_in(check.candidate / check.options["directory"]))
     step = {"exit_code": code, "log": check.clean(log), "expected": expected}
     problems = ci_results.judge_tests(step)
     check.step("unit tests", code or (1 if problems else 0), "; ".join(problems) or log.strip()[-300:], log=step["log"], expected=expected)
 
 
+def tools_for(check):
+    """What a program of the framework needs to see inside the sandbox. It is read-only there."""
+    found = shutil.which("node")  # without it, only what needs it is BLOCKED
+    node = Path(found).resolve().parent.parent if found else Path("/")
+    return [FRAMEWORK, *([check.cache] if check.cache else []), *([node] if node not in (Path("/usr"), Path("/usr/local"), Path("/")) else [])]
+
+
 def integration(check):
     for run in check.options["runs"]:
-        node = Path(shutil.which("node") or "/usr/bin/node").resolve().parent
-        keep = [FRAMEWORK, check.cache, *([node.parent] if str(node).startswith(("/home/", "/root/")) else [])]
-        command = [sys.executable, FRAMEWORK / "scripts" / run["script"], run["action"], "--project", f"/tmp/work/{run['project']}", "--cache", check.cache, "--report", "uag-ci-report.json"]
-        code, log, copy = sandbox(command, check.candidate, keep, 60 * check.options["timeout_minutes"] - 60, check.tmp)
+        command = [*secure_start.python(), FRAMEWORK / "scripts" / run["script"], run["action"], "--project", f"/tmp/work/{run['project']}", "--cache", check.cache, "--report", "uag-ci-report.json"]
+        code, log, copy = sandbox(command, check.candidate, tools_for(check), 60 * check.options["timeout_minutes"] - 60, check.tmp)
         check.step(f"{run['action']} of {run['project']}", code, log)
         check.keep(copy / run["project"], run["format"])
 
@@ -404,19 +438,73 @@ def enforcement(check):
 def evaluation(check):
     check.reported("fixtures", "ai_evaluation.py", "selftest", form="ai_evaluation")
     if "ai_evaluation" in document(check.base, "uag-profile.json") or "ai_evaluation" in document(check.candidate, "uag-profile.json"):
-        check.reported("statements", "ai_evaluation.py", "run", form="ai_evaluation")
+        command = [*secure_start.python(), FRAMEWORK / "scripts/ai_evaluation.py", "run", "--project", "/tmp/work", "--cache", check.cache, "--report", "uag-ci-report.json"]
+        code, log, copy = sandbox(command, check.candidate, tools_for(check), 60 * check.options["timeout_minutes"] - 60, check.tmp)  # it runs the claimed tests
+        check.step("statements", code, log)
+        check.keep(copy, "ai_evaluation")
+
+
+def framework_of(check):
+    """Whose files a container or browser check depends on: in the repository of the framework itself those of the candidate."""
+    return check.candidate if check.policy["checks"].get("profiles", {}).get("framework") is True else FRAMEWORK
 
 
 def evidence(check):
+    local = check.policy.get("local_only", {})
     for project in check.policy["projects"]:
         claims = sorted((check.candidate / project / "claims").glob("*.json"))
         if not claims:
             check.problems.append(["E_NO_EVIDENCE", f"{project} has no completion claim"])
         for claim in claims:
-            check.script(f"{project}: {claim.stem}", "check_completion.py", "check", "--project", check.candidate / project, claim)
+            name, folder = f"{project}: {claim.stem}", check.candidate / project
+            verdict, problems, _ = check_completion.recorded(folder, claim, framework_of(check))
+            check.step(f"{name}, records", 1 if problems else 0, "; ".join(f"{c}: {d}" for c, d in problems) or f"{verdict}: history only, nothing was run")
+            if problems:
+                continue
+            cited = cited_checks(folder, claim)
+            if project in local and cited == {local[project]}:
+                check.local_only.append({"project": project, "claim": claim.stem, "check": local[project], "status": ci_results.NOT_RUN})
+                continue
+            if absent := sorted(cited & set(check.policy.get("not_in_ci", {}))):
+                check.step(f"{name}, run again", 2, "BLOCKED: not validated. " + " ".join(f"{a}: {check.policy['not_in_ci'][a]}" for a in absent))
+                continue
+            inside = Path("/tmp/work") / project
+            command = [*secure_start.python(), FRAMEWORK / "scripts/check_completion.py", "check", "--project", inside, inside / "claims" / claim.name,
+                       *(["--cache", check.cache] if check.cache else [])]
+            code, log, _ = sandbox(command, check.candidate, tools_for(check), 60 * check.options["timeout_minutes"] - 60, check.tmp)
+            check.step(f"{name}, run again", code, log)
+        if project in local and not any(e["project"] == project for e in check.local_only):
+            check.problems.append(["E_NO_EVIDENCE", f"{project} has no claim with consistent records of its {local[project]} check, which only runs locally"])
+
+
+def runtime(check):
+    """The checks that CI reports as LOCAL_ONLY, run for real on this computer. A release needs PASS for its exact commit."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        raise Blocked("LOCAL_ONLY: these checks are NOT_RUN at GitHub")
+    before = revision(check.candidate)
+    if not before["clean"]:
+        raise Blocked("the candidate is no clean checkout, so the result would belong to no commit")
+    for project, form in check.policy.get("local_only", {}).items():
+        folder = check.candidate / project
+        claims = [c for c in sorted((folder / "claims").glob("*.json")) if form in cited_checks(folder, c)]
+        if not claims:
+            check.problems.append(["E_NO_EVIDENCE", f"{project} has no completion claim with a {form} check"])
+        for claim in claims:
+            done = subprocess.run([secure_start.trusted(), *secure_start.OPTIONS, "-B", str(framework_of(check) / "scripts/check_completion.py"), "check", "--project", str(folder), str(claim),
+                                   "--cache", str(check.cache)], capture_output=True, text=True, errors="replace", timeout=1800)
+            check.step(f"{project}: {claim.stem}, {form}", done.returncode, done.stdout + done.stderr)
+    if revision(check.candidate) != before:
+        check.problems.append(["E_STALE", "the candidate changed while its checks ran"])
+
+
+def cited_checks(project, claim):
+    """The formats of the reports that a claim, whose records are consistent, cites."""
+    records = [check_completion.load_json(project / ref) for ref in check_completion.load_json(claim)["evidence"]]
+    return {(record.get("results") or {}).get("format") for record in records}
 
 
 CHECKS = {f.__name__: f for f in (changes, workflows, profiles, tests, integration, dependencies, enforcement, evaluation, evidence)}
+LOCAL = {"runtime": runtime}  # no check of a policy, so its result opens no gate
 
 
 def bindings(base, candidate, run):
@@ -428,26 +516,36 @@ def bindings(base, candidate, run):
 
 def run_check(name, base, candidate, cache, folder, run):
     """Carry out one check and write its result. Whatever goes wrong leaves BLOCKED, never nothing or PASS."""
-    policy, folder = load_policy(base), Path(folder)
-    if name not in policy["checks"] or name not in CHECKS:
+    policy, folder = load_policy(base), Path(folder).resolve()
+    if name not in LOCAL and (name not in policy["checks"] or name not in CHECKS):
         raise Blocked(f"{name} is not a check of the policy")
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{name}.json").unlink(missing_ok=True)
-    bound = bindings(base, candidate, run)
-    with tempfile.TemporaryDirectory(prefix=f"uag-ci-{name}-") as tmp:
-        check = Check(base, candidate, cache, policy, name, tmp)
-        try:
-            CHECKS[name](check)
-        except (Blocked, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            check.step("run the check", 2, f"{type(exc).__name__}: {exc}")
-        result = {"schema": ci_results.SCHEMA, "check": name, **bound, **check.result()}
-    (folder / f"{name}.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    with safe_files.Report(folder, folder / f"{name}.json", OURS) as report:
+        result = result_of(name, base, candidate, cache, run, policy)
+        report.publish(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
     print(f"{result['status']} {name}")
     for step in result["steps"]:
         print(f"  exit {step['exit_code']}  {step['name']}" + (f"\n{step['output']}" if step["exit_code"] else ""))
     for code, detail in [*result["problems"], *result["needs_approval"]]:
         print(f"  {code}: {detail}")
+    print_local(result.get("local_only", []))
     return results.EXIT_CODES[result["status"]]
+
+
+def print_local(entries):
+    for e in entries:
+        print(printable(f"  LOCAL_ONLY {e['project']}: {e['claim']}: runtime verification {e['status']}; only its records and settings were checked. "
+                        f"A release needs a local run of the {e['check']} check: ci.py runtime"))
+
+
+def result_of(name, base, candidate, cache, run, policy):
+    bound = bindings(base, candidate, run)
+    with tempfile.TemporaryDirectory(prefix=f"uag-ci-{name}-") as tmp:
+        check = Check(base, candidate, cache, policy, name, tmp)
+        try:
+            {**CHECKS, **LOCAL}[name](check)
+        except (Blocked, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            check.step("run the check", 2, f"{type(exc).__name__}: {exc}")
+        return {"schema": ci_results.SCHEMA, "check": name, **bound, **check.result()}
 
 
 def read_results(folder):
@@ -476,13 +574,15 @@ def read_reviews(path):
 def conclude(policy, expected, found, jobs, reviews, folder):
     """Judge, print, and keep the verdict."""
     verdict = ci_results.gate(policy, expected, found, jobs, reviews)
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "verdict.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    folder = folder.resolve()  # the caller chose the directory; in it nothing but results is replaced
+    with safe_files.Report(folder, folder / "verdict.json", OURS) as report:
+        report.publish(json.dumps(verdict, indent=1, ensure_ascii=False) + "\n")
     print(f"{verdict['verdict']} for {expected['candidate']['commit']} against {expected['trusted']['commit']}")
     for name, status in verdict["checks"].items():
         print(f"  {name}: {', '.join(status)}")
     for code, detail in verdict["problems"]:
         print(f"  {code}: {printable(detail)}")
+    print_local(verdict["local_only"])
     return results.EXIT_CODES[verdict["verdict"]]
 
 
@@ -562,7 +662,8 @@ def verdict(github, base, run_id, folder):
     for job in github.pages(f"/actions/runs/{run['id']}/jobs?filter=latest", "jobs"):
         name = re.fullmatch(r"(?:.* / )?check \((\w+)\)", job["name"])
         if name:
-            jobs[name[1]] = job["conclusion"] or "missing"
+            done = job.get("status", "completed") == "completed"
+            jobs.setdefault(name[1], []).append(job["conclusion"] if done else job["status"])  # two jobs for a check decide nothing
     found = []
     for artifact in github.pages(f"/actions/runs/{run['id']}/artifacts", "artifacts"):
         if artifact["name"].startswith("uag-result-") and not artifact["expired"]:
@@ -575,25 +676,35 @@ def verdict(github, base, run_id, folder):
                  if isinstance(r, dict) and r.get("check") == "changes" else r for r in found]
     code = conclude(policy, expected, found, jobs, reviews_of(github, pulls[0]["number"]), folder)
     state = {0: "success", 1: "failure"}.get(code, "error")
-    github.request(f"/statuses/{commit}", {"state": state, "context": "uag/verdict", "description": f"Universal AI Governance: {state}",
+    left = len(policy.get("local_only", {}))
+    description = f"Universal AI Governance: {state}" + (f"; {left} runtime checks LOCAL_ONLY, NOT_RUN here" if left else "")
+    github.request(f"/statuses/{commit}", {"state": state, "context": "uag/verdict", "description": description,
                                           "target_url": run["html_url"]})
     return code
 
 
+def conclusions(text):
+    """The --jobs argument. A name given twice is refused, as in every other document."""
+    jobs = safe_documents.parse(text.encode("utf-8"))
+    if not isinstance(jobs, dict):
+        raise ValueError("not an object")
+    return jobs
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("plan", "prepare", "check", "gate", "run", "verdict"))
+    parser.add_argument("action", choices=("plan", "prepare", "check", "gate", "run", "runtime", "verdict"))
     parser.add_argument("--check", choices=tuple(CHECKS))
     for name in ("--base", "--candidate", "--results", "--reviews"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--cache", type=Path, default=os.environ.get("UAG_CACHE"))
-    parser.add_argument("--jobs", type=json.loads, default={}, help='conclusions of the jobs, {"NAME": "success"} or {"*": "failure"}')
+    parser.add_argument("--jobs", type=conclusions, default={}, help='conclusions of the jobs, {"NAME": "success"} or {"*": "failure"}')
     parser.add_argument("--repository")
     parser.add_argument("--commit", help="the full commit that the candidate must be")
     parser.add_argument("--run", default="local", help="number of the workflow run")
     args = parser.parse_args(argv)
     needed = {"plan": ("base",), "prepare": ("check", "cache"), "check": ("check", "base", "candidate", "results"), "gate": ("base", "candidate", "results"),
-              "run": ("base", "candidate", "cache", "results"), "verdict": ("base", "repository", "results")}[args.action]
+              "run": ("base", "candidate", "cache", "results"), "runtime": ("base", "candidate", "cache", "results"), "verdict": ("base", "repository", "results")}[args.action]
     if missing := [n for n in needed if not getattr(args, n)]:
         parser.error(f"{args.action} needs {', '.join('--' + n for n in missing)}")
     try:
@@ -605,7 +716,7 @@ def main(argv=None):
 
 def act(args):
     if args.action == "prepare":
-        commands = [[sys.executable, str(FRAMEWORK / "scripts/upstreams.py"), "fetch", "--cache", str(args.cache), *TOOLS[args.check]]] if args.check in TOOLS else []
+        commands = [[*secure_start.python(), str(FRAMEWORK / "scripts/upstreams.py"), "fetch", "--cache", str(args.cache), *TOOLS[args.check]]] if args.check in TOOLS else []
         if args.check == "dependencies" and args.candidate:  # to be scanned, never started; the digest was checked by load()
             section, problems = supply_chain_results.load(args.candidate)
             commands += [["docker", "pull", "--quiet", i] for i in (section or {}).get("images", []) if not problems and not i.startswith("file:")]
@@ -616,15 +727,20 @@ def act(args):
     if args.action == "plan":
         print("matrix=" + json.dumps({"include": [{"check": n, "timeout": c["timeout_minutes"]} for n, c in policy["checks"].items()]}, separators=(",", ":")))
         return 0
-    if args.action == "check":
-        return run_check(args.check, args.base, args.candidate, args.cache, args.results, args.run)
+    if args.action in ("check", "runtime"):
+        return run_check(args.check if args.action == "check" else "runtime", args.base, args.candidate, args.cache, args.results, args.run)
     reviews = read_reviews(args.reviews) if args.reviews else []
     if args.commit is not None and revision(args.candidate)["commit"] != args.commit:
         raise Blocked("E_OTHER_COMMIT: the candidate is not the commit this gate was asked about")
     jobs = args.jobs
     if args.action == "run":
-        for old in args.results.glob("*.json"):
-            old.unlink()
+        folder = args.results.resolve()
+        old = [path for path in folder.glob("*.json")]
+        for path in old:
+            if why := safe_files.report_problem(folder, path, OURS):
+                raise Blocked(f"E_REPORT: {why}")
+        for path in old:
+            path.unlink()
         with ThreadPoolExecutor(max_workers=4) as pool:
             codes = dict(zip(policy["checks"], pool.map(lambda n: run_check(n, args.base, args.candidate, args.cache, args.results, args.run), policy["checks"])))
         jobs = {name: "success" if code == 0 else "failure" for name, code in codes.items()}

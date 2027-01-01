@@ -14,11 +14,15 @@
     "dependencies": {"timeout_minutes": 30},
     "enforcement": {"timeout_minutes": 30},
     "evaluation": {"timeout_minutes": 15},
-    "evidence": {"timeout_minutes": 10}
+    "evidence": {"timeout_minutes": 30}
   },
   "not_in_ci": {
     "containers": "Testcontainers needs the Docker socket, which untrusted code must not get. Run it locally.",
     "browser": "Playwright needs Chromium's sandbox, which the restricted environment for untrusted code does not allow. Run it locally."
+  },
+  "local_only": {
+    "examples/integration-validation/service": "containers",
+    "examples/integration-validation/web": "browser"
   },
   "projects": [
     "examples/verification-demo", "examples/spec-kit-demo", "examples/openspec-demo", "examples/gsd-core-demo",

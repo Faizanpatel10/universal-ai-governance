@@ -98,7 +98,7 @@ class ReadTests(Case):
 class TypeTests(Case):
     def test_a_known_field_of_another_type_is_refused_with_its_place(self):
         for kind, value, place in (("profile", {"superpowers": "yes"}, "profile.superpowers"), ("profile", [], "at profile"),
-                                   ("profile", {"enforcement": {"checks": {"static": {"mandatory": "no"}}}}, "checks.*.mandatory"),
+                                   ("profile", {"enforcement": {"checks": {"static": {"mandatory": "no"}}}}, "checks.static.mandatory"),
                                    ("requirements", {"requirements": {"R": {"required_tests": "t"}}}, "required_tests"),
                                    ("claim", {"evidence": [1]}, "claim.evidence[0]"), ("claim", {"tests": {"failed": "0"}}, "claim.tests.*"),
                                    ("record", {"exit_code": False}, "record.exit_code"), ("record", {"tests": {"counts": {"ran": "4"}}}, "record.tests"),

@@ -1,6 +1,6 @@
 # ENF-15 GitHub Actions Runner
 
-**Status:** `INTEGRATED` in Phase 3B. Marking it `VERIFIED` is a separate owner decision. Results: `verification/evidence/phase-3b/record.json`, criterion P3B-AC06. **GitHub has not run anything of this project yet**: P3B-AC16 stays open until it has.
+**Status:** `INTEGRATED` in Phase 3B. Marking it `VERIFIED` is a separate owner decision. Results: `verification/evidence/phase-3b/record.json`, criterion P3B-AC06. State of that local verification, before the first runs at GitHub: "GitHub has not run anything of this project yet". **This is outdated:** GitHub has run the workflows since 2026-12-30, and P3B-AC16 passed on 2026-12-31.
 
 | | |
 |---|---|

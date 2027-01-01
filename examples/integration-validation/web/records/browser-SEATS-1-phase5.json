@@ -1,0 +1,27 @@
+{
+  "schema": "uag-completion-evidence/1",
+  "requirement": "SEATS-1",
+  "command": [
+    "python3",
+    "-I",
+    "-S",
+    "../../../scripts/live_validation.py",
+    "browser",
+    "--report",
+    "records/browser-SEATS-1-phase5.report.json"
+  ],
+  "exit_code": 0,
+  "started_at": "2026-12-31T16:15:43.905547+00:00",
+  "finished_at": "2026-12-31T16:15:47.943969+00:00",
+  "project_digest": "4790a4823486339c990943f55759c1a76c640f8e199c1ee141ab07e1f810c740",
+  "project_digest_after": "4790a4823486339c990943f55759c1a76c640f8e199c1ee141ab07e1f810c740",
+  "log": "records/browser-SEATS-1-phase5.log",
+  "log_sha256": "52c3919e1cb1ec6bcd8e427f9f2afff35f1bb930971e771e7a3ef5f00ce3874a",
+  "tests": null,
+  "results": {
+    "format": "browser",
+    "file": "records/browser-SEATS-1-phase5.report.json",
+    "sha256": "9f578d65fad612afce50fe738883194c3ed3f060c08fc8f20514b0c4bb45fa61"
+  },
+  "runtime_digest": "6cb18c9e642b5cd257fc04d2dc4343b23185acabbaef535f7a6908fe1dbcc839"
+}

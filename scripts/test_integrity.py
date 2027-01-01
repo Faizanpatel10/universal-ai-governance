@@ -43,6 +43,14 @@ Exit codes: 0 PASS; 1 FAIL or an invalid profile; 2 BLOCKED, the tool could not 
 Limits: only Linux x86-64 was tested. StrykerJS runs here with Mocha only and without type checking.
 The pinned files of a tool are verified before each run, not every file it loads.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.dont_write_bytecode = True  # a cache file would make a checkout unclean
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import json
 import os
@@ -54,11 +62,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+import safe_documents
+import safe_files
+import secure_start
 import test_results as results
 import upstreams
 import workflow_profile
 
 SCRIPTS = Path(__file__).resolve().parent
+RUNNER = SCRIPTS / "isolated_runner.py"
 LANGUAGES = {
     "dotnet": {"files": ("*.csproj",), "tools": ("stryker-net",), "mutation": "stryker-net", "tests": "vstest-trx"},
     "python": {"files": ("*.py",), "tools": ("mutmut", "hypothesis"), "mutation": "mutmut", "tests": "pytest-junit"},
@@ -76,10 +88,8 @@ TOOLS = {"stryker-net": "TEST-07", "mutmut": "TEST-08", "stryker-js": "TEST-09",
 RUNNERS = {"dotnet": "TEST-07", "python": "TEST-10", "javascript": "TEST-09"}
 LEFT_OUT = ("node_modules", ".venv", ".git", "bin", "obj", "mutants", "reports", "records", "claims", "__pycache__",
             ".pytest_cache", ".hypothesis", ".stryker-tmp", "StrykerOutput", "TestResults")
-MUTATION_KEYS, PROPERTY_KEYS = {"files", "min_mutants", "reviewed"}, {"min_examples", "required"}
-SECTIONS = {"mutation": MUTATION_KEYS, "properties": PROPERTY_KEYS,
-            "browser": {"browsers", "min_tests", "excluded"}, "containers": {"images", "min_tests", "excluded"},
-            "api": {"schema", "start", "ready", "startup_seconds", "min_cases", "max_examples", "excluded"}}
+# Both spellings, because Mocha lets a key like "dryRun" in a configuration file win over the option --no-dry-run.
+MOCHA_FIXED = ("--forbid-only", "--forbidOnly", "--no-dry-run", "--no-dryRun")
 PINNED_IMAGE = re.compile(r"[\w./:-]+@sha256:[0-9a-f]{64}")
 SUPPRESSION = re.compile(r"#.*pragma:.*no.?mutate", re.I)
 TIMEOUT = 900
@@ -87,6 +97,10 @@ TIMEOUT = 900
 
 class Blocked(Exception):
     """The tool could not be run, so there is no result."""
+
+
+class Failed(Exception):
+    """The runner refused the project's tests, so there is no report, but there is a result: (code, detail)."""
 
 
 # Profile
@@ -101,10 +115,6 @@ def load_testing(project):
         isinstance(testing.get(k), list) and all(isinstance(v, str) for v in testing[k]) for k in ("languages", "tools"))
     if not lists:
         return None, problems + [("E_PROFILE", "'testing' must have the lists 'languages' and 'tools'")]
-    for section, known in SECTIONS.items():
-        value = testing.get(section, {})
-        if not isinstance(value, dict) or set(value) - known:
-            problems.append(("E_PROFILE", f"'{section}' may have only {', '.join(sorted(known))}"))
     return testing, problems
 
 
@@ -215,13 +225,14 @@ def isolated():
         return []
 
 
-def execute(command, cwd, env, prefix):
-    """(exit code, output). A run over the time limit is stopped with everything it started."""
+def execute(command, cwd, env, prefix, apart=False):
+    """(exit code, output). A run over the time limit is stopped with everything it started. APART keeps
+    the two streams from mixing: standard output comes first."""
     process = subprocess.Popen([*prefix, *map(str, command)], cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE if apart else subprocess.STDOUT, text=True, errors="replace",
                                start_new_session=True)
     try:
-        output = process.communicate(timeout=TIMEOUT)[0]
+        output = "".join(filter(None, process.communicate(timeout=TIMEOUT)))
         return process.returncode, output
     except subprocess.TimeoutExpired as exc:
         os.killpg(process.pid, signal.SIGKILL)
@@ -254,15 +265,39 @@ class Run:
                       re.sub(r'(<TestRun [^>]*?\bname=)"[^"]*"', r'\1"[removed]"', text))
 
 
-def python_env(run, upstream):
-    """The pinned environment first; the project's own .venv, if any, only after it."""
-    run.env["PATH"] = f"{run.cache / upstream / 'venv/bin'}:{run.env['PATH']}"
+def project_packages(run):
+    """The packages of the project's own .venv, if any, come after everything the interpreter has."""
     extra = sorted((run.source / ".venv/lib").glob("python3*/site-packages"))
     if extra:
         (run.tmp / "site").mkdir()
         (run.tmp / "site/sitecustomize.py").write_text(f"import sys\nsys.path.append({str(extra[0])!r})\n")
         run.env["PYTHONPATH"] = str(run.tmp / "site")
+
+
+def python_env(run, upstream):
+    """The pinned environment first; the project's own .venv, if any, only after it."""
+    run.env["PATH"] = f"{run.cache / upstream / 'venv/bin'}:{run.env['PATH']}"
+    project_packages(run)
     return run.cache / upstream / "venv/bin/python"
+
+
+def framework_python(project):
+    """The interpreter that runs this framework. One that lies in the project is not used, only what it links to."""
+    python, project = Path(secure_start.trusted()), Path(project).resolve()
+    python = python.resolve() if (python.parent.resolve() / python.name).is_relative_to(project) else python  # the folder may be named through a link
+    if python.resolve().is_relative_to(project):
+        raise Blocked("the framework was started with a Python that is part of the project; start it with one from outside")
+    return python
+
+
+def plain_environment():
+    """The caller's environment without what makes Python load modules from elsewhere, such as from the project."""
+    return {name: value for name, value in os.environ.items() if not secure_start.unwanted(name)}
+
+
+def isolated_python(python, runner, *arguments):
+    """The command for unittest or pytest whose modules no project file can replace."""
+    return [python, "-P", "-B", RUNNER, runner, *arguments]
 
 
 def node_env(run, upstream="TEST-09"):
@@ -270,6 +305,8 @@ def node_env(run, upstream="TEST-09"):
     node = shutil.which("node")
     if node is None:
         raise Blocked("node is not installed")
+    if Path(os.path.abspath(node)).is_relative_to(run.source):
+        raise Blocked("the node on PATH is a file of the project")
     run.env["PATH"] = f"{Path(node).parent}:{run.env['PATH']}"
     target = run.work / "node_modules"
     target.mkdir()
@@ -306,21 +343,37 @@ def dotnet_env(run, upstream="TEST-07"):
 
 def tests_python(run):
     python, out = python_env(run, "TEST-10"), run.tmp / "junit.xml"
-    code, _ = run(python, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={out}")
+    code, _ = run(*isolated_python(python, "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={out}"))
     return code, out
 
 
 def tests_javascript(run):
     out = run.tmp / "mocha.json"
-    code, _ = run("node", node_env(run) / "mocha/bin/mocha.js", "--reporter", "json", "--reporter-option", f"output={out}")
+    # MOCHA_FIXED outranks the project's configuration, which could leave tests out or list them without executing them.
+    code, output = run("node", node_env(run) / "mocha/bin/mocha.js", "--reporter", "json", "--reporter-option", f"output={out}",
+                       *MOCHA_FIXED)
+    if not out.is_file() and "ERR_MOCHA_FORBIDDEN_EXCLUSIVITY" in output:
+        raise Failed("E_FOCUSED", "a test or suite is marked .only, so the others would not run")
+    return code, out
+
+
+def dotnet_test(run, folder):
+    """(exit code, TRX file). The pinned SDK runs the built assembly itself: with the project file, its own
+    targets, run settings and filters would decide what "dotnet test" does."""
+    out = run.tmp / "trx/result.trx"
+    code, _ = run("dotnet", "build", "--no-restore", cwd=folder)
+    if code != 0:
+        return code, out
+    code, target = run("dotnet", "msbuild", "-getProperty:TargetPath", cwd=folder)
+    assembly = Path(target.strip().replace("[project]", str(run.work)))
+    if code != 0 or not assembly.is_file() or not assembly.resolve().is_relative_to(run.work):
+        raise Blocked("dotnet build made no single test assembly in the project")
+    code, _ = run("dotnet", "test", assembly, "--logger", "trx;LogFileName=result.trx", "--results-directory", out.parent, cwd=folder)
     return code, out
 
 
 def tests_dotnet(run):
-    folder = dotnet_env(run)
-    code, _ = run("dotnet", "test", "--no-restore", "--logger", "trx;LogFileName=result.trx",
-                  "--results-directory", run.tmp / "trx", cwd=folder)
-    return code, run.tmp / "trx/result.trx"
+    return dotnet_test(run, dotnet_env(run))
 
 
 def mutate_python(run):
@@ -385,8 +438,8 @@ def run_properties(run, seed):
     shutil.copyfile(SCRIPTS / "hypothesis_capture.py", run.tmp / "plugin/hypothesis_capture.py")
     run.env["PYTHONPATH"] = ":".join(filter(None, [str(run.tmp / "plugin"), run.env.get("PYTHONPATH")]))
     run.env["UAG_PROPERTY_LOG"] = str(log)
-    code, _ = run(python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "hypothesis_capture",
-                  f"--hypothesis-seed={seed}")
+    code, _ = run(*isolated_python(python, "pytest", "-q", "-p", "no:cacheprovider", "-p", "hypothesis_capture",
+                                   f"--hypothesis-seed={seed}"))
     return code, json.loads(run.scrub(log.read_text(encoding="utf-8"))) if log.is_file() else {}
 
 
@@ -409,9 +462,21 @@ def perform(action, project, cache, language, testing, seed=0):
             problems = [("E_CONTRADICTION", c) for c in parsed["contradictions"]]
             if (parsed["verdict"] == "OK") != (code == 0):
                 problems.append(("E_CONTRADICTION", f"the report says {parsed['verdict']}, the runner exited {code}"))
+            missed, elsewhere = required_problems(project, testing, language, parsed["outcomes"])
+            problems += missed
+            if elsewhere:
+                print(f"NOT_RUN here, another selected check has to: {', '.join(elsewhere)}")
             problems += [("E_TEST_FAILED", name) for name, result in parsed["outcomes"].items() if result in ("FAIL", "ERROR")]
             if parsed["verdict"] == "NO TESTS RAN":
-                problems.append(("E_TESTS_NOT_RUN", "no test was executed"))
+                problems.append(("E_TESTS_NOT_RUN", "no test was executed and passed"))
+            allowed = approved_skips(project)
+            for name, result in parsed["outcomes"].items():
+                if result == "skipped" and name not in allowed:
+                    problems.append(("E_TESTS_NOT_RUN", f"{name} was skipped, and requirements.json allows no skip of it"))
+                elif result == "unexpected success":
+                    problems.append(("E_TEST_FAILED", f"{name} is marked as expected to fail, but passed (XPASS)"))
+                elif result == "expected failure":
+                    problems.append(("E_TESTS_NOT_RUN", f"{name} is expected to fail, which is no pass"))
             return results.FAIL if problems else results.PASS, problems, parsed["counts"], text
         report = {"schema": results.PROPERTY_SCHEMA if action == "properties" else results.MUTATION_SCHEMA,
                   "tool": "hypothesis" if action == "properties" else LANGUAGES[language]["mutation"],
@@ -427,6 +492,71 @@ def perform(action, project, cache, language, testing, seed=0):
                 report["suppressions"] = suppressions(run.work, raw["files"])
             verdict, problems, counts = results.judge_mutation(report, testing.get("mutation", {}))
         return verdict, problems, counts, json.dumps(report, indent=1, ensure_ascii=False) + "\n"
+
+
+def requirements_of(project):
+    """{requirement: specification} of requirements.json; {} without that file. ValueError if it cannot be read."""
+    path = Path(project) / "requirements.json"
+    if not path.exists() and not path.is_symlink():
+        return {}
+    try:
+        found = safe_documents.read(path.resolve(), "requirements")[1]["requirements"]
+        assert isinstance(found, dict) and all(isinstance(s, dict) and isinstance(s.get("required_tests", []), list) and
+                                               all(isinstance(t, str) for t in s.get("required_tests", [])) for s in found.values())
+    except (ValueError, KeyError, TypeError, AssertionError) as exc:
+        raise ValueError(f"requirements.json cannot be read, so it is not known which tests are required ({type(exc).__name__})") from None
+    return found
+
+
+def sources(testing):
+    """The checks of a profile that execute tests or operations which requirements.json can name."""
+    testing = testing or {}
+    return set(testing.get("languages", [])) & set(LANGUAGES) | {CAPABILITIES[c]["check"] for c in testing.get("capabilities", []) if c in CAPABILITIES}
+
+
+def reported_by(name):
+    """The checks whose reports can hold a test of this name, going by its form."""
+    if re.fullmatch(r"[A-Z]+ /\S*", name):
+        return {"api"}
+    if "::" in name:
+        return {"python"}
+    if re.fullmatch(r"\w+(\.[\w`+]+)+(\(.*\))?", name, re.S):
+        return {"python", "dotnet", "containers"}
+    return {"javascript", "browser", "dotnet", "containers"}
+
+
+def result_in(outcomes, name):
+    """The result of a required test, or None. What unittest calls test_a.T.test_x is test_a.T::test_x for pytest,
+    or tests.test_a.T::test_x, since pytest names the folder too. That counts only if one test fits."""
+    if name in outcomes or "::" in name:
+        return outcomes.get(name)
+    fitting = [result for n, result in outcomes.items() if n.count("::") == 1 and f".{n.replace('::', '.')}".endswith(f".{name}")]
+    return fitting[0] if len(fitting) == 1 else None
+
+
+def required_problems(project, testing, language, outcomes):
+    """(problems, tests that only another selected check can execute) of the required tests, compared with what ran."""
+    problems, elsewhere = [], []
+    for requirement, spec in requirements_of(project).items():
+        for name in spec.get("required_tests", []):
+            result = result_in(outcomes, name)
+            others = reported_by(name) & sources(testing) - {language}
+            if result is None and others:
+                elsewhere.append(name)
+            elif result != "ok":
+                problems.append(("E_REQUIRED_TEST", f"{requirement}: {name} {'was not executed: it is missing, removed, deselected or left out' if result is None else f'did not pass ({result})'}"))
+    return problems, elsewhere
+
+
+def approved_skips(project):
+    """The optional tests that requirements.json lets be skipped, with a reason. A required test never is one."""
+    try:
+        document = safe_documents.read((Path(project) / "requirements.json").resolve(), "requirements")[1]
+        specs = [spec for spec in document["requirements"].values()]
+        required = {name for spec in specs for name in spec.get("required_tests", [])}
+        return {name for spec in specs for name, reason in spec.get("allowed_skips", {}).items() if reason.strip()} - required
+    except (ValueError, KeyError, TypeError, AttributeError):  # none, or none that can be read: nothing is allowed
+        return set()
 
 
 def choose_language(testing, wanted, action):
@@ -461,19 +591,27 @@ def main(argv=None):
         print(f"VALID: {', '.join(testing['languages']) or 'no language'}; tools: {', '.join(testing['tools']) or 'none'}"
               f"{'' if args.cache else ' (not checked whether they are available; give --cache)'}")
         return 0
-    path = args.project / args.report
     try:
         language = choose_language(testing, args.language, args.action)
-        path.unlink(missing_ok=True)  # an earlier report must not outlive a run that dies
-        verdict, problems, counts, text = perform(args.action, args.project, args.cache, language, testing, args.seed)
-    except (Blocked, upstreams.Unusable, OSError) as exc:
-        verdict, problems, counts = results.BLOCKED, [("E_TOOL_UNAVAILABLE", str(exc))], {}
-        text = json.dumps({"schema": "uag-blocked/1", "blocked": str(exc).replace(str(Path.home()), "~")}) + "\n"
+        with safe_files.Report(args.project, args.report) as report:  # an earlier one does not outlive a run that dies
+            return publish_run(args, report, language, testing)
+    except OSError as exc:
+        return safe_files.refused(exc)
     except ValueError as exc:
         print(f"REJECTED\n  E_PROFILE: {exc}")
         return 1
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+
+
+def publish_run(args, destination, language, testing):
+    try:
+        verdict, problems, counts, text = perform(args.action, args.project, args.cache, language, testing, args.seed)
+    except Failed as exc:
+        verdict, problems, counts = results.FAIL, [exc.args], {}
+        text = json.dumps({"schema": "uag-failed/1", "failed": f"{exc.args[0]}: {exc.args[1]}"}) + "\n"
+    except (Blocked, upstreams.Unusable, OSError) as exc:
+        verdict, problems, counts = results.BLOCKED, [("E_TOOL_UNAVAILABLE", str(exc))], {}
+        text = json.dumps({"schema": "uag-blocked/1", "blocked": str(exc).replace(str(Path.home()), "~")}) + "\n"
+    destination.publish(text)
     print(f"{verdict} {args.action}: {', '.join(f'{k}={v}' for k, v in counts.items())}".rstrip(": "))
     for code, detail in problems:
         print(f"  {code}: {detail}")

@@ -8,6 +8,7 @@ import io
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import enforcement_results as er  # noqa: E402
 import fixtures  # noqa: E402
 import local_hook  # noqa: E402
+import secure_start  # noqa: E402
 import test_integrity as ti  # noqa: E402
 
 STAND_IN = f"""#!{sys.executable}
@@ -32,7 +34,7 @@ if sys.argv[1] == "install":
     hook.parent.mkdir(exist_ok=True)
     if hook.exists() and "{local_hook.MARK}" not in hook.read_text():
         hook.rename(legacy)
-    hook.write_text("#!/bin/sh\\n# {local_hook.MARK}\\n# --config=" + config + "\\n"); hook.chmod(0o755)
+    hook.write_text("#!/bin/sh\\n# {local_hook.MARK}\\n# --config=" + config + '\\nexec "$INSTALL_PYTHON" -mpre_commit\\n'); hook.chmod(0o755)
 else:
     hook.unlink()
     if legacy.exists():
@@ -54,6 +56,7 @@ class HookTests(unittest.TestCase):
         tool.parent.mkdir(parents=True)
         tool.write_text(STAND_IN)
         tool.chmod(0o755)
+        (tool.parent / "python").symlink_to(sys.executable)
         patcher = mock.patch.object(ti, "missing", lambda cache, label: [])
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -147,12 +150,77 @@ class HookTests(unittest.TestCase):
             self.assertEqual(self.do("status"), 2)
         self.assertIn("ENF-19: MISSING", self.out)
 
+    def test_an_interpreter_that_a_variable_names_is_never_installed(self):
+        """The hook keeps its Python, so one wrong installation would have decided about every later commit."""
+        for lie in (str(self.tmp / "cache/ENF-14/venv/bin/pre-commit"), "bin/python3"):
+            with self.subTest(lie), mock.patch.object(sys, "executable", lie):
+                self.assertEqual(self.do("install"), 0, self.out)
+            entry = json.loads((self.ours / "pre-commit-config.yaml").read_text())["repos"][0]["hooks"][0]["entry"]
+            self.assertEqual(shlex.split(entry)[0], os.path.realpath(sys.executable))
+
+    def test_a_python_of_the_project_installs_nothing(self):
+        copy = self.project / "python3"
+        shutil.copy(os.path.realpath(sys.executable), copy)
+        with mock.patch.object(secure_start, "trusted", lambda: str(copy)):
+            self.assert_refused("E_INTERPRETER")
+
+    def test_status_notices_every_change_of_the_hook_and_its_configuration(self):
+        self.do("install")
+        config = self.ours / "pre-commit-config.yaml"
+        fake = self.tmp / "python3"
+        fake.write_text("#!/bin/sh\nexit 0\n")
+        fake.chmod(0o755)
+        link = self.project / "python3"
+        link.symlink_to(sys.executable)
+        hook, text = self.hook.read_text(), config.read_text()
+        python = json.dumps(shlex.quote(sys.executable))[1:-1]
+        self.assertIn(python, text)
+        cases = {"another Python": (config, text.replace(python, str(fake)), "not the Python that runs this"),
+                 "a link of the project to the right Python": (config, text.replace(python, shlex.quote(str(link))), "not the Python that runs this"),
+                 "a relative name": (config, text.replace(python, "python3"), "not the Python that runs this"),
+                 "without isolation": (config, text.replace(" -I -S", ""), "its configuration"),
+                 "another program": (config, text.replace("enforce.py", "other.py"), "its configuration"),
+                 "another project": (config, text.replace("a project", "b project"), "its configuration"),
+                 "not always": (config, text.replace('"always_run": true', '"always_run": false'), "its configuration"),
+                 "an empty entry": (config, text.replace('"entry": "', '"entry": "" , "x": "'), "its configuration"),
+                 "hook: pre-commit from the project": (self.hook, hook.replace(" -I -m", " -m"), "the hook is not"),
+                 "hook: variables kept": (self.hook, hook.replace("unset PYTHONEXECUTABLE __PYVENV_LAUNCHER__; ", ""), "the hook is not"),
+                 "hook: leaves early": (self.hook, hook.replace("unset", "exit 0; unset"), "the hook is not"),
+                 "hook: more lines": (self.hook, hook + "exit 0\n", "the hook is not")}
+        for name, (file, changed, reason) in cases.items():
+            with self.subTest(name):
+                before = file.read_text()
+                self.assertNotEqual(before, changed)
+                file.write_text(changed)
+                self.assertEqual((self.do("status"), "NOT INSTALLED as it should be" in self.out, reason in self.out), (1, True, True), self.out)
+                file.write_text(before)
+                self.assertEqual(self.do("status"), 0, self.out)
+        self.hook.write_text(cases["hook: more lines"][1])
+        config.write_text(cases["another Python"][1])
+        self.assertEqual((self.do("install"), self.do("status")), (0, 0), self.out)  # installing again repairs both
+
+    def test_status_without_the_tools_says_that_nothing_was_compared(self):
+        self.do("install")
+        with contextlib.redirect_stdout(io.StringIO()) as out, mock.patch.dict(os.environ):
+            os.environ.pop("UAG_CACHE", None)
+            code = local_hook.main(["status", "--project", str(self.project)])
+        self.assertEqual((code, out.getvalue().startswith("BLOCKED")), (2, True))
+
+    def test_the_python_of_pre_commit_may_not_belong_to_the_project(self):
+        self.do("install")
+        python = self.tmp / "cache/ENF-14/venv/bin/python"
+        python.unlink()
+        shutil.copy(os.path.realpath(sys.executable), self.project / "own")
+        python.symlink_to(self.project / "own")
+        self.assertEqual((self.do("status"), "the Python of pre-commit" in self.out), (1, True), self.out)
+
     def test_the_hook_runs_the_checks_on_staged_files_always_and_quotes_its_paths(self):
         self.do("install")
         hook = json.loads((self.ours / "pre-commit-config.yaml").read_text())["repos"][0]["hooks"][0]
         self.assertEqual((hook["always_run"], hook["pass_filenames"]), (True, False))
         words = shlex.split(hook["entry"])
-        self.assertEqual(words[1:5], [str(ROOT / "scripts/enforce.py"), "run", "--project", str(self.project)])
+        python = [sys.executable, *secure_start.OPTIONS, "-B"]
+        self.assertEqual(words[:len(python) + 4], [*python, str(ROOT / "scripts/enforce.py"), "run", "--project", str(self.project)])
         self.assertIn("--staged", words)
         self.assertTrue(os.access(self.hook, os.X_OK))
 

@@ -50,4 +50,4 @@ gh api repos/Faizanpatel10/universal-ai-governance/rules/branches/main
 ```
 
 6. Optional, in Settings → Actions: allow only GitHub's own actions and require pinned commits.
-7. Run `python3 scripts/verify_phase3b.py`. Its criteria P3B-AC16 and P3B-AC17 read GitHub's API and stay `NOT_RUN` until this is done.
+7. Run `python3 scripts/verify_phase3b.py`. Its criteria P3B-AC16 and P3B-AC17 read GitHub's API. P3B-AC16 (GitHub ran the workflows) has passed; P3B-AC17 stays `NOT_RUN` until this is done, which the owner has deferred.

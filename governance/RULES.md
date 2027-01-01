@@ -8,7 +8,7 @@ The **Enforced by** column says what currently checks a rule:
 - **Partial check**: a script notices some violations, as described. The rest is instruction.
 - **Check**: a script notices violations within the stated scope.
 
-A check works only when someone runs it. The workflows in `.github/workflows/` have not run on GitHub and no branch protection is active, so nothing blocks anything, and an agent with write access can change the scripts. The scripts named here belong to the Universal AI Governance repository. A project that adopts only these rules has none of them, so there every rule is an instruction.
+A check works only when someone runs it. The workflows in `.github/workflows/` run on GitHub and report a result, but no branch protection is active, so nothing blocks a merge, and an agent with write access can change the scripts. The scripts named here belong to the Universal AI Governance repository. A project that adopts only these rules has none of them, so there every rule is an instruction.
 
 No set of rules or tools guarantees the absence of hallucinations or defects.
 

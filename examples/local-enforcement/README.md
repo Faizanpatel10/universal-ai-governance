@@ -3,7 +3,7 @@
 `project/` is a small Python note store that passes Semgrep, Gitleaks and Conftest. It is a demonstration, not production code. It has its requirement (`requirements.json`), its profile (`uag-profile.json`), a recorded run of its tests and of the enforcement checks (`records/`) and a completion claim (`claims/`):
 
 ```sh
-python3 scripts/check_completion.py check --project examples/local-enforcement/project examples/local-enforcement/project/claims/NOTE-1.json
+python3 scripts/check_completion.py check --project examples/local-enforcement/project examples/local-enforcement/project/claims/NOTE-1.json --cache DIR
 ```
 
 ## `variants.json`: deliberate violations

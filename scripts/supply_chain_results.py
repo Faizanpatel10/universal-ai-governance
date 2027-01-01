@@ -38,7 +38,6 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
 import enforcement_results
-import safe_documents
 from test_results import BLOCKED, FAIL, PASS, Unsupported
 from trivy_database import MAX_AGE_HOURS
 
@@ -65,12 +64,6 @@ def load(project):
     if profile is None or "supply_chain" not in profile:
         return None, problems
     section = profile["supply_chain"]
-    if not isinstance(section, dict):
-        return None, [("E_PROFILE", "'supply_chain' must be an object")]
-    try:
-        safe_documents.check_types(profile, "profile")
-    except safe_documents.Refused as exc:
-        return section, [("E_PROFILE", f"{PROFILE} is refused: {exc}")]
     return section, profile_problems(section)
 
 

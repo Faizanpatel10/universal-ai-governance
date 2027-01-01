@@ -49,17 +49,17 @@ class Unsupported(ValueError):
 # "contradictions": places where the file disagrees with itself.
 
 def _tests(outcomes, declared, contradictions):
-    """outcomes is a list of (test id, ok | FAIL | ERROR | skipped | expected failure)."""
+    """outcomes is a list of (test id, ok | FAIL | ERROR | skipped | expected failure | unexpected success)."""
     seen = Counter(result for _, result in outcomes)
     counts = {"ran": len(outcomes), "failures": seen["FAIL"], "errors": seen["ERROR"], "skipped": seen["skipped"],
-              "expected_failures": seen["expected failure"], "unexpected_successes": 0}
+              "expected_failures": seen["expected failure"], "unexpected_successes": seen["unexpected success"]}
     contradictions += [f"the summary says {name}={value}, the listed tests give {counts[name]}"
                        for name, value in declared.items() if counts[name] != value]
     repeated = sorted(name for name, n in Counter(name for name, _ in outcomes).items() if n > 1)
     if repeated:
         contradictions.append(f"several tests share a name: {', '.join(repeated)}")
-    executed = counts["ran"] - counts["skipped"]
-    verdict = "FAILED" if counts["failures"] or counts["errors"] else "OK" if executed else "NO TESTS RAN"
+    # A test that is skipped or expected to fail shows nothing, so without one that passed there is no result.
+    verdict = "FAILED" if counts["failures"] or counts["errors"] or counts["unexpected_successes"] else "OK" if seen["ok"] else "NO TESTS RAN"
     return {"verdict": verdict, "counts": counts, "outcomes": dict(outcomes), "contradictions": contradictions}
 
 
@@ -87,13 +87,15 @@ def read_pytest_junit(text):
             if "error" in parts:
                 result = "ERROR"
             elif "failure" in parts:
-                result = "FAIL"
+                # with strict pytest's own text, otherwise that of isolated_runner.py
+                result = "unexpected success" if str(parts["failure"].get("message")).startswith("[XPASS") else "FAIL"
             elif "skipped" in parts:
                 result = "expected failure" if parts["skipped"].get("type") == "pytest.xfail" else "skipped"
             else:
                 result = "ok"
             outcomes.append((f"{case.get('classname')}::{case.get('name')}", result))
-    # pytest counts an expected failure as skipped
+    # pytest counts an expected failure as skipped, and an unexpected pass as a failure
+    declared["failures"] -= sum(result == "unexpected success" for _, result in outcomes)
     declared["skipped"] -= sum(result == "expected failure" for _, result in outcomes)
     return _tests(outcomes, declared, [])
 

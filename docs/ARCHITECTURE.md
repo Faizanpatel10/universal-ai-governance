@@ -86,7 +86,8 @@ Implemented in Phase 2A. A passing test suite says little if it would also pass 
 |---|---|
 | `scripts/test_integrity.py` | Checks the profile, and runs the project's tests, a mutation tool or Hypothesis on a throwaway copy without network |
 | `scripts/test_results.py` | Reads the tools' own machine-readable results and judges them against the project's policy. Only a mutant that made a test fail counts as detected |
-| `scripts/check_completion.py` | Keeps those results as evidence and judges them again for a completion claim |
+| `scripts/check_completion.py` | Keeps those results as evidence. For a completion claim it judges them and runs the tools again |
+| `scripts/safe_files.py` | Puts reports and installed files in place whole, without following links and without replacing what is not the framework's |
 
 Commands, policy and limits: [the integrations README](../02-testing-and-validation/integrations/README.md).
 

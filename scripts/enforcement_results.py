@@ -76,6 +76,8 @@ def load_profile(project):
         return None, [("E_PROFILE", f"{PROFILE} is refused: {exc}")]
     if not isinstance(profile, dict):
         return None, [("E_PROFILE", f"{PROFILE} is not a JSON object")]
+    if found := safe_documents.profile_problems(profile):
+        return None, [("E_PROFILE", f"{PROFILE} is refused: {text}") for text in found]
     return profile, []
 
 
@@ -88,13 +90,7 @@ def load(project):
     checks = section.get("checks") if isinstance(section, dict) else None
     if not isinstance(checks, dict) or not all(isinstance(c, dict) for c in checks.values()):
         return None, [("E_PROFILE", "'enforcement' must have an object 'checks'")]
-    problems = exception_problems(section)
-    if not problems:
-        try:
-            safe_documents.check_types(profile, "profile")
-        except safe_documents.Refused as exc:
-            problems = [("E_PROFILE", f"{PROFILE} is refused: {exc}")]
-    return section, problems
+    return section, exception_problems(section)
 
 
 def exception_problems(section):

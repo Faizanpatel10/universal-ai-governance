@@ -29,6 +29,7 @@ import verify_phase2a as v2a  # noqa: E402
 import verify_phase2b as v2b  # noqa: E402
 import verify_phase3a as v3a  # noqa: E402
 import verify_phase3b as v3b  # noqa: E402
+from verify_phase4 import PHASE3B_MERGE  # noqa: E402
 
 
 def git(cwd, *args):
@@ -185,6 +186,10 @@ class RealCheckTests(unittest.TestCase):
         self.assertEqual(v3b.entry_problems("ENF-19", new, old, listed), ["ENF-19: not part of Phase 3B, but its entry changed since the Phase 3A merge"])
 
     def test_only_the_authorized_changes_of_earlier_files_are_accepted(self):
+        """On the files of the merge that the list describes. Phase 5 changed some of them later, as its audit asked."""
+        self.root = self.tmp / "merge"
+        git(self.tmp, "clone", "-q", "--no-checkout", str(ROOT), str(self.root))
+        git(self.root, "checkout", "-q", PHASE3B_MERGE)
         listed = v3b.authorized(self.root)
         self.assertEqual(v3b.file_problems(self.root, listed), [])
         lock, record = "01-ai-governance/integrations/upstreams.lock.json", "examples/integration-validation/service/records/containers-STOCK-1.json"

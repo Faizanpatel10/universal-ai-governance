@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Requirement traceability: every requirement traces to a task, a test and accepted evidence.
 
-    spec_trace.py check --project DIR [--json]
+    spec_trace.py check --project DIR [--json] [--cache DIR]
 
 The project's uag-profile.json selects one specification workflow. Its requirements and tasks
 are read from that workflow's own files:
@@ -17,7 +17,8 @@ are read from that workflow's own files:
 
 Each requirement then needs: a matching entry in requirements.json with required tests; each
 required test defined in the project and naming the requirement; and a claim in claims/ for it
-that scripts/check_completion.py accepts. A problem is reported with one of these codes:
+that scripts/check_completion.py accepts, which it does only after running the evidence again; the
+pinned tools for that are in --cache (or UAG_CACHE). A problem is reported with one of these codes:
 
   E_PROFILE            no valid profile, or no specification workflow selected
   E_NO_REQUIREMENTS    the workflow's files name no requirement
@@ -28,15 +29,25 @@ that scripts/check_completion.py accepts. A problem is reported with one of thes
   E_NO_TEST            no required test, or a required test that is not defined
   E_TEST_UNLINKED      a required test whose code does not name the requirement
   E_NO_EVIDENCE        no claim for it, or check_completion.py rejects the claim
+  E_BLOCKED            the evidence of its claim could not be run again
 
-Exit codes: 0 TRACED, 1 UNTRACED, 2 unusable arguments.
+Exit codes: 0 TRACED, 1 UNTRACED, 2 BLOCKED (nothing but E_BLOCKED was found) or unusable arguments.
 
 Limits: this checks that the links exist and that the evidence passes the completion gate. It
 does not judge whether a task or a test really covers its requirement. "Names the requirement"
 means the identifier appears in the task line or the test's code. Only unittest tests are found.
 """
+if __name__ == "__main__":  # before any other import, so that no file of a project is loaded: see secure_start.py
+    import os
+    import sys
+    sys.dont_write_bytecode = True  # a cache file would make a checkout unclean
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import secure_start
+    secure_start.isolate()
+
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -129,7 +140,7 @@ def claims(project):
     return found
 
 
-def trace(project):
+def trace(project, cache=None):
     """(workflow, {requirement: {...}}, problems)."""
     project = Path(project).resolve()
     workflow, problems = workflow_profile.check(project)
@@ -167,12 +178,12 @@ def trace(project):
                 problems.append(("E_TEST_UNLINKED", f"{requirement}: {test} does not name the requirement"))
         verdicts = []
         for path in found.get(requirement, []):
-            verdict, rejected, _ = check_completion.check(project, path)
+            verdict, rejected, _ = check_completion.check(project, path, cache)
             verdicts.append(verdict)
             if verdict == "ACCEPTED":
                 row["claim"] = path.relative_to(project).as_posix()
                 break
-            problems += [("E_NO_EVIDENCE", f"{requirement}: {path.name} rejected: {code} {detail}")
+            problems += [("E_BLOCKED" if verdict == "BLOCKED" else "E_NO_EVIDENCE", f"{requirement}: {path.name} {verdict.lower()}: {code} {detail}")
                          for code, detail in rejected]
         if not verdicts:
             problems.append(("E_NO_EVIDENCE", f"{requirement}: no claim in claims/"))
@@ -184,16 +195,17 @@ def main(argv=None):
     parser.add_argument("action", choices=("check",))
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--cache", default=os.environ.get("UAG_CACHE"), type=Path, help="the pinned tools, to run evidence again")
     args = parser.parse_args(argv)
     if not args.project.is_dir():
         print(f"UNUSABLE: {args.project} is not a directory", file=sys.stderr)
         return 2
     try:
-        workflow, table, problems = trace(args.project)
+        workflow, table, problems = trace(args.project, args.cache)
     except ValueError as exc:
         print(f"UNUSABLE: {exc}", file=sys.stderr)
         return 2
-    verdict = "UNTRACED" if problems else "TRACED"
+    verdict = "TRACED" if not problems else "BLOCKED" if all(code == "E_BLOCKED" for code, _ in problems) else "UNTRACED"
     if args.json:
         print(json.dumps({"verdict": verdict, "workflow": workflow, "requirements": table,
                           "problems": [{"code": c, "detail": d} for c, d in problems]}, indent=2))
@@ -203,7 +215,7 @@ def main(argv=None):
             print(f"  {requirement}: {row['tasks']} task(s), {len(row['tests'])} test(s), claim {row['claim']}")
         for code, detail in problems:
             print(f"  {code}: {detail}")
-    return 1 if problems else 0
+    return {"TRACED": 0, "UNTRACED": 1, "BLOCKED": 2}[verdict]
 
 
 if __name__ == "__main__":

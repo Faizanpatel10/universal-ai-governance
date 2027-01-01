@@ -255,6 +255,19 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual((caps.split()[1], others, uid), ("0" * 16, "0", "1000"))
         self.assertLess(int(processes), 8)
 
+    def test_the_node_of_this_computer_is_found_inside(self):
+        """Without it every claim that rests on Mocha is BLOCKED in CI. The program is a stand-in; it only says its name."""
+        with tempfile.TemporaryDirectory(dir=Path.home()) as home:
+            node = Path(home) / "bin/node"
+            node.parent.mkdir()
+            node.write_text("#!/bin/sh\necho the node of this computer\n")
+            node.chmod(0o755)
+            with mock.patch.dict("os.environ", PATH=f"{node.parent}:{os.environ['PATH']}"):
+                keep = ci.tools_for(mock.Mock(cache=None))
+            self.assertEqual(self.run_in("node", keep=keep), (0, "the node of this computer\n"))
+        with mock.patch("shutil.which", return_value=None):
+            self.assertEqual(ci.tools_for(mock.Mock(cache=None)), [ci.FRAMEWORK])
+
     def test_what_is_kept_is_read_only(self):
         with tempfile.TemporaryDirectory(dir=Path.home()) as kept:
             (Path(kept) / "tool").write_text("tool")

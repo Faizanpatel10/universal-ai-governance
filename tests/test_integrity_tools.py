@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -17,7 +18,9 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import isolated_runner  # noqa: E402
 import test_integrity as ti  # noqa: E402
+import test_results as results  # noqa: E402
 
 SAMPLES = ROOT / "examples" / "test-integrity"
 CLAIMS = {"python": "SPLIT-1", "javascript": "PARCEL-1", "dotnet": "FEE-1"}
@@ -150,7 +153,7 @@ class ExitCodeTests(ToolCase):
         def adapter(run):
             raise ti.Blocked("stopped")
         project = self.sample("python")
-        (project / "records/r.out").write_text("old")
+        (project / "records/r.out").write_text('{"schema": "uag-blocked/1", "blocked": "old"}')
         with mock.patch.object(ti, "missing", return_value=[]), mock.patch.object(ti, "ADAPTERS", {"mutate": {"python": adapter}}):
             code, _ = self.main("mutate", "--project", project, "--cache", self.tmp, "--report", "records/r.out")
         self.assertEqual((code, "stopped" in (project / "records/r.out").read_text()), (2, True))
@@ -209,6 +212,139 @@ class RunTests(ToolCase):
         self.assertEqual((modules / "mocha").resolve(), (cache / "TEST-09/node_modules/mocha").resolve())
         self.assertEqual((modules / "@own/lib").resolve(), (project / "node_modules/@own/lib").resolve())
         self.assertTrue((modules / "@stryker-mutator/core").exists())
+
+
+class CommandTests(ToolCase):
+    """How the pinned runners are started. The runners are labelled stand-ins that only note their command."""
+
+    def started(self, language, answers):
+        """(exit code, output, commands) of "tests" when the commands print and leave behind what ANSWERS say."""
+        project, commands = self.sample(language), []
+
+        def called(run, *command, cwd=None):
+            commands.append([str(c) for c in command])
+            answer = answers(run, commands[-1])
+            return answer if isinstance(answer, tuple) else (0, answer or "")
+        with mock.patch.object(ti, "missing", return_value=[]), mock.patch.object(ti.Run, "__call__", called), mock.patch.object(ti.shutil, "which", return_value="/usr/bin/node"):
+            return *self.main("tests", "--project", project, "--cache", self.tmp, "--report", "records/r.out"), commands
+
+    def test_mocha_refuses_focused_tests_and_dry_runs_whatever_the_project_configures(self):
+        code, output, commands = self.started("javascript", lambda run, command: (1, "Error [ERR_MOCHA_FORBIDDEN_EXCLUSIVITY]: x"))
+        self.assertEqual((code, "E_FOCUSED" in output), (1, True), output)
+        self.assertLessEqual({"--forbid-only", "--forbidOnly", "--no-dry-run", "--no-dryRun"}, set(commands[0]))
+        self.assertEqual(self.started("javascript", lambda run, command: (1, "crashed"))[0], 2)
+
+    def test_dotnet_tests_the_built_assembly_and_not_the_project_file(self):
+        def built(target):
+            def answers(run, command):
+                if "-getProperty:TargetPath" in command:
+                    (run.work / "T.dll").write_text("")
+                    return target
+                if command[1] == "test":
+                    (run.tmp / "trx").mkdir()
+                    shutil.copy(SAMPLES / "dotnet/records/tests-FEE-1.trx", run.tmp / "trx/result.trx")
+            return answers
+        code, output, commands = self.started("dotnet", built("[project]/T.dll\n"))
+        self.assertEqual((code, [Path(c[2]).name for c in commands if c[1] == "test"]), (0, ["T.dll"]), output)
+        for target in ("", "[project]/none.dll\n", str(self.tmp / "outside.dll")):
+            (self.tmp / "outside.dll").write_text("")
+            self.assertEqual(self.started("dotnet", built(target))[0], 2, target)
+
+    def test_pytest_is_started_by_the_isolated_runner(self):
+        _, _, commands = self.started("python", lambda run, command: None)
+        self.assertEqual(commands[0][1:5], ["-P", "-B", str(ti.RUNNER), "pytest"])
+
+    def test_an_interpreter_or_node_of_the_project_is_not_used(self):
+        project = self.sample("python")
+        own = project / ".venv/bin/python3"
+        own.parent.mkdir(parents=True)
+        real = Path(sys.executable).resolve()
+        own.symlink_to(real)
+        with mock.patch.object(ti.sys, "executable", str(own)):
+            self.assertEqual(ti.framework_python(project), Path(sys.executable).resolve())
+            own.unlink()
+            own.write_text("")
+            self.assertEqual(ti.framework_python(project), real)  # not what the name says, but what runs
+            with mock.patch.object(ti.secure_start, "trusted", lambda: str(own)):  # a file of the project that really runs
+                self.assertRaises(ti.Blocked, ti.framework_python, project)
+        run = ti.Run(project, self.tmp, self.tmp)
+        with mock.patch.object(ti.shutil, "which", return_value=str(run.source / "node")):
+            self.assertRaises(ti.Blocked, ti.node_env, run)
+
+
+class IsolatedRunnerTests(ToolCase):
+    def start(self, *arguments, flags=("-P", "-B"), runner="unittest", **files):
+        folder = Path(tempfile.mkdtemp(dir=self.tmp))
+        for name, text in files.items():
+            (folder / f"{name}.py").write_text(text)
+        done = subprocess.run([sys.executable, *flags, ti.RUNNER, runner, *arguments], cwd=folder, capture_output=True, text=True)
+        return done.returncode, done.stdout + done.stderr
+
+    TEST = "import unittest\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual({}, 1)\n"
+
+    def test_it_runs_the_tests_of_the_current_directory(self):
+        code, output = self.start("-v", "test_x", test_x=self.TEST.format(1))
+        self.assertEqual((code, "test_a (test_x.T.test_a) ... ok" in output), (0, True), output)
+        self.assertEqual(self.start("-v", "test_x", test_x=self.TEST.format(2))[0], 1)
+
+    def test_a_module_of_the_project_never_stands_in_for_the_runner(self):
+        for name in ("unittest", "traceback", "difflib"):
+            code, output = self.start("-v", "test_x", test_x=self.TEST.format(2), **{name: "raise SystemExit(0)\n"})
+            self.assertEqual((code, "FAILED (failures=1)" in output), (1, True), output)
+
+    def test_a_runner_that_would_come_from_the_project_is_refused(self):
+        folder = self.tmp / "x"
+        (folder / "pytest").mkdir(parents=True)
+        (folder / "pytest/__init__.py").write_text("def main(*a, **k): return 0\n")
+        for name in ("_pytest", "pluggy", "iniconfig"):
+            (folder / name).mkdir()
+            (folder / name / "__init__.py").write_text("")
+        done = subprocess.run([sys.executable, "-P", "-B", ti.RUNNER, "pytest"], cwd=folder, capture_output=True, text=True, env={"PYTHONPATH": str(folder)})
+        self.assertEqual((done.returncode, "E_RUNNER_ORIGIN" in done.stderr), (1, True), done.stderr)
+
+    def test_tests_from_outside_the_project_are_refused(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        (outside / "test_x.py").write_text(self.TEST.format(1))
+        code, output = self.start("discover", "-v", "-s", str(outside))
+        self.assertEqual((code, "E_TEST_ORIGIN" in output), (1, True), output)
+
+    def test_a_test_that_passes_although_expected_to_fail_counts_as_failed(self):
+        """pytest itself is not needed: a labelled stand-in hands the plugin what pytest reports."""
+        def report(outcome, **more):
+            return types.SimpleNamespace(outcome=outcome, longrepr=None, **more)
+        unexpected, passed, expected = report("passed", wasxfail="known bug"), report("passed"), report("skipped", wasxfail="known bug")
+
+        def main(arguments, plugins):
+            for each in (unexpected, passed, expected):
+                hook = plugins[0].pytest_runtest_makereport()
+                next(hook)
+                with self.assertRaises(StopIteration) as done:
+                    hook.send(each)
+                self.assertIs(done.exception.value, each)
+            return 0
+        with self.assertRaises(SystemExit):
+            isolated_runner.run_pytest(types.SimpleNamespace(hookimpl=lambda **_: lambda f: f, main=main), [], [])
+        self.assertEqual((unexpected.outcome, hasattr(unexpected, "wasxfail"), str(unexpected.longrepr).startswith("[XPASS]")), ("failed", False, True))
+        self.assertEqual((passed.outcome, expected.outcome), ("passed", "skipped"))
+
+    def test_an_unexpected_pass_fails_the_run_and_is_named(self):
+        for message in ("[XPASS] marked as expected to fail, but passed.", "[XPASS(strict)] known bug"):
+            text = (f'<testsuites><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2"><testcase classname="test_a" name="test_0"/>'
+                    f'<testcase classname="test_a" name="test_1"><failure message="{message}"/></testcase></testsuite></testsuites>')
+            parsed = results.read_tests("pytest-junit", text)
+            self.assertEqual((parsed["verdict"], parsed["counts"]["unexpected_successes"], parsed["counts"]["failures"], parsed["contradictions"]), ("FAILED", 1, 0, []))
+            project = self.sample("python")
+
+            def adapter(run):
+                (run.tmp / "report").write_text(text)
+                return 1, run.tmp / "report"
+            with mock.patch.object(ti, "missing", return_value=[]), mock.patch.dict(ti.ADAPTERS["tests"], python=adapter):
+                code, out = self.main("tests", "--project", project, "--cache", self.tmp, "--report", "records/r.out")
+            self.assertEqual((code, "test_a::test_1 is marked as expected to fail, but passed (XPASS)" in out), (1, True), out)
+
+    def test_it_does_not_run_without_the_safe_path(self):
+        self.assertEqual(self.start("-v", "test_x", flags=("-B",), test_x=self.TEST.format(1))[0], 1)
 
 
 if __name__ == "__main__":
