@@ -1,0 +1,37 @@
+{
+ "schema": "uag-documented-changes/1",
+ "note": "Written by the implementing agent. The files that Phase 6, release preparation, changed or added against 240b780, apart from the Markdown in docs/, README.md and the release report, with SHA-256 before and after; null where there was none. The owner started Phase 6 and approved committing it on 2027-01-01. Neither is an independent review. tests/test_phase5_changes.py refuses any other difference.",
+ "base": "240b780d9b1f26f6af973208274b2269911c2b8a",
+ "files": [
+  {
+   "path": "CHANGELOG.md",
+   "before": null,
+   "after": "1a58479071ab816f2a685f38eb1f036563aa7ed1c275b93b9ee46aa3c919d47f",
+   "reason": "Release documentation: what the first public preview holds and what is open"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "before": null,
+   "after": "f86d930255be9eaf6e50ad77d3cfd42fb4e91c48249ab53ee6548334f9b1ea17",
+   "reason": "Contribution guidelines: checks, the list of documented changes, protected files"
+  },
+  {
+   "path": "SECURITY.md",
+   "before": null,
+   "after": "5d9d74d5fbb4f29489b840c82fa31199faad4f4ef512560c153de077bb564139",
+   "reason": "Security policy: how to report, what counts, what is already known"
+  },
+  {
+   "path": "THIRD_PARTY_NOTICES.md",
+   "before": "69b310840cf5e2345399df2d79635803094c7f207aa46398860bc872456d2ca7",
+   "after": "18265a1c844722d4a3d55522869040fa5b481437d24094ac3b152b44e201bfdf",
+   "reason": "License review for the preview: declared licenses of four runtimes that were said to be unreviewed, the notices for the template parts in the samples, and what is still not reviewed"
+  },
+  {
+   "path": "verification/README.md",
+   "before": "4967574737e6cf8487dee70ee013bf7fb71a10f105e14b6082cc02771a63aef1",
+   "after": "821d05ac0775f6d9d8610906aed4d8723bbb6eb52f6bb66d873eebcc29beaa97",
+   "reason": "Names the Phase 6 files and that the guard now compares with 240b780"
+  }
+ ]
+}

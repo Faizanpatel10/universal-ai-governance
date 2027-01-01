@@ -2,9 +2,24 @@
 
 Universal AI Governance stays in a directory of its own. Your project gets a few small files: rules and instructions for coding agents, a profile that says which checks apply, and a launcher. Every file is plain text, visible in your version control, and can be taken out again.
 
-You need Linux on x86-64, Git and Python 3.11 or later. Your project must be a Git repository. The optional checks need more; see [Configure](#configure).
+## Requirements and supported platforms
 
-In the commands below, `~/universal-ai-governance` is where you cloned the framework. Use a full clone.
+**Supported: Linux on x86-64 with CPython 3.14.** macOS, Windows, ARM and other architectures are unverified; [what was tried](LIMITATIONS.md#platforms-and-versions).
+
+- **CPython 3.14 and Git.** Your project must be a Git repository. With Python 3.11 the rules and agent files set up, but the optional checks do not work.
+- **Network isolation** for the optional checks: util-linux `unshare`, iproute2's `ip`, and user namespaces open to ordinary programs. Ubuntu 24.04 closes them by default; this repository's CI opens them on its disposable machine with `sysctl kernel.apparmor_restrict_unprivileged_userns=0`, which on your computer is a system-wide security setting and your decision. Docker's default settings refuse them too.
+  - Without isolation, `enforcement`, `supply-chain` and AI evaluation are `BLOCKED`. The message names `unshare` only, also when `ip` is what is missing.
+  - **`testing`, API and browser runs go on with the network open.** `verify` does not show it; only their reports say `not isolated`.
+  - Container tests are never isolated.
+- **Per check:** Node.js 24 for JavaScript, TypeScript and the npm-based tools, the .NET SDK for C#, Docker for container tests.
+
+In the commands below, `~/universal-ai-governance` is where you cloned the framework. Use a full clone, and keep it: your project runs the framework from there.
+
+```sh
+git clone https://github.com/Faizanpatel10/universal-ai-governance ~/universal-ai-governance
+```
+
+This is a public preview. Read [the known limitations](LIMITATIONS.md) before you rely on it. [Examples](EXAMPLES.md) shows a whole run with its output.
 
 ## Install
 
@@ -50,15 +65,15 @@ python3 -I -S ~/universal-ai-governance/scripts/uag.py install --merge --agents 
 
 ## Configure
 
-`uag-profile.json` decides. `python3 -I -S governance/uag.py check` says whether it is valid, and reports a misspelt setting, with its place, instead of ignoring it. An existing profile is checked before anything is installed.
+`uag-profile.json` decides. `python3 -I -S governance/uag.py check` says whether it is valid, and reports a misspelt setting, with its place, instead of ignoring it. An existing profile is checked before anything is installed. Every setting is listed in [Configuration](CONFIGURATION.md).
 
 | Check | Section | What runs | Also needed | Download, about |
 |---|---|---|---|---|
-| `testing` | `testing` | your tests in Python, JavaScript, TypeScript or C#, on a copy without network | Node.js 24 for JavaScript and TypeScript | 40 to 800 MB per language |
-| `enforcement` | `enforcement` | Semgrep, Gitleaks and policies | util-linux `unshare` | 500 MB |
-| `supply-chain` | `supply_chain` | Trivy on lock files and configuration files | util-linux `unshare` | 2 GB, mostly the vulnerability database |
+| `testing` | `testing` | your tests in Python, JavaScript, TypeScript or C#, on a copy | Node.js 24 for JavaScript and TypeScript | 40 to 800 MB per language |
+| `enforcement` | `enforcement` | Semgrep, Gitleaks and policies | [network isolation](#requirements-and-supported-platforms) | 500 MB |
+| `supply-chain` | `supply_chain` | Trivy on lock files and configuration files | [network isolation](#requirements-and-supported-platforms) | 2 GB, mostly the vulnerability database |
 
-Tests must run with pytest, Mocha or `dotnet test`; no other test runner is supported. They run offline, so your dependencies must be there already: Python packages in `.venv`, JavaScript packages in `node_modules`, NuGet packages on disk with a `packages.lock.json`. If your tests need something else, leave `testing` out. `check_completion` can keep the output of another command as an observation, but only `python3 -m unittest` and the framework's own tools can support a claim.
+Tests must run with pytest, Mocha or `dotnet test`; no other test runner is supported. They are run offline where [isolation](#requirements-and-supported-platforms) works, and nothing is installed for them, so your dependencies must be there already: Python packages in `.venv`, JavaScript packages in `node_modules`, NuGet packages on disk with a `packages.lock.json`. If your tests need something else, leave `testing` out. `check_completion` can keep the output of another command as an observation, but only `python3 -m unittest` and the framework's own tools can support a claim.
 
 The check passes only if at least one test passed and none was skipped or is expected to fail. A pytest test marked `xfail` that passes fails the check too, also with `strict=False`: remove the mark once the test passes. Every test that `requirements.json` lists in `required_tests` must have been executed and passed: one that is missing, removed, deselected or hidden by Mocha's `.only` fails it. A .NET test project is built and its assembly tested, so run settings and filters in the project file have no effect. An optional test may be skipped if `requirements.json` names it with a reason in `allowed_skips`.
 
@@ -80,7 +95,16 @@ python3 -I -S governance/uag.py verify --only tests enforcement     # the others
 python3 -I -S governance/uag.py run check_completion check claims/R-1.json   # one tool on this project
 ```
 
-The commit hook is separate and off. Nothing installs it unless you run `local_hook install` yourself. In `.git/uag` it replaces and removes only its own two files.
+The commit hook is separate and off. Nothing installs it unless you run `local_hook install` yourself. It needs the `enforcement` check and one more tool, pre-commit, which `governance/uag.py fetch` does not download:
+
+```sh
+python3 -I -S ~/universal-ai-governance/scripts/upstreams.py fetch ENF-14 --cache ~/.cache/universal-ai-governance/upstreams
+python3 -I -S governance/uag.py run local_hook install
+python3 -I -S governance/uag.py run local_hook status
+python3 -I -S governance/uag.py run local_hook remove
+```
+
+In `.git/uag` it replaces and removes only its own two files. If you use another cache, give the same one to `fetch`.
 
 ### Start it with `-I -S`
 
@@ -153,7 +177,8 @@ This removes generated files, takes the marked blocks out of merged files, and g
 
 - files you wrote or edited, such as `governance/instructions/project.md`, a changed `uag-profile.json`, and your `claims/` and `records/`. They are listed as `KEPT`;
 - `.git/uag-previous/`, the copy that makes `rollback` possible. It is not part of your project's files, and you may delete it;
-- the downloaded tools in `~/.cache/universal-ai-governance/`, which all your projects share.
+- the downloaded tools in `~/.cache/universal-ai-governance/`, which all your projects share;
+- `~/.cache/pre-commit`, if the commit hook ever ran. pre-commit creates it.
 
 If the commit hook is installed, uninstalling is refused until you remove the hook.
 
@@ -174,3 +199,5 @@ python3 -I -S ~/universal-ai-governance/scripts/uag.py command remove --bin ~/.l
 - **The rules are instructions.** That an agent loads them does not mean that it follows them.
 - **Not verified:** macOS, Windows, other processors, monorepos with several setups, and any real project. The recorded runs use small samples. Of the agents only Claude Code was started; the files for the others follow their vendors' documentation.
 - Passing checks do not prove that software is correct.
+
+The full list, with the review status of the framework itself: [Known limitations](LIMITATIONS.md).
