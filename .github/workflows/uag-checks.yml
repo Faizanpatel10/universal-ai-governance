@@ -1,4 +1,5 @@
 # The required checks and the final gate, for any project that has a governance/ci-policy.json.
+# Temporary comment: tests that the verdict refuses a changed protected file. Not to be merged.
 #
 # Three checkouts, which never mix:
 #   framework  the programs that judge, from a trusted revision
