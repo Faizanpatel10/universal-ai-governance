@@ -19,7 +19,9 @@
 | `evidence/remediation-2026-12-30/record.json`, `registry/` | The checks repeated after the dependency remediation of that day, and evidence for GOV-06 and TEST-12 after their changes. Written by `scripts/verify_remediation.py` |
 | `evidence/phase-4/record.json`, `logs/` | The same for Phase 4, which integrates no upstream |
 | `phase-5-remediation.md` | Written by the implementing agent: what was changed for each finding of the Phase 5 audit, and what is left |
-| `phase-5-changes.json` | Every file that differs from the Phase 4 merge apart from prose, with its hash before and after and the reason. `tests/test_phase5_changes.py` refuses any other difference |
+| `phase-5-changes.json` | Every file, apart from prose, that the Phase 5 remediation changed against the Phase 4 merge, with its hash before and after and the reason. Kept as it was |
+| `phase-6-changes.json` | Every file that differs from `240b780`, the merge that closed out Phase 5, apart from `docs/`, `README.md` and the release report, with the same fields. `tests/test_phase5_changes.py` refuses any other difference |
+| `phase-6-release.md` | Written by the implementing agent: the checks of the first public preview, criterion by criterion, and what is open |
 | `phase-1-assessment.md` | Written by the implementing agent: Phase 1 against the 15 roadmap criteria, and the owner's manual check |
 | `phase-2-assessment.md` | Written by the implementing agent: Phase 2 against the five roadmap criteria |
 | `phase-3-assessment.md` | Written by the implementing agent: Phase 3 against the five roadmap criteria |
@@ -102,6 +104,13 @@ The best result today is 3, with the verdict `PARTIAL`, because P1A-AC19 is a ma
 - `tests/test_audit_regressions.py` has one class per finding and uses only what the audited commit has too. Copied into a checkout of `ea7bd16` it fails there, apart from its positive controls.
 - **The Phase 4 verifier is not run on this branch.** It requires that the controls of earlier phases are unchanged, and the audit asked for changes to them. Verifiers, criteria and recorded evidence are as they were; the Phase 4 evidence is checked in a clean clone of its merge.
 - **Phase 3B's file rule is tested on its own merge.** One test in `tests/test_verify_phase3b.py` now uses a copy that holds exactly that merge, with every assertion unchanged, as Phases 3A and 3B did with the tests before them.
+
+## Phase 6
+
+Release preparation has no verifier and no evidence record of its own. [`phase-6-release.md`](phase-6-release.md) is the implementing agent's report, with the commands and their results; it is not an independent verification.
+
+- The test of documented changes keeps its file name and moved its baseline from the Phase 4 merge `ea7bd16` to `240b780`, which holds the remediation and its list. The Phase 5 list is now compared like every other file.
+- The records of Phases 0 to 4 are unchanged and describe their own merges.
 
 ## Completion claims
 

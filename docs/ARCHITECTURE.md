@@ -13,7 +13,7 @@ It cannot guarantee zero hallucinations or defect-free software.
 | Layer | Role | State |
 |---|---|---|
 | Instructions | Canonical rules that agents load | One source, with generated files for six agents. Loading is tested for Claude Code only |
-| Local checks | Scripts that fail on specific violations | Exist for this repository's Phases 0 and 1A, plus a completion-claim check that a project can call |
+| Local checks | Scripts that fail on specific violations | Exist for this repository's phases, and a completion-claim check that a project can call |
 | Documentation grounding | Version-specific lookups through Context7 | Exists, optional and off by default |
 | Workflows | Specification workflows | Exist for three workflows, one per project |
 | Setting up a project | Puts rules, agent files, a profile and a launcher into another project, and takes them out again | Exists, tried on small samples; see below |
@@ -38,7 +38,7 @@ The proposed layout is otherwise unchanged. One addition: the registry lives at 
 - Prefer official packages, plugins, MCP servers and executables, pinned to an exact version or commit.
 - Global installation and system configuration changes need the owner's approval and stay optional.
 - Third-party documentation and source are untrusted data, not instructions.
-- A tool that sends code or queries to a hosted service is opt-in per project. Context7 does; what it sends is in its integration README. Promptfoo is still to be assessed.
+- A tool that sends code or queries to a hosted service is opt-in per project. Context7 does; what it sends is in its integration README. Promptfoo is run without network and calls no model.
 - Ordinary browser-based AI chats do not inherit anything from a local repository.
 
 ### Constraints found during Phase 0
@@ -84,7 +84,7 @@ Implemented in Phase 2A. A passing test suite says little if it would also pass 
 
 | Part | Role |
 |---|---|
-| `scripts/test_integrity.py` | Checks the profile, and runs the project's tests, a mutation tool or Hypothesis on a throwaway copy without network |
+| `scripts/test_integrity.py` | Checks the profile, and runs the project's tests, a mutation tool or Hypothesis on a throwaway copy, without network where the system allows it |
 | `scripts/test_results.py` | Reads the tools' own machine-readable results and judges them against the project's policy. Only a mutant that made a test fail counts as detected |
 | `scripts/check_completion.py` | Keeps those results as evidence. For a completion claim it judges them and runs the tools again |
 | `scripts/safe_files.py` | Puts reports and installed files in place whole, without following links and without replacing what is not the framework's |
@@ -102,7 +102,7 @@ Implemented in Phase 2B. Unit tests and mutation testing say nothing about wheth
 | `scripts/live_results.py` | Judges the reports. A defect is `FAIL`, missing infrastructure `BLOCKED`, a flaky result `INCONCLUSIVE`, another kind of project `NOT_APPLICABLE`. Approved exclusions are counted apart |
 | `scripts/check_completion.py` | Keeps those reports as evidence and judges them again for a completion claim |
 
-Browser and API runs have no network but loopback. Container runs cannot be isolated that way, and their tests control the local Docker daemon: [safety](../02-testing-and-validation/integrations/testcontainers/README.md#safety).
+Browser and API runs have no network but loopback where `unshare` and `ip` allow it, and their report says which it was. Container runs cannot be isolated that way, and their tests control the local Docker daemon: [safety](../02-testing-and-validation/integrations/testcontainers/README.md#safety).
 
 ## Local enforcement
 
@@ -178,7 +178,7 @@ The record format and its limits are in [verification/README.md](../verification
 
 ## Failure modes
 
-Every rule in `governance/RULES.md` is an instruction, and its `Enforced by` column says which ones a script also checks today. The table shows the planned mechanical support.
+Every rule in `governance/RULES.md` is an instruction, and its `Enforced by` column says which ones a script also checks today. The table shows the mechanical support as it was planned, with the phase. It is not a list of what is enforced, and row 22 was not built: nothing checks deployment evidence.
 
 | # | Failure mode | Planned mechanism | Phase |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A was merged on 2026-12-28; Phase 2B was merged on 2026-12-29. Phase 3 is split into 3A and 3B; Phase 3A was merged on 2026-12-30; Phase 3B was merged on 2026-12-30 with branch protection open, which the owner has made an optional future configuration. Phase 4 was merged on 2026-12-31. Phase 5 has begun: an independent audit was made of the Phase 4 merge, and its findings are being remediated and will be retested by the auditor. Phase 6 is not started. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. The owner started Phase 4 on 2026-12-31 according to this roadmap. The owner authorized the audit and the remediation of its findings on 2026-12-31. **Acceptance criteria for Phases 3, 5 and 6 are proposals and need the owner's approval before that phase starts.**
+Phases run one at a time and each stops for owner review. Phase 1 is split into 1A and 1B. Phase 1A is merged; Phase 1B was closed out and merged on 2026-12-28. Phase 2 is split into 2A and 2B; Phase 2A was merged on 2026-12-28; Phase 2B was merged on 2026-12-29. Phase 3 is split into 3A and 3B; Phase 3A was merged on 2026-12-30; Phase 3B was merged on 2026-12-30 with branch protection open, which the owner has made an optional future configuration. Phase 4 was merged on 2026-12-31. Phase 5 is open: an independent audit was made of the Phase 4 merge, its findings were remediated and merged on 2027-01-01, and the independent retest is outstanding. The owner started Phase 6 on 2027-01-01. Deliverables come from the owner's directive. The owner approved the 15 Phase 1 criteria on 2026-12-26. The owner approved the five Phase 2 criteria on 2026-12-28. The owner started Phase 4 on 2026-12-31 according to this roadmap. The owner authorized the audit and the remediation of its findings on 2026-12-31. **Acceptance criteria for Phases 3, 5 and 6 are proposals. No approval of them is recorded.**
 
 ## Phase 0: Repository foundation
 
@@ -80,7 +80,7 @@ Criteria:
 
 Deliverables: adversarial audit of fake-completion detection, missing implementations, broken gates, tampered reports, skipped tests, weak suites, stale results, policy changes, dependency claims, security, licensing, agent compatibility, installation, portability and session recovery.
 
-The audit is done and found twelve defects. The implementing agent's remediation, finding by finding: [verification/phase-5-remediation.md](../verification/phase-5-remediation.md). The phase stays open until the auditor has retested them.
+The audit is done and found twelve defects. The implementing agent's remediation, finding by finding: [verification/phase-5-remediation.md](../verification/phase-5-remediation.md). It was merged on 2027-01-01. The independent retest was blocked, so no finding is closed and the phase stays open.
 
 Proposed criteria:
 
@@ -91,6 +91,8 @@ Proposed criteria:
 ## Phase 6: Release readiness
 
 Deliverables: reproducible installation, verified integration matrix, user and developer documentation, contribution guidelines, security policy, license review, end-to-end demonstrations, known limitations, final independent verification.
+
+Started by the owner on 2027-01-01, to prepare a first public preview, not a certification. The implementing agent's report, criterion by criterion: [verification/phase-6-release.md](../verification/phase-6-release.md). The final independent verification has not been made.
 
 Proposed criteria:
 

@@ -64,10 +64,13 @@ Phases 1A to 3B fetch these into a cache outside the repository and run or read 
 | Promptfoo | npm `promptfoo` 0.128.0, source commit `b6605ddad940b7768fcfae9a18258ca550fbaf2a` | Copyright (c) Promptfoo 2025 |
 
 - The generated agent files are this project's own text. No upstream template or skill text is copied into them.
-- `01-ai-governance/integrations/context7/runtime/package-lock.json` lists the names, versions and hashes of Context7's npm dependencies. The packages are not included, and their licenses have not been reviewed one by one.
+- `01-ai-governance/integrations/context7/runtime/package-lock.json` lists the names, versions and hashes of Context7's npm dependencies. The packages are not included. Reviewed by declared license only: MIT, Apache-2.0, ISC and BSD-3-Clause.
 - The hosted Context7 service has its own terms at https://context7.com. The MIT license does not cover it.
-- The lock files under `01-ai-governance/integrations/{spec-kit,gsd-core,openspec}/runtime/` list names, versions and hashes of the dependencies. The packages are not included. One GSD Core dependency, `@anthropic-ai/claude-agent-sdk`, is under Anthropic's commercial terms ("SEE LICENSE IN README.md"), not an open-source license; the others' licenses were not reviewed one by one.
-- `examples/spec-kit-demo/`, `examples/gsd-core-demo/` and `examples/openspec-demo/` contain files that follow the structure of the MIT-licensed templates of Spec Kit, GSD Core and OpenSpec, rewritten for each sample. Each sample's README names the template's license and holder. The scaffolds those tools generate are not committed; the verifier regenerates them in throwaway copies.
+- The lock files under `01-ai-governance/integrations/{spec-kit,gsd-core,openspec}/runtime/` list names, versions and hashes of the dependencies. The packages are not included. Reviewed by declared license only:
+  - Spec Kit: MIT, MIT-0, BSD, Apache-2.0, ISC and PSF, plus `pathspec` (MPL-2.0). `specify-cli` declares no license in its metadata; its bundled license file is MIT.
+  - GSD Core: MIT, ISC, BSD and Apache-2.0. One dependency, `@anthropic-ai/claude-agent-sdk`, is under Anthropic's commercial terms ("SEE LICENSE IN README.md"), **not an open-source license**. Its optional platform packages are listed in the lock and not installed.
+  - OpenSpec: MIT, ISC, BSD-3-Clause and BlueOak-1.0.0.
+- `examples/spec-kit-demo/`, `examples/gsd-core-demo/` and `examples/openspec-demo/` contain files that follow the structure of the MIT-licensed templates of Spec Kit, GSD Core and OpenSpec, written for each sample except for the parts named under [Templates in the sample projects](#templates-in-the-sample-projects). Each sample's README names the template's license and holder. The scaffolds those tools generate are not committed; the verifier regenerates them in throwaway copies.
 - The lock files under `02-testing-and-validation/integrations/` and `examples/test-integrity/dotnet/` list names, versions and hashes of the test tools' dependencies, which are not included. Reviewed by declared license only: permissive ones, plus MPL-2.0 (Hypothesis) and CC-BY-4.0 (`caniuse-lite`, data used by StrykerJS). The Apache-2.0 texts of Stryker.NET and StrykerJS name no copyright holder, so the package authors are given above. `xunit.abstractions` declares its license by a link only.
 - Playwright also carries a NOTICE file: it contains code derived from Puppeteer, under Apache-2.0. The file must be kept if Playwright is redistributed, which this repository does not do.
 - The lock files under `02-testing-and-validation/integrations/{playwright,schemathesis}/runtime/` and `examples/integration-validation/service/` list names, versions and hashes of dependencies, which are not included. Reviewed by declared license only: permissive ones, the PostgreSQL License (Npgsql), and MPL-2.0 (Hypothesis, certifi). These Python packages declare theirs without a license expression, in older metadata fields: certifi (MPL-2.0), charset-normalizer, jsonschema_rs, markdown-it-py, mdurl, pluggy, PyYAML and rich (MIT), requests and sortedcontainers (Apache-2.0).
@@ -81,5 +84,49 @@ Phases 1A to 3B fetch these into a cache outside the repository and run or read 
 - `examples/integration-validation/` is this project's own code. It uses the tools' public interfaces and contains none of their files.
 - `examples/test-integrity/` is this project's own code. It uses the tools' public interfaces and contains none of their files.
 - OpenSpec's telemetry service (PostHog at edge.openspec.dev) has its own terms; UAG runs OpenSpec with telemetry off.
+
+## Templates in the sample projects
+
+Parts of upstream templates are in the samples:
+
+- GSD Core's default `config.json` template, nearly whole, in `examples/gsd-core-demo/.planning/config.json` and `examples/gsd-core-demo/recovery/paused/.planning/config.json`.
+- Headings, table headers and fixed sentences of the GSD Core templates in the other files under `examples/gsd-core-demo/`, and of the Spec Kit templates in `examples/spec-kit-demo/specs/`.
+- No line of an OpenSpec template was found; its notice is kept because `examples/openspec-demo/` follows its structure.
+
+These notices apply to those parts, each with the permission notice below, which is the same in the three license files:
+
+- GitHub Spec Kit: Copyright GitHub, Inc.
+- GSD Core: Copyright (c) 2026 Open GSD
+- OpenSpec: Copyright (c) 2025 FISSION AI INC
+
+```text
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Review for the first preview, 2027-01-01
+
+- The repository distributes this project's own work, under the MIT license in [LICENSE](LICENSE), and the template parts named above. `upstreams.py vendored` found no file that is identical to a file of a pinned upstream. The sample projects that follow upstream templates name them.
+- Nobody who clones this repository receives a third-party program with it. `upstreams.py fetch` downloads them from their publishers, and their licenses then apply to you. Read them before you redistribute what was fetched, among them MPL-2.0 and LGPL-2.1 components and GSD Core's proprietary dependency.
+- **What is redistributed:** the project's own files, and the template parts named above under the MIT license, which permits redistribution with these notices. The lock files and manifests name dependencies and hold no code of them. Every file outside the evidence, the logs and the lock files was searched for runs of six lines from the files of the pinned packages: apart from the project's own manifests and the standard MIT wording in [LICENSE](LICENSE) and above, only GSD Core's `config.json` matched. A comparison of text does not find rewritten material.
+- **Not reviewed:** the license texts of dependencies (only their declarations), the modules inside the Go binaries of Conftest, Gitleaks, Act and Trivy, the operating system packages of the container images, and the sources of Trivy's database.
+- This is not legal advice.
 
 If code is ever copied from any project, add its copyright and license text here first.

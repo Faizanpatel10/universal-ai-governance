@@ -4,6 +4,8 @@ Last updated 2027-01-01. This file is a summary. Source code, Git history and ev
 
 ## Current phase
 
+Phase 6, release preparation: **started by the owner on 2027-01-01, committed on the branch `phase-6/release-preparation` with the owner's approval on 2027-01-01; not pushed, merged, tagged or published.** It prepares a first public preview, `0.1.0-preview.1`, not a certification. `git log` shows the commit. What was done and checked, and what is open: `verification/phase-6-release.md`.
+
 Phase 5, independent audit: **remediation merged into `main` on 2027-01-01 (pull request 13); final independent closure outstanding, so the phase stays open.** On 2026-12-31 an independent auditor examined the Phase 4 merge and reported twelve findings: five High (H1 to H5), six Medium (M1 to M6) and one Low (L1). The owner authorized their remediation the same day, on the branch `phase-5/audit-remediation`, created from that merge. Cause, change, tests, output and limits of each: `verification/phase-5-remediation.md`. The implementing agent's own retest found H3, H4 and M2 still open after the first round; the owner authorized the correction of these three the same day, and the second round made it. The agent calls no finding closed; the auditor retests.
 
 **Final independent closure is outstanding.** On 2026-12-31 the owner reported that Codex blocked the independent security retest. No verdict of that retest is recorded, so none of the twelve findings is closed, and the remediation has had no independent review. The merge closes nothing. What was verified before and after it: `verification/phase-5-remediation.md`, "Merge and post-merge verification".
@@ -14,6 +16,7 @@ Phase 4, universal integration, is complete and merged. It lets other projects u
 
 Phases 0 to 4 and the remediation of Phase 5 are merged into `main` and on the official remote:
 
+- The record of the Phase 5 merge was committed as `92c139d`, pushed and merged on 2027-01-01 as `240b780d9b1f26f6af973208274b2269911c2b8a` (pull request 14). All checks, the gate and `uag/verdict` passed at GitHub (run 53125829532); the two runtime checks were `LOCAL_ONLY`, `NOT_RUN`. The branch is kept.
 - The remediation of Phase 5 was committed as `09f84ea` and `bae4afe`, pushed and merged on 2027-01-01 as `8bda044b1989c0c70a2808ab6ffcbdf64f0183b8` (pull request 13). The branch `phase-5/audit-remediation` is kept.
 - Phase 4 was committed as `ea0174a`, `242fef9` and `bbcad8d`, pushed and merged on 2026-12-31 as `ea7bd16b16825c952a6f06e279470c0da2286ed5` (pull request 12).
 - Phase 3B was committed as `b445fd3`, `6022acb`, `440f899` and `d8027e1`, pushed and merged on 2026-12-30 as `8908bc1d48a0f5da03deed54bd9e73f22a95f630` (pull request 7), with the verdict `PARTIAL`. The correction of the verdict was committed as `18a5c0c` and `4f13e5b` and merged by the owner the same day as `e3f7a375023e04d3c0373a4c7719fbb1111cb950` (pull request 10). The record of P3B-AC16 was committed as `f7cd2f5` and `7c572e4` and merged on 2026-12-31 as `e10cfd972d0d2b6c376a439683939cf5e9ca0127` (pull request 11).
@@ -22,7 +25,7 @@ Phases 0 to 4 and the remediation of Phase 5 are merged into `main` and on the o
 - Phase 2A was committed as `6daa44e`, pushed and merged on 2026-12-28 as `1f4c11416b773b83fbad04f1f7dd12e7751c5519` (pull request 4).
 - Phase 1B was merged on 2026-12-28 as `b245f1b73cc9240a49bcc8406fef6225ae592176` (pull request 3). Phase 1 is closed out by the owner's decision of that day, with the machine verdict `PARTIAL` (P1B-AC28 is manual) and one accepted exception to roadmap criterion 12; it is not a full PASS.
 
-Phase 6 is **not authorized**. In Phase 5 only the audit and the remediation of its findings are authorized.
+Phase 5 stays open beside Phase 6: its independent closure is outstanding.
 
 ## Approved decisions
 
@@ -60,6 +63,8 @@ Phase 6 is **not authorized**. In Phase 5 only the audit and the remediation of 
 - 2027-01-01, Phase 5: the owner authorized the correction of how the workflows start the programs, on the same branch and pull request: compatible with `main` and with the remediation, no weaker isolation, no unwanted bytecode files, then commit and push. The independent-review limitation stays documented. Merging and Phase 6 stay not allowed.
 - 2027-01-01, Phase 5, later: the owner, reporting their review of the protected changes, had the agent merge pull request 13 with a merge commit, keep the branch, and verify the merged commit at GitHub and with the local runtime checks. No CI verdict was to be overridden and nothing presented as independent certification. P3B-AC17 stays deferred and independent closure outstanding.
 - 2027-01-01, Phase 5, then: the owner authorized the record of the merge: the branch `phase-5/closeout-docs`, changes of this file and of the remediation report, a commit, a push, a pull request and the check of the new verdict workflow. Not a merge, no change of an implementation file and not Phase 6.
+- 2027-01-01, Phase 6: the owner started it according to the roadmap, on `phase-6/release-preparation` from `240b780`: documentation for a first public preview, all 21 integrations kept in this repository, how to add one, licensing and release documents, outdated state statements, the change guard tied to the authorized baseline without weakening it, checks from a clean project and the release-candidate checks with the local runtime ones, and all limitations. No new tools, infrastructure, features or unnecessary audits. No commit, push, merge, tag or publication until the owner has reviewed the final report. No separate approval of the four proposed Phase 6 criteria in `docs/ROADMAP.md` is recorded.
+- 2027-01-01, Phase 6, then: the owner approved committing on the branch. With it: the criterion statuses stay as they are; Python 3.14, network isolation and supported platforms are documented; the licensing of the included files and templates is confirmed; independent verification and P3B-AC17 stay outstanding; the hosted Context7 verification is deferred for this preview. No push, merge, tag or publication.
 - From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
@@ -103,6 +108,16 @@ See the evidence records. What exists:
 - **Other projects (Phase 4):** `scripts/uag.py` sets up, checks, upgrades, rolls back and removes the framework in another project; `scripts/installer.py` does the work; `scripts/project_launcher.py` is copied there as `governance/uag.py`. `scripts/agent_instructions.py` can now write the files of chosen agents only. `scripts/fault_inject.py --since COMMIT` injects only the faults whose files or tests changed. `scripts/verify_phase4.py` runs the criteria. No upstream and no dependency was added.
 
 In the registry these twenty-one are `INTEGRATED` with verification `NOT_RUN`. None is `VERIFIED`: that is a separate owner decision.
+
+## Findings recorded in Phase 6
+
+- The commit hook of another project was `BLOCKED` after following the guide: `governance/uag.py fetch` does not download pre-commit, and the guide did not say so. The guide says so now. No program was changed.
+- A hook that has run leaves `~/.cache/pre-commit` behind after removal. The guide lists it now.
+- On Python 3.11, seen in a clean container on 2027-01-01, `uag.py fetch` stops with `unrecognized arguments` and the Python-based tools do not install. The documents now require CPython 3.14 for the checks. The argument error has a one-line fix in `scripts/uag.py` that was not made; it is the owner's decision.
+- iproute2's `ip` is needed besides `unshare` and was not documented. Without it `enforcement` is `BLOCKED` and test, API and browser runs continue with the network open, recorded as `not isolated`. Documented; no program changed.
+- Private vulnerability reporting is not switched on for the repository (read from GitHub on 2027-01-01). `SECURITY.md` is written for both states; switching it on is the owner's step before publishing.
+- The new verdict was seen to refuse once at GitHub: pull request 15, a disposable test that changed a protected file, closed unmerged (2027-01-01, run 53126679418, verdict run 53126967899). `tests` failed on the change guard, and `uag/verdict` was `failure`, both for the failed tests (`E_CHECK_FAILED`) and for the unapproved workflow change (`E_PROTECTED_CHANGE`, `E_WORKFLOW_CHANGED`). With two reasons to refuse, it does not show either alone.
+- Licensing: the samples hold GSD Core's default `config.json` template and headings of Spec Kit and GSD Core templates, and the notice text that their MIT license asks for was missing. Added to `THIRD_PARTY_NOTICES.md`.
 
 ## Findings recorded in Phase 5
 
@@ -227,13 +242,13 @@ In the registry these twenty-one are `INTEGRATED` with verification `NOT_RUN`. N
 
 ## Review so far
 
-Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI, examined the Phase 4 merge with all phases in it; its findings are above. The remediation of those findings has had no independent review: Codex's retest of it was blocked. Before that, Phases 1A to 4 had no independent review: their checks, criteria and sample projects were written by the agent that wrote the code. The generative steps of the three workflows were carried out once by that agent. No human review of the content is recorded.
+Phase 6 has had no independent review. Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI, examined the Phase 4 merge with all phases in it; its findings are above. The remediation of those findings has had no independent review: Codex's retest of it was blocked. Before that, Phases 1A to 4 had no independent review: their checks, criteria and sample projects were written by the agent that wrote the code. The generative steps of the three workflows were carried out once by that agent. No human review of the content is recorded.
 
 ## Outstanding gaps
 
 - **Final independent closure of the Phase 5 audit is outstanding,** see above. The agent's own last read-only review found no open finding where the operating system, the interpreter and the framework's installation are trusted and the project's content is not. It is the implementer's review and closes nothing.
-- **At GitHub the new programs have not been seen refusing anything.** In the run of 53123967859 the merged commit judged itself. The new verdict workflow runs for pull requests only, first for the one that records the merge; its result is there. That either refuses a bad change is shown by tests with a stand-in only.
-- The auditor's third release condition, a hosted Context7 lookup, has not been run. It needs the owner's approval.
+- **At GitHub the refusal of the new programs has been seen once only,** on the disposable pull request 15, see above. Beyond that, that they refuse a bad change is shown by tests with a stand-in.
+- The auditor's third release condition, a hosted Context7 lookup, has not been run. The owner deferred it for the first preview on 2027-01-01.
 - **Phase 4 was tried on small samples only,** never on a real project, and not on macOS, Windows or another processor. Several setups in one repository are not supported.
 - **Tests of other projects** run only with pytest, Mocha or `dotnet test`, offline, with the dependencies already on disk.
 - There are no CI templates for other projects. The verdict workflow expects the framework in the same repository.
@@ -252,7 +267,7 @@ Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI
 - The completion check reads `unittest` output and the result formats of the Phase 2 tools. It accepts a claim only after running everything it cites again; what cannot run is `BLOCKED`. The failing run of a `red_green` requirement stays a record that nothing can repeat. The tests are the project's own and run in the runner's process: whoever writes them decides what they show, and could make them report a false result. `enforce.py`, and the statuses that `ai_evaluation.py` compares, still go by the records. `spec_trace.py` checks that links exist, not that a test really covers its requirement.
 - Roadmap criterion 12 stays Partial: under the UAG configuration GSD Core's update check still runs, accepted by the owner as an exception until GSD Core is upgraded. Running any tool directly is outside UAG's enforcement boundary; there OpenSpec's default sends telemetry.
 - Dependency licenses were reviewed from each package's declared license, not by reading every license text. The exceptions found are the Claude Agent SDK (proprietary) and `pathspec` (MPL-2.0); see `verification/phase-1-assessment.md`.
-- The reusable workflow was never tried in another repository, nor an owner's review that opens the gate. The verdict ran at GitHub for pull requests 8, 9 and 13 in its earlier form. Its Phase 5 form runs first for the pull request that records the merge; see there.
+- The reusable workflow was never tried in another repository, nor an owner's review that opens the gate. The verdict ran at GitHub for pull requests 8, 9 and 13 in its earlier form, and for 14 and 15 in its Phase 5 form.
 - Container and browser tests are not part of CI; `governance/ci-policy.json` says why. For the two samples whose claims rest on them, `examples/integration-validation/service` and `web`, CI checks settings, traceability and records, and reports the runtime check as `LOCAL_ONLY`, `NOT_RUN`. `ci.py runtime` runs them before a release; nothing enforces that step, and a record can be made by hand.
 - Trivy has no opinion on Chromium, Semgrep's compiled core and the .NET SDK. They are unassessed, not clean.
 - Only the platform named in the evidence records has been tested: Linux x86-64, CPython 3.14, Node 24. The Spec Kit lock holds wheels for that platform only.
@@ -266,6 +281,7 @@ Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI
 
 - `enforcement` failed once at GitHub without a finding, see the entry on Semgrep above. If the status becomes required, such a failure blocks a good pull request until the job is repeated.
 - For Phase 5: the independent retest, which Codex blocked. The phase stays open until then.
+- For Phase 6: the independent retest is also what the proposed criterion 4, "no blocking finding is open, and the owner signs off", waits for.
 
 ## Git
 
@@ -281,11 +297,13 @@ Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI
 - Last Phase 3B merge on `main`, where Phase 4 starts: `e10cfd972d0d2b6c376a439683939cf5e9ca0127`
 - Phase 4 merge on `main`, where Phase 5 starts: `ea7bd16b16825c952a6f06e279470c0da2286ed5`
 - Phase 5 remediation merge on `main`: `8bda044b1989c0c70a2808ab6ffcbdf64f0183b8`
-- Working branch: `phase-5/closeout-docs`, from that merge. `git log` and `git ls-remote origin` show the current state.
+- Phase 5 close-out merge on `main`, where Phase 6 starts: `240b780d9b1f26f6af973208274b2269911c2b8a`
+- Working branch: `phase-6/release-preparation`, from that merge. `git log` and `git ls-remote origin` show the current state.
 
 ## Verification evidence
 
-- Phase 5: no evidence record. `verification/phase-5-remediation.md` is the implementing agent's report, with commands and output; `tests/test_audit_regressions.py` and `tests/test_retest_regressions.py` repeat the findings. `verification/phase-5-changes.json` lists every changed file with its hash; `tests/test_phase5_changes.py` refuses any other change. After the merge, on 2027-01-01, `ci.py runtime`, `enforce.py run` and `supply_chain.py run` passed locally on `8bda044`, and GitHub ran it twice, see above. That is the implementing agent's report, not an evidence record.
+- Phase 6: no evidence record. `verification/phase-6-release.md` is the implementing agent's report. `verification/phase-6-changes.json` lists the changed files apart from `docs/`, `README.md` and the report; `tests/test_phase5_changes.py` refuses any other change against `240b780`.
+- Phase 5: no evidence record. `verification/phase-5-remediation.md` is the implementing agent's report, with commands and output; `tests/test_audit_regressions.py` and `tests/test_retest_regressions.py` repeat the findings. `verification/phase-5-changes.json` lists every file that the remediation changed, with its hash. After the merge, on 2027-01-01, `ci.py runtime`, `enforce.py run` and `supply_chain.py run` passed locally on `8bda044`, and GitHub ran it twice, see above. That is the implementing agent's report, not an evidence record.
 - Phase 4: `verification/evidence/phase-4/record.json`. It describes the Phase 4 merge and is checked with `python3 scripts/verify_phase4.py --check` in a clean clone of it.
 - Remediation of 2026-12-30: `verification/evidence/remediation-2026-12-30/record.json`, the affected checks of Phases 1B, 2A, 2B and 3B only. It replaces no phase record.
 - Phase 3B: `verification/evidence/phase-3b/record.json`. It describes the last Phase 3B merge and is checked in a clean clone of it, where exit 3 means current with branch protection open.
@@ -298,11 +316,11 @@ Two AI reviews covered Phase 0. On 2026-12-31 an independent auditor, another AI
 
 ## Next steps
 
-1. Obtain the independent retest of H1 to H5, M1 to M6 and L1 by an auditor other than the implementer, on `main` at `8bda044`. Codex's was blocked. Findings that stay open are corrected before anything else; a correction of any file needs an updated entry in `verification/phase-5-changes.json`.
+1. The owner decides whether the preview may be published with its open criteria, and about the four proposed Phase 6 criteria (`verification/phase-6-release.md`).
+2. To release, as `docs/RELEASING.md` describes, each step with the owner's approval: push and pull request, after `python3 -I -S scripts/ci.py runtime` printed `PASS` for exactly that commit; after the merge, the runtime checks again on the merged commit; switch on private vulnerability reporting; tag `v0.1.0-preview.1` and publish it as a pre-release.
+3. Obtain the independent retest of H1 to H5, M1 to M6 and L1 by an auditor other than the implementer. Codex's was blocked. Findings that stay open are corrected before anything else; a correction of any file needs an updated entry in `verification/phase-6-changes.json`.
    No review of the adapted tests is recorded.
-2. If Semgrep's engine ends early at GitHub again, keep its exit code and error output in the result, without weakening the check.
-3. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
-4. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.
-5. Optional, at any time: activate branch protection as `03-independent-enforcement/ci/branch-protection.md` describes, then run `verify_phase3b.py` there. Pull requests 8 and 9 stay open and unmerged for that; the owner may close them.
-   Before any release `python3 -I -S scripts/ci.py runtime` must print `PASS` for exactly that commit, on a computer with Docker and the pinned browser. It did for `8bda044`; a later commit needs a run of its own.
-6. Phase 6 needs separate authorization. `tests/test_phase5_changes.py` still compares with the Phase 4 merge, so Phase 6 has to tie it to `8bda044` before it changes a file that is not prose.
+4. If Semgrep's engine ends early at GitHub again, keep its exit code and error output in the result, without weakening the check.
+5. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
+6. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.
+7. Optional, at any time: activate branch protection as `03-independent-enforcement/ci/branch-protection.md` describes, then run `verify_phase3b.py` there. Pull requests 8 and 9 stay open and unmerged for that; the owner may close them.
