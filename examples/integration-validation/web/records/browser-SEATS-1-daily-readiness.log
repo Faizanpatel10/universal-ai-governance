@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+[1/5] [chromium] › tests/seats.spec.mjs:14:1 › SEATS-1 the page shows how many seats are left
+[2/5] [chromium] › tests/seats.spec.mjs:21:1 › SEATS-1 a reservation is confirmed and lowers the number shown
+[3/5] [chromium] › tests/seats.spec.mjs:30:1 › SEATS-1 the form sends the seats and the server answers with what is left
+[4/5] [chromium] › tests/seats.spec.mjs:40:1 › SEATS-1 more seats than are left are refused
+[5/5] [chromium] › tests/seats.spec.mjs:49:1 › SEATS-1 the form closes when the last seat is taken
+  5 passed (27.1s)
+PASS browser: ran=5, passed=5, failed=0, skipped=0, excluded=0, browsers=['chromium']

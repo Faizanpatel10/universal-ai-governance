@@ -7,6 +7,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -375,6 +376,48 @@ class DetectTests(Case):
             code, out = self.uag("install", "--checks", check, "--write", project=project)
             self.assertEqual((code, f"nothing to check for {check}" in out, (project / "AGENTS.md").exists()), (1, True, False), out)
 
+    def test_mixed_layout_lists_candidates_without_promising_runner_support(self):
+        project = self.new_project({"api/pyproject.toml": "", "api/main.py": "",
+                                    "web/package.json": "{}", "web/src/main.js": "",
+                                    "client/Client.csproj": "<Project/>", "client/Main.cs": "",
+                                    ".gitignore": "generated/\n", "generated/package.json": "{}",
+                                    "web/node_modules/dep/package.json": "{}"}, "mixed")
+        before = snapshot(project)
+        found = installer.detect(project)
+        self.assertEqual(set(found["components"]), {"api", "web", "client"})
+        for root, marker in (("api", "api/pyproject.toml"), ("web", "web/package.json"), ("client", "client/Client.csproj")):
+            self.assertEqual([m["marker"] for m in found["components"][root]], [marker])
+        code, out = self.uag("detect", project=project)
+        self.assertEqual(code, 0, out)
+        for root in found["components"]:
+            self.assertIn(f"Component candidate {root}:", out)
+        self.assertIn("Detection does not establish runner compatibility or monorepo support", out)
+        self.assertEqual(snapshot(project), before)
+
+    def test_components_have_their_own_folder_kind_and_markers(self):
+        project = self.new_project({"services/api/pyproject.toml": "", "services/api/requirements.txt": "", "services/api/src/main.py": "",
+                                    "web/package.json": "{}", "web/Dockerfile": "", "client/Client.csproj": "<Project/>", "go.mod": "module x"}, "kinds")
+        expected = {".": [("Go", "go.mod")], "client": [(".NET project", "client/Client.csproj")],
+                    "services/api": [("Python package", "services/api/pyproject.toml"), ("Python", "services/api/requirements.txt")],
+                    "web": [("container image", "web/Dockerfile"), ("Node.js", "web/package.json")]}
+        found = installer.detect(project)["components"]
+        self.assertEqual({root: [(m["kind"], m["marker"]) for m in markers] for root, markers in found.items()}, expected)
+        code, out = self.uag("detect", project=project)
+        self.assertEqual(code, 0, out)
+        self.assertEqual([line for line in out.splitlines() if line.startswith("Component candidate ")],
+                         [f"Component candidate {root}: " + ", ".join(f"{kind} ({marker})" for kind, marker in markers) for root, markers in expected.items()])
+
+    def test_only_a_mixed_layout_is_called_mixed(self):
+        for name, files, mixed in (
+                ("one component", {"pyproject.toml": "", "a.py": ""}, False),
+                ("one nested component", {"app/package.json": "{}", "app/a.js": ""}, False),
+                ("two components of one language", {"a/pyproject.toml": "", "a/a.py": "", "b/pyproject.toml": "", "b/b.py": ""}, True),
+                ("two languages in one component", {"pyproject.toml": "", "a.py": "", "b.js": ""}, True)):
+            with self.subTest(name):
+                code, out = self.uag("detect", project=self.new_project(files, name))
+                self.assertEqual((code, "Mixed layout: " in out, "does not establish runner compatibility" in out), (0, mixed, mixed), out)
+                self.assertIn("These are candidate checks, not confirmed runners.", out)
+
     def test_running_applications_are_hinted_at_and_workflows_selected(self):
         self.write("playwright.config.ts", "")
         self.write("docs/openapi.json", "{}")
@@ -424,6 +467,117 @@ class CheckTests(Case):
         self.do("check", says="VALID")
 
 
+class StatusTests(Case):
+    def status_report(self, *args):
+        before = snapshot(self.project)
+        with mock.patch.object(uag.upstreams, "fetch", side_effect=AssertionError("status must never fetch")), \
+             mock.patch.object(uag.upstreams, "verify", side_effect=AssertionError("status must never verify pins")), \
+             mock.patch.object(uag, "tasks", side_effect=AssertionError("status must never execute tests")), \
+             mock.patch.object(uag.ti, "missing", side_effect=AssertionError("status must only inspect cache presence")):
+            code, output = self.uag("status", "--json", *args)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(snapshot(self.project), before)
+        data = json.loads(output)
+        self.assertEqual(data["schema"], "uag-status/1")
+        self.assertEqual(data["runtime_availability"], "NOT_CHECKED")
+        self.assertEqual(len(data["tools"]), 21)
+        self.assertEqual({t["id"] for t in data["tools"]},
+                         {e["id"] for e in json.loads((ROOT / "governance/upstream-registry.json").read_text())["repositories"]})
+        self.assertTrue(all(t["runtime"] == "NOT_RUN" and t["pin"] for t in data["tools"]))
+        return data, {tool["id"]: tool for tool in data["tools"]}
+
+    def test_uninstalled_status_is_explicit_and_creates_no_cache(self):
+        cache = self.tmp / "unused"
+        data, tools = self.status_report("--cache", cache)
+        self.assertEqual(data["setup"], "NOT_INSTALLED")
+        self.assertEqual(tools["TEST-10"]["selection"], "UNKNOWN")
+        self.assertEqual(tools["ENF-14"]["selection"], "MANUAL_OPTIONAL")
+        self.assertTrue(all(t["cache"] == "MISSING" for t in tools.values()))
+        self.assertFalse(cache.exists())
+
+    def test_selection_distinguishes_manual_and_cached_without_verification(self):
+        self.do("install", "--checks", "testing,enforcement", "--write")
+        cache = self.tmp / "cache"
+        (cache / "TEST-10").mkdir(parents=True)
+        (cache / "ENF-17").write_text("not a cache directory")
+        (cache / "ENF-18").symlink_to(cache / "TEST-10")
+        before = snapshot(cache)
+        data, tools = self.status_report("--cache", cache)
+        self.assertEqual(data["setup"], "VALID")
+        self.assertEqual({i for i, t in tools.items() if t["selection"] == "SELECTED"},
+                         {"TEST-10", "ENF-17", "ENF-18", "ENF-19"})
+        self.assertEqual(tools["GOV-01"]["selection"], "NOT_SELECTED")
+        self.assertEqual(tools["GOV-05"]["selection"], "INSTRUCTIONS_ONLY")
+        self.assertEqual(tools["TEST-10"]["cache"], "PRESENT_UNVERIFIED")
+        self.assertEqual(tools["ENF-17"]["cache"], "UNEXPECTED_ENTRY")
+        self.assertEqual(tools["ENF-18"]["cache"], "LINK_UNINSPECTED")
+        self.assertEqual(snapshot(cache), before)
+        profile = json.loads((self.project / "uag-profile.json").read_text())
+        profile.update(superpowers=True, specification_workflows=["openspec"])
+        self.write("uag-profile.json", json.dumps(profile))
+        data, tools = self.status_report("--cache", cache)
+        self.assertEqual(data["setup"], "VALID")
+        self.assertEqual(tools["GOV-01"]["selection"], "MANUAL_SELECTED")
+        self.assertEqual(tools["GOV-06"]["selection"], "MANUAL_SELECTED")
+        self.assertEqual(tools["GOV-02"]["selection"], "NOT_SELECTED")
+
+    def test_invalid_profile_does_not_claim_readiness(self):
+        self.do("install", "--write")
+        self.write("uag-profile.json", "{")
+        data, tools = self.status_report("--cache", self.tmp / "unused")
+        self.assertEqual(data["setup"], "INVALID")
+        self.assertEqual(tools["ENF-20"]["selection"], "UNKNOWN")
+        self.assertTrue(data["problems"])
+
+    def test_nothing_is_selected_without_a_valid_installation(self):
+        for setup in ("NOT_INSTALLED", "INVALID"):
+            if setup == "INVALID":
+                self.do("install", "--checks", "testing,enforcement", "--write")
+                self.write("uag-profile.json", "{")
+            with self.subTest(setup):
+                data, tools = self.status_report("--cache", self.tmp / "unused")
+                self.assertEqual(data["setup"], setup)
+                manual = {"GOV-03", "ENF-14", "ENF-15", "ENF-16"}
+                self.assertEqual({i: t["selection"] for i, t in tools.items()},
+                                 {i: "MANUAL_OPTIONAL" if i in manual else "NOT_CONFIGURED" if i == "GOV-05" else "UNKNOWN" for i in tools})
+
+    def test_each_pin_is_the_one_in_the_registry(self):
+        """The pins come from the lock files. The registry states them again, in words."""
+        registry = {e["id"]: e for e in json.loads((ROOT / "governance/upstream-registry.json").read_text())["repositories"]}
+        for ident, tool in self.status_report("--cache", self.tmp / "unused")[1].items():
+            with self.subTest(ident):
+                self.assertEqual(tool["name"].casefold(), registry[ident]["name"].casefold())
+                self.assertTrue(set(tool["pin"]) & {"version", "commit"}, tool["pin"])
+                for value in tool["pin"].values():
+                    self.assertRegex(registry[ident]["version_pin"], rf"(?<![\w.])v?{re.escape(value)}(?![\w.])")
+
+    def test_the_text_says_the_same_as_the_json(self):
+        cache = self.tmp / "cache"
+        (cache / "TEST-10").mkdir(parents=True)
+        (cache / "ENF-17").write_text("not a cache directory")
+        (cache / "ENF-18").symlink_to(cache / "TEST-10")
+        for setup in ("NOT_INSTALLED", "VALID", "INVALID"):
+            if setup == "VALID":
+                self.do("install", "--checks", "testing,enforcement", "--write")
+            elif setup == "INVALID":
+                self.write("uag-profile.json", "{")
+            with self.subTest(setup):
+                data, tools = self.status_report("--cache", cache)
+                lines = self.do("status", "--cache", cache).splitlines()
+                self.assertEqual((data["setup"], lines[0]), (setup, f"Setup: {setup}"))
+                self.assertEqual(bool(data["problems"]), setup != "VALID")
+                for problem in data["problems"]:
+                    self.assertIn(f"  {problem['code']}: {problem['detail']}", lines)
+                shown = {line.split()[0]: line for line in lines if line.split()[0] in tools}
+                self.assertEqual(set(shown), set(tools))
+                for ident, tool in tools.items():
+                    self.assertIn(f" {tool['name']} ({', '.join(tool['pin'].values())}): ", shown[ident])
+                    self.assertTrue(shown[ident].endswith(f": {tool['selection']} | {tool['cache']} | NOT_RUN"), shown[ident])
+                    self.assertEqual(lines[lines.index(shown[ident]) + 1], f"  {tool['reason']}")
+                self.assertIn("no upstream was executed, verified or fetched", lines[-2])
+                self.assertTrue(lines[-1].startswith("Runtime availability: NOT_CHECKED."), lines[-1])
+
+
 class VerifyTests(Case):
     def setUp(self):
         super().setUp()
@@ -449,6 +603,117 @@ class VerifyTests(Case):
         self.assertEqual((code, "E_NOT_SELECTED" in out), (1, True), out)
         code, out = self.verify({})
         self.assertEqual((code, "only the setup was checked" in out), (0, True), out)
+
+    def test_report_explicitly_distinguishes_setup_partial_and_all_selected(self):
+        for results, options, scope, coverage, passed, not_run in (
+                ({}, (), "SETUP_ONLY", "NOT_RUN", 0, 0),
+                ({"a": 0, "b": 1}, ("--only", "a"), "PARTIAL", "PARTIAL", 1, 1),
+                ({"a": 0, "b": 4}, (), "ALL_SELECTED", "PARTIAL", 1, 0),
+                ({"a": 4}, (), "ALL_SELECTED", "NOT_APPLICABLE", 0, 0),
+                ({"a": 0}, (), "ALL_SELECTED", "PASS", 1, 0)):
+            with self.subTest(scope=scope):
+                code, out = self.verify(results, "--json", *options)
+                data = json.loads(out)
+                self.assertEqual((code, data["exit_code"], data["scope"], data["setup"]), (0, 0, scope, "PASS"))
+                self.assertEqual(data["counts"]["PASS"], passed)
+                self.assertEqual(data["counts"]["NOT_RUN"], not_run)
+                self.assertEqual(data["counts"]["NOT_APPLICABLE"], sum(v == 4 for v in results.values()))
+                self.assertEqual(data["checks_verdict"], coverage)
+                self.assertEqual(len(data["checks"]), len(results))
+                _, human = self.verify(results, *options)
+                self.assertIn(f"Scope: {scope}", human)
+                self.assertIn(f"Project-check coverage: {coverage}", human)
+        self.assertIn("No project checks executed", self.verify({})[1])
+
+    def test_complete_diagnostics_are_opt_in_and_json_reports_truncation(self):
+        lines = [f"diagnostic {i:02d}" for i in range(20)]
+        command = [sys.executable, "-c", f"print({chr(10).join(lines)!r}); raise SystemExit(1)"]
+        with mock.patch.object(uag, "tasks", return_value={"a": command}):
+            code, short = self.uag("verify")
+            self.assertEqual(code, 1)
+            self.assertNotIn(lines[0], short)
+            self.assertIn(lines[-1], short)
+            self.assertIn("use --verbose", short)
+            code, verbose = self.uag("verify", "--verbose")
+            self.assertEqual(code, 1)
+            self.assertTrue(all(line in verbose for line in lines))
+            for options, expected, truncated in (((), lines[-12:], True), (("--verbose",), lines, False)):
+                code, out = self.uag("verify", "--json", *options)
+                data = json.loads(out)
+                self.assertEqual((code, data["verdict"], data["exit_code"]), (1, "FAIL", 1))
+                self.assertEqual(data["checks"][0]["diagnostics"], expected)
+                self.assertEqual(data["checks"][0]["diagnostics_truncated"], truncated)
+
+    def test_blank_lines_at_the_end_do_not_hide_the_reason(self):
+        for reason, blank in ((["the reason"], "\n" * 30), (["the reason"], " \t\r\n" * 30), ([f"line {i}" for i in range(20)] + ["the reason"], "\n" * 30)):
+            output = "\n".join(reason) + "\n" + blank
+            command = [sys.executable, "-c", f"import sys; sys.stdout.buffer.write({output.encode()!r}); raise SystemExit(1)"]
+            with self.subTest(lines=len(reason), blank=blank[:4]), mock.patch.object(uag, "tasks", return_value={"a": command}):
+                code, short = self.uag("verify")
+                self.assertEqual((code, "    the reason\n" in short, "use --verbose" in short), (1, True, len(reason) > 12), short)
+                entry = json.loads(self.uag("verify", "--json")[1])["checks"][0]
+                self.assertEqual((entry["diagnostics"], entry["diagnostics_truncated"]), (reason[-12:], len(reason) > 12))
+                entry = json.loads(self.uag("verify", "--json", "--verbose")[1])["checks"][0]
+                self.assertEqual((entry["diagnostics"], entry["diagnostics_truncated"]), (output.splitlines(), False), "--verbose leaves nothing out")
+
+    def test_the_verdict_on_the_checks_repeats_every_problem(self):
+        for results, options, code, verdict in (
+                ({"a": 0, "b": 1}, (), 1, "FAIL"), ({"a": 0, "b": 2}, (), 2, "BLOCKED"), ({"a": 0, "b": 3}, (), 3, "INCONCLUSIVE"), ({"a": 4, "b": 1}, (), 1, "FAIL"),
+                ({"a": 2, "b": 1, "c": 3}, (), 1, "FAIL"), ({"a": 1, "b": 0}, ("--only", "a"), 1, "FAIL"), ({"a": 2, "b": 0}, ("--only", "a"), 2, "BLOCKED")):
+            with self.subTest(results=results, options=options):
+                got, out = self.verify(results, "--json", *options)
+                data = json.loads(out)
+                self.assertEqual((got, data["exit_code"], data["verdict"], data["checks_verdict"]), (code, code, verdict, verdict))
+                self.assertEqual(data["scope"], "PARTIAL" if options else "ALL_SELECTED")
+                self.assertEqual({c["name"]: c["verdict"] for c in data["checks"]},
+                                 {n: "NOT_RUN" if options and n != "a" else uag.VERDICTS[c] for n, c in results.items()})
+                self.assertIn(f"Project-check coverage: {verdict}\n", self.verify(results, *options)[1])
+
+    def test_passed_checks_are_partial_if_any_other_did_not_apply_or_run(self):
+        for results, options, verdict in (({"a": 0, "b": 0}, (), "PASS"), ({"a": 0, "b": 0, "c": 4}, (), "PARTIAL"), ({"a": 4, "b": 4}, (), "NOT_APPLICABLE"),
+                                          ({"a": 0, "b": 0}, ("--only", "a"), "PARTIAL"), ({"a": 4, "b": 0}, ("--only", "a"), "PARTIAL"), ({}, (), "NOT_RUN")):
+            with self.subTest(results=results, options=options):
+                data = json.loads(self.verify(results, "--json", *options)[1])
+                self.assertEqual((data["exit_code"], data["verdict"], data["checks_verdict"]), (0, "PASS", verdict))
+
+    def test_json_reports_the_comparison_of_the_required_tests(self):
+        """Real comparisons. The checks are stand-ins that write a report like that of pytest, in which test_a::test_0 passed."""
+        report = ('<?xml version="1.0"?><testsuites><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1">'
+                  '<testcase classname="test_a" name="test_0"></testcase></testsuite></testsuites>')
+        profile = {"specification_workflows": [], "testing": {"languages": ["python"], "tools": []}}
+
+        def tasks(project, profile, cache, reports):
+            return {"tests python": [sys.executable, "-c", f"open({str(reports / 'tests-python.json')!r}, 'w').write({report!r})"],
+                    "enforcement": [sys.executable, "-c", ""]}
+        passed, missing = "each of them was executed and passed", "1 were not executed and passed"
+        for required, options, code, verdict, checks, expected in (
+                (["test_a::test_0"], (), 0, "PASS", "PASS", {"verdict": "PASS", "summary": passed, "details": []}),
+                (["test_a::test_0", "test_a::gone"], (), 1, "FAIL", "FAIL", {"verdict": "FAIL", "summary": missing, "details": ["R-1: test_a::gone: not executed"]}),
+                (["GET /items"], (), 2, "BLOCKED", "BLOCKED", {"verdict": "BLOCKED", "summary": missing, "details": ["R-1: GET /items: not executed"]}),
+                (["test_a::test_0"], ("--only", "enforcement"), 0, "PASS", "PARTIAL",
+                 {"verdict": "NOT_RUN", "summary": "not compared, because not every check that runs tests was chosen", "details": []}),
+                ([], (), 0, "PASS", "PASS", None)):
+            self.write("requirements.json", json.dumps({"requirements": {"R-1": {"text": "x", "required_tests": required}}}))
+            with self.subTest(required=required, options=options), mock.patch.object(uag, "tasks", tasks), mock.patch.object(uag, "ready", lambda _: profile):
+                got, out = self.uag("verify", "--json", *options)
+                data = json.loads(out)
+                self.assertEqual((got, data["exit_code"], data["verdict"], data["checks_verdict"]), (code, code, verdict, checks), out)
+                self.assertEqual(data["required_tests"], expected)
+                self.assertEqual({c["verdict"] for c in data["checks"] if c["name"] not in ("tests python",) or not options}, {"PASS"}, "no check is to blame")
+
+    def test_json_refusal_never_claims_a_pass(self):
+        self.write("CLAUDE.md", "edited")
+        code, out = self.uag("verify", "--json")
+        data = json.loads(out)
+        self.assertEqual((code, data["scope"], data["verdict"]), (1, "NOT_RUN", "FAIL"))
+        self.assertIn("E_DRIFT", data["error"])
+
+    def test_an_unusable_framework_is_blocked_in_json_too(self):
+        self.release("two")
+        code, out = self.uag("verify", "--json")
+        data = json.loads(out)
+        self.assertEqual((code, data["exit_code"], data["verdict"], data["scope"], data["schema"]), (2, 2, "BLOCKED", "NOT_RUN", "uag-verify/1"))
+        self.assertIn("E_FRAMEWORK", data["error"])
 
     def test_nothing_runs_on_a_broken_setup(self):
         self.write("CLAUDE.md", "edited")
@@ -521,6 +786,24 @@ class LauncherTests(Case):
         code, out = self.launch("verify")
         self.assertEqual((code, "nothing was checked" in out and "git config uag.home" in out), (2, True), out)
         self.assertEqual(self.launch("rollback", UAG_HOME=str(self.framework))[0], 3)
+
+    def test_without_its_framework_json_is_blocked_and_can_be_read(self):
+        self.write("governance/uag.py", (self.framework / installer.LAUNCHER_SOURCE).read_bytes())
+        gone = str(self.tmp / "gone")
+        for arguments in (("verify", "--json"), ("status", "--json"), ("verify", "--only", "tests", "--json"), ("verify", "--js")):
+            with self.subTest(arguments):
+                done = subprocess.run([sys.executable, "-I", "-S", "governance/uag.py", *arguments], cwd=self.project, capture_output=True, text=True,
+                                      env={**os.environ, "UAG_HOME": gone})
+                self.assertEqual((done.returncode, done.stderr), (2, ""), done.stdout)
+                self.assertTrue(done.stdout.startswith("{"), "no JSON on standard output")
+                data = json.loads(done.stdout)
+                self.assertEqual({k: v for k, v in data.items() if k != "error"},
+                                 {"schema": f"uag-{arguments[0]}/1", "scope": "NOT_RUN", "setup": "NOT_CONFIRMED", "verdict": "BLOCKED", "exit_code": 2})
+                for part in ("E_FRAMEWORK", "nothing was checked", "git config uag.home", "UAG_HOME"):
+                    self.assertIn(part, data["error"])
+        for arguments in (("verify",), ("check",), ("run", "enforce", "--json")):  # only what has --json answers in JSON
+            code, out = self.launch(*arguments, UAG_HOME=gone)
+            self.assertEqual((code, out.startswith("BLOCKED: ")), (2, True), out)
 
     def test_the_command_for_all_projects_is_separate_and_optional(self):
         folder = self.tmp / "bin"

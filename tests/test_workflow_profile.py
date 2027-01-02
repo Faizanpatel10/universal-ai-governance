@@ -83,6 +83,28 @@ class ProfileTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(wp.main(["check", "--project", str(self.project / "absent")]), 2)
 
+    def test_the_command_names_the_owners_that_the_profile_selects(self):
+        def command(*options):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = wp.main(["ownership", "--project", str(self.project), *options])
+            return code, out.getvalue()
+        for workflow in (*wp.WORKFLOWS, None):
+            for superpowers in (True, False):
+                with self.subTest(workflow=workflow, superpowers=superpowers):
+                    self.profile([workflow] if workflow else [], superpowers)
+                    code, out = command("--json")
+                    data = json.loads(out)
+                    self.assertEqual((code, data["verdict"], data["selected"]), (0, "VALID", workflow))
+                    self.assertEqual(data["ownership"], wp.ownership(workflow, superpowers))
+                    self.assertEqual(any(o.startswith("Superpowers ") for o in data["ownership"].values()), superpowers)
+                    code, out = command()
+                    self.assertEqual((code, [line.split("  ")[0] for line in out.splitlines()]), (0, list(wp.STEPS)))
+                    for line, owner in zip(out.splitlines(), data["ownership"].values()):
+                        self.assertTrue(line.endswith(f" {owner}"), line)
+        self.profile(["openspec", "spec-kit"])
+        code, out = command("--json")
+        self.assertEqual((code, json.loads(out)["verdict"], json.loads(out)["ownership"]), (1, "REJECTED", None), "a rejected profile has no owners")
+
 
 class OwnershipTests(unittest.TestCase):
     def test_the_selected_workflow_owns_specification_planning_and_verification(self):
@@ -112,6 +134,24 @@ class OwnershipTests(unittest.TestCase):
 
     def test_without_superpowers_the_agent_follows_the_rules(self):
         self.assertEqual(wp.ownership("openspec", superpowers=False)["debugging"], "agent, under governance/RULES.md")
+
+    def test_optional_superpowers_does_not_own_disabled_steps(self):
+        for workflow in (*wp.WORKFLOWS, None):
+            with self.subTest(workflow=workflow):
+                disabled = wp.ownership(workflow, superpowers=False)
+                enabled = wp.ownership(workflow, superpowers=True)
+                self.assertEqual(disabled["completion claims"], "UAG check_completion.py")
+                self.assertEqual(disabled["traceability"], "UAG spec_trace.py")
+                self.assertTrue(enabled["completion claims"].endswith("is the instruction)"))
+                for step in ("test-first development", "debugging"):
+                    self.assertTrue(disabled[step].startswith("agent,"))
+                    self.assertTrue(enabled[step].startswith("Superpowers "))
+                for step in ("planning", "task tracking"):
+                    if workflow is None:
+                        self.assertTrue(disabled[step].startswith("agent,"))
+                        self.assertTrue(enabled[step].startswith("Superpowers "))
+                    else:
+                        self.assertEqual(disabled[step], enabled[step])
 
     def test_every_step_has_one_owner(self):
         for workflow in (*wp.WORKFLOWS, None):

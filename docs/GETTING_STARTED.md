@@ -29,14 +29,17 @@ From the top directory of your project:
 python3 -I -S ~/universal-ai-governance/scripts/uag.py detect                       # what was recognised, and which checks fit
 python3 -I -S ~/universal-ai-governance/scripts/uag.py install --checks enforcement          # shows the plan, writes nothing
 python3 -I -S ~/universal-ai-governance/scripts/uag.py install --checks enforcement --write  # does it
+python3 -I -S governance/uag.py status                                              # selection and cache presence for all 21 integrations
 python3 -I -S governance/uag.py fetch                                               # downloads the tools you chose, no others
 python3 -I -S governance/uag.py verify                                              # runs the checks
 ```
 
+`detect` lists observed languages and candidate component roots based on manifest locations. It does not validate a test runner or establish support for a monorepo. For a mixed project, review the setup and test command of each component separately; this version does not orchestrate independent component configurations.
+
 Without `--checks` you get rules and instructions only, and nothing is downloaded. Then:
 
 1. Describe your project in `governance/instructions/project.md`: how to build and test it, what an agent must not do.
-2. Run `python3 -I -S governance/uag.py upgrade --write`, which copies that text into the agent files.
+2. Run `python3 -I -S ~/universal-ai-governance/scripts/uag.py --project . upgrade --write`, which copies that text into the agent files.
 3. Review the new files and commit them.
 
 | File | Purpose | Whose |
@@ -81,16 +84,30 @@ The database is too old after 72 hours. The check is then `BLOCKED`, and `python
 
 Other tools are switched on by editing the profile: mutation testing, property-based testing, browser, container and API tests in [02-testing-and-validation](../02-testing-and-validation/integrations/README.md), exceptions and the evaluation of statements in [03-independent-enforcement](../03-independent-enforcement/integrations/README.md), and the specification workflows in [01-ai-governance](../01-ai-governance/README.md).
 
-`verify` shows one line for each check and the full output of those that did not pass. It writes nothing to your project; `--reports DIR` keeps the reports. An earlier report there is replaced. If another file has the name of a report, or a link is on the way, nothing is run. For each file in `claims/` everything it cites is run again and compared with the record. The line `required tests` compares `requirements.json` with all the tests that were executed; a test that no selected check can run is `BLOCKED`.
+### See which integrations apply
+
+`status` lists all 21 pinned upstreams, their selection and their local cache-directory presence. A `SELECTED` upstream is needed by a configured check; `MANUAL_SELECTED` and `MANUAL_OPTIONAL` need separate activation, and `INSTRUCTIONS_ONLY` is a convention rather than a runtime. `UNKNOWN` means there is no valid installed profile from which to determine selection. The other entries are `NOT_SELECTED` or `NOT_CONFIGURED`. Only an existing directory is reported as `PRESENT_UNVERIFIED`; this is not a validated pin, an installed plugin, an available runtime or successful verification. Every runtime is `NOT_RUN` and availability is `NOT_CHECKED`. Status neither downloads nor runs upstreams, and exit 0 means the report was produced, not that the setup is valid. Read the `setup` field and each entry. Use `--json` for the `uag-status/1` result.
+
+```sh
+python3 -I -S governance/uag.py status --json
+```
+
+### Read the verification result
+
+`verify` shows one line for each check and the last 12 diagnostic lines of those that did not pass, not counting blank lines at the end. When output is truncated, it says so explicitly. Use `--verbose` for all captured diagnostic lines (stdout and stderr of the non-passing checks); review them for sensitive information before sharing. It writes nothing to your project; `--reports DIR` keeps the reports. An earlier report there is replaced. If another file has the name of a report, or a link is on the way, nothing is run. For each file in `claims/` everything it cites is run again and compared with the record. The line `required tests` compares `requirements.json` with all the tests that were executed; a test that no selected check can run is `BLOCKED`.
 
 | Exit code | Meaning |
 |---|---|
-| 0 | every selected check passed |
+| 0 | no executed check failed, was blocked or inconclusive; can be setup-only, partial or not applicable |
 | 1 | a check failed, or the setup is damaged |
 | 2 | `BLOCKED`: a tool or the framework is missing, so it is not known whether the project is good |
 | 3 | inconclusive |
 
+The output labels its scope: `SETUP_ONLY` (no project checks selected or executed), `PARTIAL` (some selected checks were not run), or `ALL_SELECTED` (all selected checks were invoked, including any that fail, block or are not applicable). None means every requirement has been verified. The exit codes are unchanged. Machine consumers should inspect the versioned `uag-verify/1` JSON's `scope`, `checks_verdict`, per-check results, counts and separate `required_tests` comparison, not only the process exit code. The `verdict` field follows the established exit-code contract; `checks_verdict` distinguishes no execution, partial coverage and not-applicable results even when the exit code is zero. A preflight refusal reports `scope: NOT_RUN`; other interruptions report `scope: INCOMPLETE`. Both carry an error. If the framework is not found, the launcher itself prints such a result for `verify --json` and `status --json`: `BLOCKED`, `scope: NOT_RUN`, exit code 2. Wrong arguments, or a Python that cannot be identified, are still answered in text on standard error, with exit code 2: if there is no JSON on standard output, nothing is known about the project, whatever the reason.
+
 ```sh
+python3 -I -S governance/uag.py verify --json                     # structured report for automation
+python3 -I -S governance/uag.py verify --verbose                  # full captured failure diagnostics
 python3 -I -S governance/uag.py verify --only tests enforcement     # the others are listed as NOT_RUN
 python3 -I -S governance/uag.py run check_completion check claims/R-1.json   # one tool on this project
 ```

@@ -1,6 +1,6 @@
 # Project state
 
-Last updated 2027-01-01. This file is a summary. Source code, Git history and evidence override it.
+Last updated 2027-01-02. This file is a summary. Source code, Git history and evidence override it.
 
 ## Current phase
 
@@ -68,6 +68,9 @@ Phase 5 stays open beside Phase 6: its independent closure is outstanding.
 - 2027-01-01, Phase 6, then: the owner approved committing on the branch. With it: the criterion statuses stay as they are; Python 3.14, network isolation and supported platforms are documented; the licensing of the included files and templates is confirmed; independent verification and P3B-AC17 stay outstanding; the hosted Context7 verification is deferred for this preview. No push, merge, tag or publication.
 - 2027-01-01, Phase 6, after that: the owner approved the push, pull request 16 and its merge with a merge commit.
 - 2027-01-01, Phase 6, close-out: the owner approved the experimental preview with the documented outstanding criteria and limitations. Authorized: the branch `phase-6/release-closeout`, the correction of this file and of `verification/phase-6-release.md`, a push, a pull request, its merge if all GitHub checks and `uag/verdict` pass, the runtime verification of that merge and switching on private vulnerability reporting. Not authorized: a tag or publication. No further documentation cycle.
+- 2027-01-01, daily readiness: the owner authorized S1-01 to S1-05 on `daily-readiness/s1-01-05`, from `10f08de`.
+- 2027-01-02, daily readiness: the owner authorized the corrections listed in the section on it below, new container and browser records, and a complete verification. Not allowed: committing, pushing, merging, S1-06, weakening a control or passing the approval gate by.
+- 2027-01-02, daily readiness, then: the owner asked for the missing fault injection of S1-01, S1-03 and S1-04, and for a new complete verification. Not allowed: committing, pushing, merging, S1-06 or unrelated changes.
 - From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
@@ -328,3 +331,24 @@ Phase 6 has had no independent review. Two AI reviews covered Phase 0. On 2026-1
 5. Before 2027-03-30: upgrade Semgrep if a release allows `mcp` 1.30.0, and remove the exception. On that day the exception ends and `dependencies` fails.
 6. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.
 7. Optional, at any time: activate branch protection as `03-independent-enforcement/ci/branch-protection.md` describes, then run `verify_phase3b.py` there. Pull requests 8 and 9 stay open and unmerged for that; the owner may close them.
+
+## Daily readiness, S1-01 to S1-05 (not committed)
+
+On the branch `daily-readiness/s1-01-05`, from `10f08de`, as changes of the working tree. The experimental preview stays what was published; no new release or certification is claimed, and there has been no independent review.
+
+| Item | What changed |
+|---|---|
+| S1-01 | `workflow_profile.py ownership` gives no step to Superpowers where the profile switches it off |
+| S1-02 | `uag.py verify` says when it shortens the output of a check, and `--verbose` shows all of it. Blank lines at the end no longer push the reason out |
+| S1-03 | `uag.py detect` names the components of a mixed repository, and says that this is no support for several components |
+| S1-04 | `uag.py status` lists the 21 upstreams, what the profile selects and what the cache holds, and runs none of them |
+| S1-05 | `uag.py verify` states its scope, and `--json` gives one result for programs. Without the framework the launcher gives one too: `BLOCKED`, exit code 2 |
+
+- Criteria: `verification/acceptance/daily-readiness-s1.json`, derived by the implementing agent after most of the work. They name the deciding tests and the faults in `scripts/fault_inject.py` that prove them, now for every criterion. Those for S1-01, S1-03 and S1-04 came last, with more tests: the earlier ones did not notice some wrong output of `ownership`, `detect` and `status`. The programs were right and were not changed for it.
+- `scripts/workflow_profile.py` is one of the programs on which the container and browser records depend, so the records of `STOCK-1` and `SEATS-1` had become stale. Both checks were run again on 2027-01-02, and the claims cite the new records, named `*-daily-readiness`. The earlier records are kept unchanged beside them.
+- `verification/phase-6-changes.json` lists every changed and added file outside `docs/`, against the unchanged baseline `240b780`.
+- The launcher changed. A project that was set up before gets it with `upgrade`, like any other version.
+- No upstream, pin, policy, workflow, earlier criterion, verifier or evidence record was changed.
+- The results of the verification are reported to the owner and not recorded here, because recording them would change the files they are about.
+
+Next steps, each only with the owner's word: review the protected files that the gate names (`E_PROTECTED_CHANGE`); commit; run `ci.py runtime` for exactly that commit; push and open a pull request; then S1-06.

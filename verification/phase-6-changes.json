@@ -1,6 +1,6 @@
 {
  "schema": "uag-documented-changes/1",
- "note": "Written by the implementing agent. The files that Phase 6, release preparation, changed or added against 240b780, apart from the Markdown in docs/, README.md and the release report, with SHA-256 before and after; null where there was none. The owner started Phase 6 and approved committing it on 2027-01-01. Neither is an independent review. tests/test_phase5_changes.py refuses any other difference.",
+ "note": "Written by the implementing agent. The files that Phase 6, release preparation, changed or added against 240b780, apart from the Markdown in docs/, README.md and the release report, with SHA-256 before and after; null where there was none. The owner started Phase 6 and approved committing it on 2027-01-01. Neither is an independent review. tests/test_phase5_changes.py refuses any other difference. The entries after that of verification/README.md belong to the daily readiness follow-up, S1-01 through S1-05, which the owner authorized on 2027-01-01 and 2027-01-02; the baseline and the entries of Phase 6 are as they were. They record a draft that is not committed, and neither an approval nor an independent verification.",
  "base": "240b780d9b1f26f6af973208274b2269911c2b8a",
  "files": [
   {
@@ -32,6 +32,102 @@
    "before": "4967574737e6cf8487dee70ee013bf7fb71a10f105e14b6082cc02771a63aef1",
    "after": "821d05ac0775f6d9d8610906aed4d8723bbb6eb52f6bb66d873eebcc29beaa97",
    "reason": "Names the Phase 6 files and that the guard now compares with 240b780"
+  },
+  {
+   "path": "scripts/installer.py",
+   "before": "ecd574e8a418ccc88b3d5ff53be8f4c720b4c2f150bf052be7fde61c2822e062",
+   "after": "e7337c32b01b6e9e4ed9e0e7d0eff0777bc50745c5e290a39dc156845c33909e",
+   "reason": "S1-03: report candidate component locations without claiming runner compatibility."
+  },
+  {
+   "path": "scripts/uag.py",
+   "before": "2f5ff3bdb0641d1b355db8b11b0d23a4b090f17ae03d5615d13a99751fd1b6b3",
+   "after": "fde0dae8d4586abd56304ff7de824b955255eccee6989b76099cee7d741dafa0",
+   "reason": "S1-02, S1-03, S1-04, S1-05: shows diagnostics without letting blank lines at the end hide the reason, mixed-layout guidance, a read-only integration inventory and an explicit verification scope, as text and as JSON."
+  },
+  {
+   "path": "scripts/workflow_profile.py",
+   "before": "62b957a48e6174962ad273185fcb570819700e563e5f23d57606112ce364a07b",
+   "after": "1a44190e2b495a1c242828ae92c40d19d1ebf60f27c2f8886d1c53f7e60f1b90",
+   "reason": "S1-01: respect disabled Superpowers when assigning workflow ownership."
+  },
+  {
+   "path": "tests/test_uag.py",
+   "before": "70aab3e83b470183190d5e90841e05117c4fa707ec4d51b0e0cf0422e2b14de2",
+   "after": "2af15f80c50eaf57374b3e90bd644c698f1c09e390905f866b38cce1a4587a0b",
+   "reason": "S1-02 through S1-05: regression tests of detection, inventory with its pins and text output, diagnostics, verification scope, checks_verdict, the required_tests field and JSON without a usable framework."
+  },
+  {
+   "path": "tests/test_workflow_profile.py",
+   "before": "3adcecdff05a996f9f1d1e60ef389e90c0c5fdd0c0944dc76a1ba151b6185002",
+   "after": "350039bab9a2d6ff6fbdeca4cf22b94407401428579c68724d496df7fae770b9",
+   "reason": "S1-01: exercise optional Superpowers across the supported workflow matrix, also through the command."
+  },
+  {
+   "path": "scripts/project_launcher.py",
+   "before": "c5c24dee6a146259217d25a3065880461f854572cdfa3d935407d2b9f4f431c9",
+   "after": "2e38132a02a15ec9d45e0fce4640ff7f8170a9044b24b065e239663d28a84610",
+   "reason": "S1-05: without the framework, 'verify --json' and 'status --json' print one JSON result, BLOCKED with exit code 2, instead of text only."
+  },
+  {
+   "path": "scripts/fault_inject.py",
+   "before": "2caa4d354b642dcc3a984f20fb3ee98adf4666a109e65aa7b485c0aa12d9df08",
+   "after": "5e2556972aaf8509563e95d1bb73ba9c656a97fbf875c92ad5b9f38ff27c913e",
+   "reason": "S1-01 to S1-05: faults that show that the new tests notice wrong workflow ownership, component detection and integration status, and a broken checks_verdict, required_tests field, diagnostic output or JSON refusal. No earlier fault was changed."
+  },
+  {
+   "path": "verification/acceptance/daily-readiness-s1.json",
+   "before": null,
+   "after": "1c3eb93ebd006273ca2e257b50f2f3406211f59f512aaa8f4e433eb25b72a6c7",
+   "reason": "Measurable acceptance criteria for S1-01 through S1-05. No earlier criterion was changed."
+  },
+  {
+   "path": "examples/integration-validation/service/claims/STOCK-1.json",
+   "before": "67eabc4d91d22845d4ac551e4051dd6cf6a7ce8adcf20ee1fcad286ee50ba412",
+   "after": "31299fff4b4377186da900943ae7264f516d8498547f0a4a25a96b3332a3cca3",
+   "reason": "Cites the new container record; the earlier one is stale since scripts/workflow_profile.py changed (S1-01)."
+  },
+  {
+   "path": "examples/integration-validation/web/claims/SEATS-1.json",
+   "before": "fad5cfd9af3e6b1eeea7d41d02ec0012620fb9742b642fe058a60c6e5f29bf6b",
+   "after": "554bf38d487150963ee45df2956291a09f0142b744b173f2a0ffd43614b24b27",
+   "reason": "Cites the new browser record; the earlier one is stale since scripts/workflow_profile.py changed (S1-01)."
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-daily-readiness.json",
+   "before": null,
+   "after": "609f22860a1d746bdc1e17a9d2996ff7d8fbc2e2fab74735e53ec94c565ffeed",
+   "reason": "The record of the real container run of 2027-01-02. The earlier records stay beside it, unchanged."
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-daily-readiness.log",
+   "before": null,
+   "after": "8950dd3f1c4e45e91926bc1f7ae607b64da3a9f3d23f63d681ad435176bf2f3b",
+   "reason": "The log of the real container run of 2027-01-02. The earlier records stay beside it, unchanged."
+  },
+  {
+   "path": "examples/integration-validation/service/records/containers-STOCK-1-daily-readiness.report.json",
+   "before": null,
+   "after": "97515e5f60006a9e3e329dd543e6d92781038ea32efcf9eff67c867d296b5bc3",
+   "reason": "The report of the real container run of 2027-01-02. The earlier records stay beside it, unchanged."
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-daily-readiness.json",
+   "before": null,
+   "after": "9d597714d200f268021542c10e29e3505d791e273e67a71202c342e103a1fec8",
+   "reason": "The record of the real browser run of 2027-01-02. The earlier records stay beside it, unchanged."
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-daily-readiness.log",
+   "before": null,
+   "after": "bd4979345c28bd7aadfe033a1f8a7729ab3497aa13a80fba5173dc714a868834",
+   "reason": "The log of the real browser run of 2027-01-02. The earlier records stay beside it, unchanged."
+  },
+  {
+   "path": "examples/integration-validation/web/records/browser-SEATS-1-daily-readiness.report.json",
+   "before": null,
+   "after": "e43078a79c949196b9279f661477d18b92b7b58c001c307dc137ae6a60eb08a2",
+   "reason": "The report of the real browser run of 2027-01-02. The earlier records stay beside it, unchanged."
   }
  ]
 }

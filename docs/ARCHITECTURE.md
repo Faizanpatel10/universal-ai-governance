@@ -142,14 +142,14 @@ Implemented in Phase 4. How to use it: [Using the framework in your project](GET
 
 | Part | Role |
 |---|---|
-| `scripts/uag.py` | The one command: `detect`, `install`, `check`, `fetch`, `verify`, `run`, `upgrade`, `rollback`, `uninstall`, and the separate `command` |
+| `scripts/uag.py` | The one command: `detect`, `install`, `check`, `status`, `fetch`, `verify`, `run`, `upgrade`, `rollback`, `uninstall`, and the separate `command` |
 | `scripts/installer.py` | Plans and carries out the changes. A plan is shown first; writing needs `--write`; one conflict stops everything; a failed write is undone |
 | `scripts/agent_instructions.py` | Generates the agent files, for all six agents or the chosen ones |
 | `scripts/project_launcher.py` | Copied into the project as `governance/uag.py`. Finds the framework, or says `BLOCKED` |
 
 - **The framework is not copied.** A project holds text files and the launcher. The scripts, policies, rules and pins stay in one checkout, and the project names the commit it was set up with. Checks refuse another commit or a checkout with local changes, so that all who work on a project get the same judgement.
 - **State lives where it belongs.** What a team shares is in the committed lock file `governance/instructions/generated.lock.json`. What concerns one clone, the place of the framework and the copy for `rollback`, is inside `.git`.
-- **No new tools.** `verify` runs the scripts of the earlier phases, as the profile selects them, and adds up their exit codes. It judges nothing itself.
+- **No new tools.** `verify` runs the scripts of the earlier phases, as the profile selects them, and adds up their exit codes. It judges nothing itself. `status` runs none of them: it lists the 21 upstreams, which of them the profile selects, and whether the cache has a directory for each.
 - **It is not independent.** It runs where the agent runs.
 
 ## Agent compatibility

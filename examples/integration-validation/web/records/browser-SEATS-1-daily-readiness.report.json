@@ -1,0 +1,231 @@
+{
+ "schema": "uag-browser-report/1",
+ "tool": "playwright",
+ "tool_version": "1.66.1",
+ "network": "loopback only",
+ "tool_exit_code": 0,
+ "browser": "chromium 161.0.8219.4 (headless shell)",
+ "tool_report": {
+  "config": {
+   "version": "1.66.1",
+   "filteredProjects": [
+    {
+     "name": "chromium",
+     "use": {
+      "baseURL": "http://127.0.0.1:35531",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
+      "viewport": {
+       "width": 1280,
+       "height": 720
+      },
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false,
+      "defaultBrowserType": "chromium",
+      "screen": {
+       "width": 1920,
+       "height": 1080
+      }
+     }
+    }
+   ]
+  },
+  "suites": [
+   {
+    "title": "seats.spec.mjs",
+    "file": "seats.spec.mjs",
+    "column": 0,
+    "line": 0,
+    "specs": [
+     {
+      "title": "SEATS-1 the page shows how many seats are left",
+      "ok": true,
+      "tags": [],
+      "tests": [
+       {
+        "timeout": 15000,
+        "annotations": [],
+        "expectedStatus": "passed",
+        "projectId": "chromium",
+        "projectName": "chromium",
+        "results": [
+         {
+          "workerIndex": 0,
+          "parallelIndex": 0,
+          "status": "passed",
+          "duration": 4048,
+          "errors": [],
+          "stdout": [],
+          "stderr": [],
+          "retry": 0,
+          "startTime": "2027-01-02T07:07:22.880Z",
+          "annotations": [],
+          "attachments": []
+         }
+        ],
+        "status": "expected"
+       }
+      ],
+      "id": "8218845bfec88b0ddd01-7bf058b4a3b5b99b2a4a",
+      "file": "seats.spec.mjs",
+      "line": 14,
+      "column": 1
+     },
+     {
+      "title": "SEATS-1 a reservation is confirmed and lowers the number shown",
+      "ok": true,
+      "tags": [],
+      "tests": [
+       {
+        "timeout": 15000,
+        "annotations": [],
+        "expectedStatus": "passed",
+        "projectId": "chromium",
+        "projectName": "chromium",
+        "results": [
+         {
+          "workerIndex": 0,
+          "parallelIndex": 0,
+          "status": "passed",
+          "duration": 5081,
+          "errors": [],
+          "stdout": [],
+          "stderr": [],
+          "retry": 0,
+          "startTime": "2027-01-02T07:07:28.882Z",
+          "annotations": [],
+          "attachments": []
+         }
+        ],
+        "status": "expected"
+       }
+      ],
+      "id": "8218845bfec88b0ddd01-e5ceba8a204b72490a28",
+      "file": "seats.spec.mjs",
+      "line": 21,
+      "column": 1
+     },
+     {
+      "title": "SEATS-1 the form sends the seats and the server answers with what is left",
+      "ok": true,
+      "tags": [],
+      "tests": [
+       {
+        "timeout": 15000,
+        "annotations": [],
+        "expectedStatus": "passed",
+        "projectId": "chromium",
+        "projectName": "chromium",
+        "results": [
+         {
+          "workerIndex": 0,
+          "parallelIndex": 0,
+          "status": "passed",
+          "duration": 1694,
+          "errors": [],
+          "stdout": [],
+          "stderr": [],
+          "retry": 0,
+          "startTime": "2027-01-02T07:07:34.006Z",
+          "annotations": [],
+          "attachments": []
+         }
+        ],
+        "status": "expected"
+       }
+      ],
+      "id": "8218845bfec88b0ddd01-fbb73d21df28bd74e636",
+      "file": "seats.spec.mjs",
+      "line": 30,
+      "column": 1
+     },
+     {
+      "title": "SEATS-1 more seats than are left are refused",
+      "ok": true,
+      "tags": [],
+      "tests": [
+       {
+        "timeout": 15000,
+        "annotations": [],
+        "expectedStatus": "passed",
+        "projectId": "chromium",
+        "projectName": "chromium",
+        "results": [
+         {
+          "workerIndex": 0,
+          "parallelIndex": 0,
+          "status": "passed",
+          "duration": 1981,
+          "errors": [],
+          "stdout": [],
+          "stderr": [],
+          "retry": 0,
+          "startTime": "2027-01-02T07:07:35.733Z",
+          "annotations": [],
+          "attachments": []
+         }
+        ],
+        "status": "expected"
+       }
+      ],
+      "id": "8218845bfec88b0ddd01-dc3f8f1bd37d2d7a99ee",
+      "file": "seats.spec.mjs",
+      "line": 40,
+      "column": 1
+     },
+     {
+      "title": "SEATS-1 the form closes when the last seat is taken",
+      "ok": true,
+      "tags": [],
+      "tests": [
+       {
+        "timeout": 15000,
+        "annotations": [],
+        "expectedStatus": "passed",
+        "projectId": "chromium",
+        "projectName": "chromium",
+        "results": [
+         {
+          "workerIndex": 0,
+          "parallelIndex": 0,
+          "status": "passed",
+          "duration": 1425,
+          "errors": [],
+          "stdout": [],
+          "stderr": [],
+          "retry": 0,
+          "startTime": "2027-01-02T07:07:37.764Z",
+          "annotations": [],
+          "attachments": []
+         }
+        ],
+        "status": "expected"
+       }
+      ],
+      "id": "8218845bfec88b0ddd01-2fc9272d132777414a9c",
+      "file": "seats.spec.mjs",
+      "line": 49,
+      "column": 1
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "stats": {
+   "startTime": "2027-01-02T07:07:12.797Z",
+   "duration": 27100.54,
+   "expected": 5,
+   "skipped": 0,
+   "unexpected": 0,
+   "flaky": 0
+  }
+ },
+ "pages_opened": {
+  "[chromium] › seats.spec.mjs › SEATS-1 the page shows how many seats are left": 1,
+  "[chromium] › seats.spec.mjs › SEATS-1 a reservation is confirmed and lowers the number shown": 1,
+  "[chromium] › seats.spec.mjs › SEATS-1 the form sends the seats and the server answers with what is left": 1,
+  "[chromium] › seats.spec.mjs › SEATS-1 more seats than are left are refused": 1,
+  "[chromium] › seats.spec.mjs › SEATS-1 the form closes when the last seat is taken": 1
+ },
+ "diagnostics": {}
+}
