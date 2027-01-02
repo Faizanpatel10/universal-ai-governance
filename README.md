@@ -88,6 +88,7 @@ These commands check the framework itself, not your project. They need a full cl
 
 ```sh
 python3 -I -S scripts/validate_inventory.py
+python3 -I -S scripts/integration_registry.py check
 python3 -m unittest discover -s tests
 python3 -I -S scripts/fault_inject.py
 ```

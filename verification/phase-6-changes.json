@@ -1,19 +1,19 @@
 {
  "schema": "uag-documented-changes/1",
- "note": "Written by the implementing agent. The files that Phase 6, release preparation, changed or added against 240b780, apart from the Markdown in docs/, README.md and the release report, with SHA-256 before and after; null where there was none. The owner started Phase 6 and approved committing it on 2027-01-01. Neither is an independent review. tests/test_phase5_changes.py refuses any other difference. The entries after that of verification/README.md belong to the daily readiness follow-up, S1-01 through S1-05, which the owner authorized on 2027-01-01 and 2027-01-02; the baseline and the entries of Phase 6 are as they were. They record a draft that is not committed, and neither an approval nor an independent verification.",
+ "note": "Written by the implementing agent. The files that Phase 6, release preparation, changed or added against 240b780, apart from the Markdown in docs/, README.md and the release report, with SHA-256 before and after; null where there was none. The owner started Phase 6 and approved committing it on 2027-01-01. Neither is an independent review. tests/test_phase5_changes.py refuses any other difference. The entries after that of verification/README.md belong to the daily readiness follow-up, S1-01 through S1-05, which the owner authorized on 2027-01-01 and 2027-01-02; the baseline and the entries of Phase 6 are as they were. The entries after those, from governance/integration-extensions.json on, and the later parts of four earlier entries belong to the registry of added integrations, which the owner authorized on 2027-01-02. The list records neither an approval nor an independent verification.",
  "base": "240b780d9b1f26f6af973208274b2269911c2b8a",
  "files": [
   {
    "path": "CHANGELOG.md",
    "before": null,
-   "after": "1a58479071ab816f2a685f38eb1f036563aa7ed1c275b93b9ee46aa3c919d47f",
-   "reason": "Release documentation: what the first public preview holds and what is open"
+   "after": "b3a14f91014c660a2b0039830baed202bda0449da3adbfd3e36b892bfb384dc0",
+   "reason": "Release documentation: what the first public preview holds and what is open. Later: the changes that are not released yet"
   },
   {
    "path": "CONTRIBUTING.md",
    "before": null,
-   "after": "f86d930255be9eaf6e50ad77d3cfd42fb4e91c48249ab53ee6548334f9b1ea17",
-   "reason": "Contribution guidelines: checks, the list of documented changes, protected files"
+   "after": "944830fd6f40d0f2d44ab5c5414ef23756e2d3cc26887ee3cf8456d8ad415ea9",
+   "reason": "Contribution guidelines: checks, the list of documented changes, protected files. Later: the check of added integrations"
   },
   {
    "path": "SECURITY.md",
@@ -30,8 +30,8 @@
   {
    "path": "verification/README.md",
    "before": "4967574737e6cf8487dee70ee013bf7fb71a10f105e14b6082cc02771a63aef1",
-   "after": "821d05ac0775f6d9d8610906aed4d8723bbb6eb52f6bb66d873eebcc29beaa97",
-   "reason": "Names the Phase 6 files and that the guard now compares with 240b780"
+   "after": "eebbaf0c689b68be5dec32c25a8c6739f499c29315c1db639e2a033a869c6a7f",
+   "reason": "Names the Phase 6 files and that the guard now compares with 240b780. Later: the criteria of the follow-ups and the evidence of added integrations"
   },
   {
    "path": "scripts/installer.py",
@@ -72,8 +72,8 @@
   {
    "path": "scripts/fault_inject.py",
    "before": "2caa4d354b642dcc3a984f20fb3ee98adf4666a109e65aa7b485c0aa12d9df08",
-   "after": "5e2556972aaf8509563e95d1bb73ba9c656a97fbf875c92ad5b9f38ff27c913e",
-   "reason": "S1-01 to S1-05: faults that show that the new tests notice wrong workflow ownership, component detection and integration status, and a broken checks_verdict, required_tests field, diagnostic output or JSON refusal. No earlier fault was changed."
+   "after": "2230ac42e4c9787703e3eee5a6d3e61ddf9b75fbe0d7fd8a83777e634e9cf498",
+   "reason": "S1-01 to S1-05: faults that show that the new tests notice wrong workflow ownership, component detection and integration status, and a broken checks_verdict, required_tests field, diagnostic output or JSON refusal. No earlier fault was changed. Integration registry: planted faults for each of its safeguards. No earlier fault was removed."
   },
   {
    "path": "verification/acceptance/daily-readiness-s1.json",
@@ -128,6 +128,54 @@
    "before": null,
    "after": "e43078a79c949196b9279f661477d18b92b7b58c001c307dc137ae6a60eb08a2",
    "reason": "The report of the real browser run of 2027-01-02. The earlier records stay beside it, unchanged."
+  },
+  {
+   "path": "AGENTS.md",
+   "before": "1245b4744b2fd58977a89dbf8356bf7339af5e3ca912e14166c2dfc1c6076db5",
+   "after": "d3b56c0f62c383b96ce9841a2b849b5140a4fea6be74cfb2ead339098dfe14b2",
+   "reason": "Generated again: the command and the document for integrations added beside the 21."
+  },
+  {
+   "path": "governance/instructions/generated.lock.json",
+   "before": "8fd0e0b78271551eceaaa54227676034c287721399849c41e7f2ef85403531f8",
+   "after": "1226da961c9a49435251400da4baf771904acfd57d281150b11edb365d7f0236",
+   "reason": "Integration registry: hashes of the generated agent files."
+  },
+  {
+   "path": "governance/instructions/project.md",
+   "before": "b412c769144cb69e96f9de0333fbf59beb13648c2acc59297b25ad72dc2f68af",
+   "after": "51433eb67abd8f92471cfd564346762d6c825485899849b2311d754a079a5753",
+   "reason": "Integration registry: names its check, its registry and its guide."
+  },
+  {
+   "path": "governance/integration-extensions.json",
+   "before": null,
+   "after": "a719141b95b972c1a06ade85bfc7a1e06e5e4773e844e4393c917a1f9d71f77a",
+   "reason": "Integration registry: the registry for integrations added beside the 21, empty."
+  },
+  {
+   "path": "scripts/ci.py",
+   "before": "adae6c1e40229c8551fe4fe547e2920b75c1fb0ecc243ca14f7fb3e2f54055fc",
+   "after": "846d427d00cbae681dfef27103c9d9038f6c9f821db4e0b15aadfe1ff982b3ed",
+   "reason": "Integration registry: the profiles check also checks the registry of added integrations. No check was removed or weakened."
+  },
+  {
+   "path": "scripts/integration_registry.py",
+   "before": null,
+   "after": "71c3c61916e4befdb0aaed42da58b475415bc6849213913937b52a89d65245c7",
+   "reason": "Integration registry: checks, lists, fetches, verifies and records added integrations. Runs none of them."
+  },
+  {
+   "path": "tests/test_integration_registry.py",
+   "before": null,
+   "after": "92b2d16640be89c7b6596bc8b07303693785394016e720dfa6a127a931a9763e",
+   "reason": "Integration registry: its regression tests."
+  },
+  {
+   "path": "verification/acceptance/integration-extensibility.json",
+   "before": null,
+   "after": "d4f2f10971c9357838b046b73ecf1b89bb664e638f2ffd008667c5524ad9647c",
+   "reason": "Integration registry: acceptance criteria with their tests and planted faults, derived by the implementing agent."
   }
  ]
 }

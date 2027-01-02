@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 BASE = "ea7bd16b16825c952a6f06e279470c0da2286ed5"  # the Phase 4 merge, which the auditor examined; test_secure_start.py uses it
 BASELINE = "240b780d9b1f26f6af973208274b2269911c2b8a"  # the merge that closed out Phase 5; documented changes are counted from it
 LIST = "verification/phase-6-changes.json"
-LIST_SHA256 = "2b40ab7bd89b10ffb00de087c4fd451950522b225567fec93fe753fd515be835"
+LIST_SHA256 = "25dc77cda3c8fd55368565892759dd13ceec6c8bd1dd43d4c3803a0af6577290"
 # The Markdown in docs/, and these files by their exact name: the README, the report of this phase, the list and this file.
 # Everything else that Git knows, or would add, is compared.
 NOT_COMPARED = ("README.md", "verification/phase-6-release.md", LIST, "tests/test_phase5_changes.py")

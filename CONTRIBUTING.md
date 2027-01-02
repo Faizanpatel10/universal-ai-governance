@@ -25,6 +25,7 @@ Nothing needs a global installation.
 
 ```sh
 python3 -I -S scripts/validate_inventory.py
+python3 -I -S scripts/integration_registry.py check
 python3 -I -S scripts/agent_instructions.py check
 python3 -m unittest discover -s tests -v
 python3 -I -S scripts/fault_inject.py                     # do the tests catch broken checks? slow
@@ -64,5 +65,5 @@ The list says what changed, not that anybody approved it.
 - No secrets, personal data or local filesystem paths. The repository is public.
 - No third-party code. Upstream tools are referenced and pinned. Links to repositories on GitHub are limited to the 21 upstreams and this one.
 - Say what was run and what was not. Do not type test counts into documents; point to the record or the log.
-- Adding an upstream tool: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md#adding-an-integration).
+- Adding an upstream tool, which needs no change of a program: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md#adding-an-integration).
 - Making a release: [docs/RELEASING.md](docs/RELEASING.md).

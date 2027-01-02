@@ -16,6 +16,7 @@ Phase 4, universal integration, is complete and merged. It lets other projects u
 
 Phases 0 to 4, the remediation of Phase 5 and the preparation of Phase 6 are merged into `main` and on the official remote:
 
+- The daily-readiness follow-up, S1-01 to S1-05, was committed as `b862dd9`, pushed and merged on 2027-01-02 as `dbe79b669dad0be921d6898e55fdfdb0b4309857` (pull request 18), with the same files as `b862dd9`. All nine checks passed at GitHub, for the pull request (run 53283462315) and for the merge (run 53284515399). **The gate failed in both, and so did `uag/verdict`**, only because no owner's review approves the six protected files (`E_NOT_APPROVED`): GitHub accepts no review by the author of a pull request. For exactly the merge, `ci.py runtime`, all nine checks and the gate passed locally, with the merge as its own trusted revision.
 - The preparation of Phase 6 was committed as `fa1c867`, pushed and merged on 2027-01-01 as `e73422c7bcad4138188f8eca7138f469f38d4a29` (pull request 16). All checks, the gate and `uag/verdict` passed at GitHub (run 53150187639); the two runtime checks were `LOCAL_ONLY`, `NOT_RUN` there. The branch is kept.
 - The record of the Phase 5 merge was committed as `92c139d`, pushed and merged on 2027-01-01 as `240b780d9b1f26f6af973208274b2269911c2b8a` (pull request 14). All checks, the gate and `uag/verdict` passed at GitHub (run 53125829532); the two runtime checks were `LOCAL_ONLY`, `NOT_RUN`. The branch is kept.
 - The remediation of Phase 5 was committed as `09f84ea` and `bae4afe`, pushed and merged on 2027-01-01 as `8bda044b1989c0c70a2808ab6ffcbdf64f0183b8` (pull request 13). The branch `phase-5/audit-remediation` is kept.
@@ -71,6 +72,8 @@ Phase 5 stays open beside Phase 6: its independent closure is outstanding.
 - 2027-01-01, daily readiness: the owner authorized S1-01 to S1-05 on `daily-readiness/s1-01-05`, from `10f08de`.
 - 2027-01-02, daily readiness: the owner authorized the corrections listed in the section on it below, new container and browser records, and a complete verification. Not allowed: committing, pushing, merging, S1-06, weakening a control or passing the approval gate by.
 - 2027-01-02, daily readiness, then: the owner asked for the missing fault injection of S1-01, S1-03 and S1-04, and for a new complete verification. Not allowed: committing, pushing, merging, S1-06 or unrelated changes.
+- 2027-01-02, daily readiness, last: the owner approved the six protected files, one commit, its push and pull request 18, which was then merged.
+- 2027-01-02, integration extensibility (S1-06): the owner authorized a documented, extensible registry, so that integrations can be added without rewriting the framework, on `feature/integration-extensibility`, with regression tests and acceptance criteria. All 21 integrations, their pins, the security controls and the historical evidence are kept. Not allowed: automatic execution of arbitrary plug-ins, unnecessary dependencies, additional services, committing and pushing. Commit messages, branch names and pull request titles are descriptive English without internal task identifiers.
 - From the Phase 2A directive: tools are chosen per language (.NET, Python, JavaScript and TypeScript); no project needs all of them. A timeout, an equivalent mutant or an inconclusive result is never reported as a detection.
 - From the Phase 1B directive: Spec Kit, GSD Core and OpenSpec are alternatives; a project profile selects at most one, and it owns specification and planning. Superpowers may add testing, debugging and review practices; UAG keeps its own evidence-based verification.
 
@@ -305,6 +308,7 @@ Phase 6 has had no independent review. Two AI reviews covered Phase 0. On 2026-1
 - Phase 5 remediation merge on `main`: `8bda044b1989c0c70a2808ab6ffcbdf64f0183b8`
 - Phase 5 close-out merge on `main`, where Phase 6 starts: `240b780d9b1f26f6af973208274b2269911c2b8a`
 - Phase 6 preparation merge on `main`: `e73422c7bcad4138188f8eca7138f469f38d4a29`
+- Daily-readiness merge on `main`, where the integration registry starts: `dbe79b669dad0be921d6898e55fdfdb0b4309857`
 - Close-out branch: `phase-6/release-closeout`, from that merge, changes two documents only. `git log`, `git tag` and `git ls-remote origin` show the current state.
 
 ## Verification evidence
@@ -332,9 +336,9 @@ Phase 6 has had no independent review. Two AI reviews covered Phase 0. On 2026-1
 6. When a Conftest release is built with Go 1.27.5 or later, pin it and review GO-2026-7038 again. When Semgrep allows `mcp` 1.30.0, upgrade it. When any pinned tool is upgraded, check its advisories again. When GSD Core is upgraded, reassess its update-check exception. The exception for the Context7 file hash must stay as long as the old hash is in the history.
 7. Optional, at any time: activate branch protection as `03-independent-enforcement/ci/branch-protection.md` describes, then run `verify_phase3b.py` there. Pull requests 8 and 9 stay open and unmerged for that; the owner may close them.
 
-## Daily readiness, S1-01 to S1-05 (not committed)
+## Daily readiness, S1-01 to S1-05 (merged)
 
-On the branch `daily-readiness/s1-01-05`, from `10f08de`, as changes of the working tree. The experimental preview stays what was published; no new release or certification is claimed, and there has been no independent review.
+Merged on 2027-01-02 as `dbe79b6`, from the branch `daily-readiness/s1-01-05`. The experimental preview stays what was published; no new release or certification is claimed, and there has been no independent review.
 
 | Item | What changed |
 |---|---|
@@ -351,4 +355,15 @@ On the branch `daily-readiness/s1-01-05`, from `10f08de`, as changes of the work
 - No upstream, pin, policy, workflow, earlier criterion, verifier or evidence record was changed.
 - The results of the verification are reported to the owner and not recorded here, because recording them would change the files they are about.
 
-Next steps, each only with the owner's word: review the protected files that the gate names (`E_PROTECTED_CHANGE`); commit; run `ci.py runtime` for exactly that commit; push and open a pull request; then S1-06.
+## Integration extensibility (not committed)
+
+On the branch `feature/integration-extensibility`, from `dbe79b6`, as changes of the working tree. There has been no independent review.
+
+- **New:** `governance/integration-extensions.json`, empty; `scripts/integration_registry.py` with `check`, `list`, `fetch`, `verify`, `record` and `vendored`; `tests/test_integration_registry.py`; the criteria in `verification/acceptance/integration-extensibility.json`, derived by the implementing agent, each with its tests and planted faults. Guide: `docs/INTEGRATIONS.md`, "Adding an integration".
+- **Changed program:** `scripts/ci.py`, by one line: the `profiles` check also checks the new registry. At GitHub it takes effect after a merge, because the programs come from the trusted revision.
+- **Unchanged:** `validate_inventory.py`, `upstreams.py`, every lock file and pin, the registry of the 21, policies, workflows, verifiers, earlier criteria and all evidence. None of the programs on which the container and browser records depend was changed, so those records stay current.
+- **Decision to review:** an added integration is registered, pinned and verified, but never run. Running one still needs an adapter, a reviewed change of `scripts/`.
+- No integration was added. The way from entry to evidence was tried once with four real upstreams, one for each kind of pin, in a throwaway clone; nothing of it is kept here.
+- The results of the verification are reported to the owner and not recorded here.
+
+Next steps, each only with the owner's word: review the protected files that the gate names (`E_PROTECTED_CHANGE`); commit; run `ci.py runtime` for exactly that commit; push and open a pull request.

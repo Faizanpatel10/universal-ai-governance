@@ -5,7 +5,7 @@
   "sources": {
     "governance/instructions/framework.md": "7bd8cdd42edeb41ff27e599e34aa06df803f642af304f49e6421f5eded6f1fff",
     "governance/RULES.md": "5b3e151851b5c67083d79c657eb45f88de2e87081954441944ade85d2eee1dd3",
-    "governance/instructions/project.md": "b412c769144cb69e96f9de0333fbf59beb13648c2acc59297b25ad72dc2f68af"
+    "governance/instructions/project.md": "51433eb67abd8f92471cfd564346762d6c825485899849b2311d754a079a5753"
   },
   "files": {
     ".agents/rules/uag-governance.md": {
@@ -14,7 +14,7 @@
     },
     "AGENTS.md": {
       "placement": "file",
-      "sha256": "1245b4744b2fd58977a89dbf8356bf7339af5e3ca912e14166c2dfc1c6076db5"
+      "sha256": "d3b56c0f62c383b96ce9841a2b849b5140a4fea6be74cfb2ead339098dfe14b2"
     },
     "CLAUDE.md": {
       "placement": "file",

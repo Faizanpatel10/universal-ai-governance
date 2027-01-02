@@ -25,6 +25,7 @@ Python standard library only, plus Node.js 24 for the Context7, GSD Core, OpenSp
 
 ```sh
 python3 -I -S scripts/validate_inventory.py                  # registry against the approved 21
+python3 -I -S scripts/integration_registry.py check          # integrations added beside the 21
 python3 -m unittest discover -s tests -v               # unit tests
 python3 -I -S scripts/fault_inject.py                        # do the tests catch broken checks?
 python3 -I -S scripts/agent_instructions.py check            # generated agent files current and unedited?
@@ -57,8 +58,9 @@ The evidence of Phases 0 to 4 describes their own merges, not later files, so th
 | Setting up another project | `docs/GETTING_STARTED.md` |
 | One upstream group | that group's `README.md` |
 | One integration | `<group>/integrations/<name>/README.md` |
+| Adding an integration | `docs/INTEGRATIONS.md`, "Adding an integration" |
 | CI, the gate or branch protection | `03-independent-enforcement/ci/README.md` |
-| Upstream status, license, risks | `governance/upstream-registry.json` |
+| Upstream status, license, risks | `governance/upstream-registry.json`; added ones: `governance/integration-extensions.json` |
 | Evidence format | `verification/README.md` |
 
 ## Ending a session

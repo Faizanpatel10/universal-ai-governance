@@ -30,7 +30,7 @@ Present: `01-ai-governance/`, `02-testing-and-validation/`, `03-independent-enfo
 
 Not created: `workflows/`, `adapters/`, `profiles/`, `gates/`, `agents/` and `templates/`. The scripts generate what such directories would have held.
 
-The proposed layout is otherwise unchanged. One addition: the registry lives at `governance/upstream-registry.json`. It is JSON so the validator needs only the standard library.
+The proposed layout is otherwise unchanged. One addition: the registry lives at `governance/upstream-registry.json`. It is JSON so the validator needs only the standard library. Integrations added beside the 21 have a registry of their own, `governance/integration-extensions.json`.
 
 ## Integration boundaries
 
@@ -53,6 +53,20 @@ The proposed layout is otherwise unchanged. One addition: the registry lives at 
 | The original GSD repository is archived and points to `open-gsd/gsd-core` | The inventory URL is the current continuation |
 
 Sources and dates are in the registry risk notes and the upstream snapshot.
+
+## Adding integrations
+
+The 21 are a fixed requirement, and programs know them by name. Further ones are data, so adding one changes no program. How to: [Adding an integration](INTEGRATIONS.md#adding-an-integration).
+
+| Part | Role |
+|---|---|
+| `governance/integration-extensions.json` | One entry for each added integration: what it is, its assessment, license, exact pin, status and evidence. Empty today |
+| `scripts/integration_registry.py` | Checks the entries, fetches and verifies the named ones through `scripts/upstreams.py`, writes evidence up to `CONFIGURED`, and lists all integrations |
+| `scripts/ci.py`, `profiles` check | Checks the candidate's registry with the trusted revision's program |
+
+- **The 21 are out of reach.** `validate_inventory.py`, the lock files and the evidence are neither changed nor read from the new registry, and an entry with the address, name, package or release archive of a built-in one is refused.
+- **It is a registry, not a plug-in system.** No field can name something to run, unknown fields are refused, and no profile, hook, claim or CI check runs an added integration. Running one takes an adapter in `scripts/`, which is a reviewed change.
+- **Evidence belongs to one definition.** It names a digest of address, group, license, pin and locked runtime, so an upgrade ends it.
 
 ## Workflow selection
 
