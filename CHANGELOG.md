@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Integrations can be added beside the 21 with data only: a registry of their own, its check in CI, and `scripts/integration_registry.py` to fetch, verify and record them. Nothing registered is run. See [Adding an integration](docs/INTEGRATIONS.md#adding-an-integration).
+- `uag.py` says what it checked and what it did not: `status`, `verify --verbose`, `--json`, and components of mixed repositories in `detect`.
+
 ## 0.1.0-preview.1: first public preview
 
 **A preview, not a certified or independently verified release.** An independent audit found twelve defects; they are remediated, but the independent retest was blocked, so **none of them is closed**. No branch protection is active. Read [the known limitations](docs/LIMITATIONS.md) before using it.

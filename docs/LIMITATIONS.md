@@ -57,6 +57,7 @@ Only Claude Code's loading of the generated files is tested, with version 2.1.35
 - **Container and browser tests are not part of CI.** For two samples CI reports them `LOCAL_ONLY`, `NOT_RUN`. `ci.py runtime` runs them before a release; nothing enforces that step.
 - `spec_trace.py` checks that links between requirement, task, test and evidence exist, not that a test covers its requirement.
 - `rollback` goes back one step, in one clone.
+- **Added integrations are registered, pinned and verified, not run.** The framework has no adapter for them, and whether an assessment is right is not checked. The `uag` command does not list them. .NET packages, container images, browsers and `.zip` archives cannot be added without changing `scripts/upstreams.py`.
 
 ## Not yet run, or not verified
 

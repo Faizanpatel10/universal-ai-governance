@@ -16,7 +16,7 @@ have to run to be tested, and they do so in a sandbox (see sandbox below).
 
   changes       protected files that differ from BASE, policies made weaker, tests removed or skipped
   workflows     .github/workflows against 03-independent-enforcement/workflow-policies
-  profiles      which checks each project's profile selects; the registry; the generated agent files
+  profiles      which checks each project's profile selects; the registry, that of added integrations; the generated agent files
   tests         the candidate's test suite, sandboxed
   integration   live and mutation tests of the samples that need neither Docker nor a browser, sandboxed
   dependencies  supply_chain.py on the candidate
@@ -391,6 +391,7 @@ def workflows(check):
 def profiles(check):
     if check.options.get("framework") is True:  # only for the repository of the framework itself
         check.script("upstream registry", "validate_inventory.py", check.candidate / "governance/upstream-registry.json", "--root", check.candidate)
+        check.script("added integrations", "integration_registry.py", "check", "--root", check.candidate)
         check.script("agent instructions", "agent_instructions.py", "check", "--root", check.candidate)
     selected = {}
     for project in (".", *check.policy["projects"]):

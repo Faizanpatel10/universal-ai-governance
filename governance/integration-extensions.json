@@ -1,0 +1,5 @@
+{
+  "schema": "uag-integration-extensions/1",
+  "description": "Integrations added beside the 21 built-in ones of upstream-registry.json. Data only: nothing here is fetched or run because it is listed. How to add one: docs/INTEGRATIONS.md. Check: scripts/integration_registry.py check.",
+  "integrations": []
+}

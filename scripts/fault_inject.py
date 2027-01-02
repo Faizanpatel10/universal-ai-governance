@@ -94,6 +94,9 @@ AU = "test_audit_regressions."  # the findings of the Phase 5 audit; a class for
 RR = "test_retest_regressions."  # what the retest of their remediation still reproduced
 LR = "test_local_runtime."  # the container and browser checks, which only run locally
 IR = ("scripts/isolated_runner.py", "test_integrity_tools.IsolatedRunnerTests")
+# Integrations added beside the 21, by what the tests look at
+XD, XP, XC, XU, XL, XB = (("scripts/integration_registry.py", f"test_integration_registry.{name}Tests") for name in ("Definition", "Pin", "Claim", "Cache", "Command", "BuiltIn"))
+XI = ("scripts/ci.py", "test_integration_registry.ContinuousIntegrationTests")
 
 # (description, target, exact original text, replacement)
 SS, ST = "scripts/secure_start.py", "test_secure_start."
@@ -846,6 +849,55 @@ FAULTS = [
     ("hook: altered hook not noticed", J, "    if hook.read_bytes() != fresh_hook(cache):", "    if False:"),
     ("hook: status without a comparison", J, "    if not cache:\n        print", "    if False:\n        print"),
     ("profile: empty selection of tests accepted", (X[0], AU + "M5Tests"), '    if "testing" in profile and not', "    if False and not"),
+    ("added: any id accepted", XD, 'if not ID.fullmatch(entry["id"]):', "if False:"),
+    ("added: any address accepted", XD, 'if not URL.fullmatch(entry["url"]):', "if False:"),
+    ("added: dots in an address lead elsewhere", XD, r"(?!\.{1,2}(?:/|\Z))", ""),
+    ("added: repository of a built-in one taken", XD, 'core.normalize_url(entry["url"]) in urls or ', ""),
+    ("added: name of a built-in one taken", XD, ' or entry["name"].strip().casefold() in names', ""),
+    ("added: package of a built-in one pinned again", XD, 'if not wrong and (pin["kind"], pin.get("package")) in packages:', "if False:"),
+    ("added: release archive of a built-in one pinned again", XD, 'if not wrong and "archive" in pin and any(', "if False and any("),
+    ("added: any group accepted", XD, 'if entry["category"] not in core.EXPECTED_COUNTS:', "if False:"),
+    ("added: any status accepted", XD, "if entry[field] not in allowed:", "if False:"),
+    ("added: unknown field of an entry accepted", XD, "for name in safe_documents.unknown_fields(entry, ENTRY)]", "for name in ()]"),
+    ("added: unknown field of a pin accepted", XD, "for name in safe_documents.unknown_fields(pin, shape)]", "for name in ()]"),
+    ("added: unknown field of the registry accepted", XD, 'for name in data if name not in ("schema", "description", "integrations")]', "for name in ()]"),
+    ("added: schema not looked at", XD, 'data.get("schema") != SCHEMA or ', ""),
+    ("added: text of several lines accepted", XD, "if not entry[f].isprintable()]", "if False]"),
+    ("added: evidence path may leave the repository", XD, '(not all(map(inside, entry["evidence"])))', "False"),
+    ("added: assessment not checked", XD, "    core._check_assessments(entry, label, add)", "    pass"),
+    ("added: pinned before it is assessed", XD, '    if entry["not_yet_assessed"]:', "    if False:"),
+    ("added: configured without a pin", XD, 'if entry["integration_status"] in core.STAGES[core.STAGES.index("CONFIGURED"):]:', "if False:"),
+    ("added: pinned with an unreviewed license", XD, 'if entry["license_status"] != "REVIEWED" or', "if False or"),
+    ("added: two with the same id, repository or name", XD, "sorted(Counter(values).items()) if n > 1]", "sorted(Counter(values).items()) if n > 2]"),
+    ("added: README not needed", XD, "if not readme.strip():", "if False:"),
+    ("added: inexact pin accepted", XP, "and not re.fullmatch(values[name], pin[name])]", "and False]"),
+    ("added: archive without a hash", XP, ' or not re.fullmatch(r"[0-9a-f]{64}", pin["archive"]["sha256"]):', ":"),
+    ("added: archive from any address", XP, 'elif not ARCHIVE.fullmatch(pin["archive"]["url"]) or', "elif"),
+    ("added: no file to compare a copy by", XP, 'if not pin["files"]:', "if False:"),
+    ("added: file outside the upstream accepted", XP, "if not inside(name) or not re", "if not re"),
+    ("added: locked runtime not looked at", XP, '    if pin["kind"] in RUNTIME:\n        found', "    if False:\n        found"),
+    ("added: Python runtime of another version", XP, 'return [] if wheels.get(pin["package"]) == pin["version"] else', "return [] if True else"),
+    ("added: Node.js runtime of another version", XP, 'found = [] if (main.get("version"), main.get("integrity")) == (pin["version"], pin["integrity"]) else', "found = [] if True else"),
+    ("added: another npm package under the pinned name", XP, """if not str(main.get("resolved")).startswith(f"{NPM_REGISTRY}{pin['package']}/-/"):""", "if False:"),
+    ("added: npm dependency without a strong hash", XP, 'and re.fullmatch(VALUES["integrity"], str(meta.get("integrity"))) and', 'and str(meta.get("integrity")).startswith("sha512-") and'),
+    ("added: npm dependency from elsewhere", XP, ' and str(meta.get("resolved")).startswith(NPM_REGISTRY))]', ")]"),
+    ("added: npm link accepted", XP, ' and not meta.get("link")', ""),
+    ("added: status without evidence", XC, "lambda code, message: found.append((code, message))", "lambda code, message: None"),
+    ("added: evidence counts for another definition", XC, 'if record is not None and record.get("definition") != now]', "if False]"),
+    ("added: pin not part of the definition", XC, '"license_spdx", "pin")}', '"license_spdx")}'),
+    ("added: license not part of the definition", XC, '"category", "license_spdx", "pin")}', '"category", "pin")}'),
+    ("added: locked runtime not part of the definition", XC, "json.dumps([what, runtime], sort_keys=True)", "json.dumps([what, {}], sort_keys=True)"),
+    ("added: fetched although an entry is refused", XU, "    if found := definitions(data, root):\n", "    if False:\n"),
+    ("added: fetched without being named", XU, 'chosen = [name for name in wanted if entries[name]["pin"]]', 'chosen = [name for name in entries if entries[name]["pin"]]'),
+    ("added: evidence for an altered or missing copy", XU, "    if any(results.values()) or any(failed.values()):", "    if False:"),
+    ("added: evidence beyond CONFIGURED", XU, 'last = min(core.STAGES.index(entry["integration_status"]), core.STAGES.index("CONFIGURED"))', 'last = core.STAGES.index(entry["integration_status"])'),
+    ("added: cache inside the repository", XU, "if cache.is_relative_to(root):", "if False:"),
+    ("added: copied file not reported", XU, "return 1 if copied else 0", "return 0"),
+    ("added: unreadable registry taken for an empty one", XL, '        raise core.RegistryUnreadable(f"{REGISTRY}: {exc}") from None', '        return {"schema": SCHEMA, "integrations": []}'),
+    ("added: check ignores what it found", XL, "    if found := problems(data, root):", "    if False:"),
+    ("added: list leaves out the added ones", XL, 'for e in data["integrations"]]\n    return [{', "for e in ()]\n    return [{"),
+    ("added: list calls an added one built in", XB, 'found += [("added", e,', 'found += [("built-in", e,'),
+    ("added: registry not checked in CI", XI, '        check.script("added integrations", "integration_registry.py", "check", "--root", check.candidate)\n', ""),
 ]
 
 

@@ -21,6 +21,8 @@
 | `phase-5-remediation.md` | Written by the implementing agent: what was changed for each finding of the Phase 5 audit, and what is left |
 | `phase-5-changes.json` | Every file, apart from prose, that the Phase 5 remediation changed against the Phase 4 merge, with its hash before and after and the reason. Kept as it was |
 | `phase-6-changes.json` | Every file that differs from `240b780`, the merge that closed out Phase 5, apart from `docs/`, `README.md` and the release report, with the same fields. `tests/test_phase5_changes.py` refuses any other difference |
+| `acceptance/daily-readiness-s1.json`, `acceptance/integration-extensibility.json` | Criteria of two follow-ups of Phase 6, each naming its tests and the planted faults that prove them. They have no evidence record |
+| `evidence/integrations/` | One file for each status of an integration added beside the 21, written by `scripts/integration_registry.py record`. It does not exist while there is none |
 | `phase-6-release.md` | Written by the implementing agent: the checks of the first public preview, criterion by criterion, and what is open |
 | `phase-1-assessment.md` | Written by the implementing agent: Phase 1 against the 15 roadmap criteria, and the owner's manual check |
 | `phase-2-assessment.md` | Written by the implementing agent: Phase 2 against the five roadmap criteria |
