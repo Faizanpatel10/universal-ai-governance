@@ -15,7 +15,8 @@ This file was put here by the framework's scripts/uag.py and is replaced by "upg
 The framework itself is not part of the project. It is a Git checkout of its own, found through the
 environment variable UAG_HOME or else the setting uag.home of this clone, which "install" makes.
 
-Exit code: that of the command, or 2 if the framework is not there.
+Exit code: that of the command, or 2 if the framework is not there. "verify --json" and "status --json" then
+still print one JSON result, with the verdict BLOCKED.
 """
 import sys
 
@@ -37,6 +38,7 @@ if __name__ == "__main__":
     if followed or python != sys.executable or not (sys.flags.isolated and sys.flags.no_site):
         os.execv(python, [python, "-I", "-S", os.path.abspath(__file__)] + sys.argv[1:])
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -59,11 +61,17 @@ def home():
 def main():
     framework = home()
     if framework is None:
-        print("BLOCKED: the Universal AI Governance framework was not found, so nothing was checked.\n"
-              "  1. Clone it once, outside this project. The commit this project uses is in\n"
-              "     governance/instructions/generated.lock.json under setup.framework.\n"
-              "  2. Tell this clone where it is:  git config uag.home /path/to/universal-ai-governance\n"
-              "     or set the environment variable UAG_HOME.", file=sys.stderr)
+        reason = ("the Universal AI Governance framework was not found, so nothing was checked.\n"
+                  "  1. Clone it once, outside this project. The commit this project uses is in\n"
+                  "     governance/instructions/generated.lock.json under setup.framework.\n"
+                  "  2. Tell this clone where it is:  git config uag.home /path/to/universal-ai-governance\n"
+                  "     or set the environment variable UAG_HOME.")
+        # The fields of a refusal by the framework's scripts/uag.py, which accepts a shortened --json as well
+        if sys.argv[1:2] in (["status"], ["verify"]) and any(len(a) > 2 and "--json".startswith(a) for a in sys.argv[2:]):
+            print(json.dumps({"schema": "uag-" + sys.argv[1] + "/1", "scope": "NOT_RUN", "setup": "NOT_CONFIRMED", "verdict": "BLOCKED",
+                              "exit_code": 2, "error": "E_FRAMEWORK: " + reason}, indent=2))
+            return 2
+        print("BLOCKED: " + reason, file=sys.stderr)
         return 2
     return subprocess.run([sys.executable, "-I", "-S", str(framework / "scripts" / "uag.py"), "--project", str(PROJECT)] + sys.argv[1:]).returncode
 

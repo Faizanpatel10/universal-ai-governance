@@ -111,6 +111,12 @@ def detect(project):
     """What the project is, from its files. Nothing is run."""
     files = [f for f in files_in(project) if f.as_posix() != LAUNCHER]
     kinds = {kind: next(str(f) for f in files if f.match(pattern)) for pattern, kind in MARKERS.items() if any(f.match(pattern) for f in files)}
+    # Marker locations are candidates, not a runner configuration or proof of support.
+    components = {}
+    for path in files:
+        for pattern, kind in MARKERS.items():
+            if path.match(pattern):
+                components.setdefault(path.parent.as_posix(), []).append({"kind": kind, "marker": path.as_posix()})
     hints = []
     if any(f.match("playwright.config.*") and len(f.parts) == 1 for f in files):
         hints.append("web-ui: there is a Playwright configuration; the capability 'web-ui' with the tool 'playwright' can use it")
@@ -119,7 +125,7 @@ def detect(project):
             hints.append(f"http-api: {f} can be tested with the capability 'http-api' and the tool 'schemathesis'; it needs the command that starts the API")
     if any(f.suffix == ".csproj" and '"Testcontainers' in (project / f).read_text(encoding="utf-8", errors="replace") for f in files):
         hints.append("service-integration: Testcontainers is used; the capability 'service-integration' needs the images by digest")
-    return {"kinds": kinds, "hints": hints,
+    return {"kinds": kinds, "components": dict(sorted(components.items())), "hints": hints,
             "languages": [name for name, meta in ti.LANGUAGES.items() if any(f.match(p) for f in files for p in meta["files"])],
             "analysed": sorted({enforce.LANGUAGES[f.suffix] for f in files if f.suffix in enforce.LANGUAGES}),
             "workflows": [name for name in workflow_profile.WORKFLOWS if workflow_profile.present(project, name)],

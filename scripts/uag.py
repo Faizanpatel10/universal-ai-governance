@@ -8,9 +8,11 @@
         --merge                                    append a marked block to an existing agent file
         --project-instructions FILE                start governance/instructions/project.md with this text
     uag.py --project DIR check                     is the setup complete, current and valid? runs no tool
+    uag.py --project DIR status [--json]          report selection and local cache presence for all 21 upstreams
     uag.py --project DIR fetch                     download the pinned tools the profile selects, no others, and
                                                    renew an outdated vulnerability database
-    uag.py --project DIR verify [--only NAME ...]  run what the profile selects, and compare the required
+    uag.py --project DIR verify [--only NAME ...] [--verbose] [--json]
+                                                   run what the profile selects, and compare the required
                                                    tests with what was executed; writes nothing to the project
     uag.py --project DIR run NAME ACTION ...       one of the framework's tools on this project
     uag.py --project DIR upgrade [--write]         bring the project to this checkout's version
@@ -42,6 +44,7 @@ if __name__ == "__main__":  # before any other import, so that no file of a proj
     secure_start.isolate()
 
 import argparse
+import json
 import os
 import shlex
 import subprocess
@@ -109,16 +112,23 @@ def carry_out(project, action, plan, write):
 def detect(project, args):
     found = installer.detect(project)
     print("Kind of project:   " + ("; ".join(f"{kind} ({where})" for kind, where in found["kinds"].items()) or "nothing recognised"))
-    print("Test tools fit:    " + (", ".join(found["languages"]) or "none; the framework has test tools for " + ", ".join(ti.LANGUAGES)))
+    print("Test languages detected: " + (", ".join(found["languages"]) or "none; the framework has test tools for " + ", ".join(ti.LANGUAGES)))
     print("Static analysis:   " + (", ".join(found["analysed"]) or "no covered language"))
     print("Workflow in use:   " + (", ".join(found["workflows"]) or "none"))
     print("Agent files there: " + (", ".join(found["agent files"]) or "none"))
     print("Dependencies in:   " + (", ".join(found["dependencies"][:5]) + (" and more" if len(found["dependencies"]) > 5 else "") or "no lock file or container file"))
+    for root, markers in found["components"].items():
+        print(f"Component candidate {root}: " + ", ".join(f"{m['kind']} ({m['marker']})" for m in markers))
+    if len(found["components"]) > 1 or len(found["languages"]) > 1:
+        print("Mixed layout: multiple component roots or test languages detected. "
+              "Detection does not establish runner compatibility or monorepo support. "
+              "Review each component's test setup separately; do not assume root-level verification covers them all.")
     for hint in found["hints"]:
         print(f"Also possible:     {hint}")
     print(f"\nRules and agent files fit every project. Optional checks for this one: --checks {','.join(installer.fitting(found))}")
     if "testing" in installer.fitting(found):
         print("Choose 'testing' only if the tests run with pytest, Mocha or 'dotnet test'; no other test runner is supported.")
+        print("These are candidate checks, not confirmed runners. Check the configuration and actual results before relying on them.")
     return 0
 
 
@@ -175,6 +185,65 @@ def upstreams_for(profile):
     needed |= {ti.RUNNERS[name] for name in testing.get("languages", [])} | {ti.TOOLS[name] for name in testing.get("tools", [])}
     needed |= set(enforcement_results.TOOLS.values()) if "enforcement" in profile else set()
     return sorted(needed | ({"ENF-20"} if "supply_chain" in profile else set()) | ({"ENF-21"} if "ai_evaluation" in profile else set()))
+
+
+def status(project, args):
+    """Describe the installed profile and pinned inventory without running or fetching any upstream."""
+    problems = installer.problems_of(project)
+    setup = ("VALID" if not problems else "NOT_INSTALLED" if problems[0][0] == "E_NOT_INSTALLED" else "INVALID")
+    profile = workflow_profile.load(project)[0] if setup == "VALID" else None
+    needed = set(upstreams_for(profile)) if profile is not None else set()
+    workflows = {meta["id"]: name for name, meta in workflow_profile.WORKFLOWS.items()}
+    manual = {
+        "GOV-03": "Optional hosted documentation lookup; requires separate opt-in.",
+        "ENF-14": "Optional commit hook; separate opt-in and installation.",
+        "ENF-15": "GitHub-hosted or separately configured runner; not installed by UAG.",
+        "ENF-16": "Optional local CI simulation; separate activation.",
+    }
+    tools = []
+    for ident, entry in sorted(upstreams.load_all()["upstreams"].items()):
+        if ident in manual:
+            selection, reason = "MANUAL_OPTIONAL", manual[ident]
+        elif ident == "GOV-05":
+            selection = "INSTRUCTIONS_ONLY" if profile is not None else "NOT_CONFIGURED"
+            reason = "Agent instruction convention; not a runtime check."
+        elif profile is None:
+            selection, reason = "UNKNOWN", "No valid installed profile; selection has not been established."
+        elif ident == "GOV-01":
+            selection = "MANUAL_SELECTED" if profile["superpowers"] else "NOT_SELECTED"
+            reason = "Optional agent plugin; UAG does not install or test agent compliance."
+        elif ident in workflows:
+            selection = "MANUAL_SELECTED" if workflows[ident] in profile["specification_workflows"] else "NOT_SELECTED"
+            reason = "Alternative specification workflow; follow its separate setup instructions."
+        else:
+            selection = "SELECTED" if ident in needed else "NOT_SELECTED"
+            reason = "Needed by the configured checks." if ident in needed else "Not needed by the configured checks."
+        path = args.cache / ident
+        # Presence alone is not pin integrity, installed plugin state or a runnable binary.
+        cache = ("LINK_UNINSPECTED" if path.is_symlink() else
+                 "PRESENT_UNVERIFIED" if path.is_dir() else
+                 "UNEXPECTED_ENTRY" if path.exists() else "MISSING")
+        tools.append({"id": ident, "name": entry["name"], "kind": entry["kind"],
+                      "pin": {key: entry[key] for key in ("version", "ref", "commit") if key in entry},
+                      "selection": selection, "reason": reason, "cache": cache,
+                      "runtime": "NOT_RUN"})
+    data = {"schema": "uag-status/1", "setup": setup,
+            "problems": [{"code": code, "detail": detail} for code, detail in problems],
+            "tools": tools, "runtime_availability": "NOT_CHECKED",
+            "note": "Inventory and cache presence only; no upstream was executed, verified or fetched."}
+    if args.json:
+        print(json.dumps(data, indent=2))
+    else:
+        print(f"Setup: {setup}")
+        for code, detail in problems:
+            print(f"  {code}: {detail}")
+        for tool in tools:
+            pin = ", ".join(tool["pin"].values())
+            print(f"{tool['id']:<8} {tool['name']} ({pin}): {tool['selection']} | {tool['cache']} | {tool['runtime']}")
+            print(f"  {tool['reason']}")
+        print(data["note"])
+        print("Runtime availability: NOT_CHECKED. Use fetch and verify separately for selected checks.")
+    return 0
 
 
 def fetch(project, args):
@@ -255,7 +324,8 @@ def required_tests(project, profile, selected, done, reports):
 
 def verify(project, args):
     profile = ready(project)
-    print("PASS           setup: complete, current and valid")
+    if not args.json:
+        print("PASS           setup: complete, current and valid")
     with tempfile.TemporaryDirectory(prefix="uag-verify-") as tmp:
         reports = Path(os.path.abspath(args.reports)) if args.reports else Path(tmp).resolve()
         selected = tasks(project, profile, args.cache.resolve(), reports)
@@ -273,21 +343,60 @@ def verify(project, args):
         with ThreadPoolExecutor(max_workers=3) as pool:
             done = dict(zip(chosen, pool.map(one, chosen.values())))
         required = required_tests(project, profile, selected, done, reports)
-    for name, (verdict, output) in done.items():
-        print(f"{verdict:<14} {name}")
-        if verdict != "PASS":
-            print("\n".join(f"    {line}" for line in output.strip().splitlines()[-12:]))
-    if required:
-        print(f"{required[0]:<14} required tests: {required[1]}")
-        print("".join(f"    {line}\n" for line in required[2]), end="")
     left = [n for n in selected if n not in chosen]
-    if left:
-        print(f"{'NOT_RUN':<14} {', '.join(left)}")
     found = [verdict for verdict, _ in done.values()]
     overall = next((v for v in WORST if v in [*found, *([required[0]] if required else [])]), "PASS")
-    scope = "only the setup was checked, because the profile selects no check" if not selected else f"{found.count('PASS')} of {len(selected)} selected checks passed"
-    print(f"{overall}: {scope}" + ("" if overall != "PASS" or not left else "; the others were not run"))
-    return {v: k for k, v in VERDICTS.items()}[overall]
+    code = {v: k for k, v in VERDICTS.items()}[overall]
+    scope = "SETUP_ONLY" if not selected else "PARTIAL" if left else "ALL_SELECTED"
+    # Keep the established exit-code contract; separately report the project-check coverage.
+    if overall != "PASS":
+        coverage = overall
+    elif not selected:
+        coverage = "NOT_RUN"
+    elif left or ("NOT_APPLICABLE" in found and "PASS" in found):
+        coverage = "PARTIAL"
+    elif found and all(v == "NOT_APPLICABLE" for v in found):
+        coverage = "NOT_APPLICABLE"
+    else:
+        coverage = "PASS"
+    checks = []
+    for name in selected:
+        verdict, output = done.get(name, ("NOT_RUN", ""))
+        entry = {"name": name, "verdict": verdict}
+        if verdict not in ("PASS", "NOT_RUN"):
+            lines = output.rstrip().splitlines()  # blank lines at the end would push the reason out of the last 12
+            entry["diagnostics"] = output.splitlines() if args.verbose else lines[-12:]
+            entry["diagnostics_truncated"] = not args.verbose and len(lines) > 12
+        checks.append(entry)
+    comparison = None if required is None else {"verdict": required[0], "summary": required[1], "details": required[2]}
+    if args.json:
+        print(json.dumps({"schema": "uag-verify/1", "setup": "PASS", "scope": scope,
+                          "verdict": overall, "checks_verdict": coverage, "exit_code": code,
+                          "counts": {v: sum(c["verdict"] == v for c in checks)
+                                     for v in (*VERDICTS.values(), "NOT_RUN")},
+                          "checks": checks, "required_tests": comparison}, indent=2))
+    else:
+        for entry in checks:
+            if entry["verdict"] == "NOT_RUN":
+                continue
+            print(f"{entry['verdict']:<14} {entry['name']}")
+            if "diagnostics" in entry:
+                if entry["diagnostics_truncated"]:
+                    print("    [showing last 12 lines; use --verbose for complete captured output]")
+                for line in entry["diagnostics"]:
+                    print(f"    {line}")
+        if required:
+            print(f"{required[0]:<14} required tests: {required[1]}")
+            print("".join(f"    {line}\n" for line in required[2]), end="")
+        if left:
+            print(f"{'NOT_RUN':<14} {', '.join(left)}")
+        print(f"Scope: {scope}; a successful result is limited to the checks that ran.")
+        print(f"Project-check coverage: {coverage}")
+        if not selected:
+            print("No project checks executed.")
+        summary = "only the setup was checked, because the profile selects no check" if not selected else f"{found.count('PASS')} of {len(selected)} selected checks passed"
+        print(f"{overall}: {summary}" + ("" if overall != "PASS" or not left else "; the others were not run"))
+    return code
 
 
 def run(project, args):
@@ -321,7 +430,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 2)[2], formatter_class=argparse.RawDescriptionHelpFormatter, usage="uag.py [--project DIR] COMMAND ...")
     parser.add_argument("--project", default=".", type=Path)
     sub = parser.add_subparsers(dest="name", required=True, metavar="COMMAND")
-    commands = {f.__name__: sub.add_parser(f.__name__) for f in (detect, install, check, fetch, verify, run, upgrade, rollback, uninstall, command)}
+    commands = {f.__name__: sub.add_parser(f.__name__) for f in (detect, install, check, status, fetch, verify, run, upgrade, rollback, uninstall, command)}
     for name in ("install", "upgrade", "rollback", "uninstall"):
         commands[name].add_argument("--write", action="store_true", help="do it; without this only the plan is printed")
     for name in ("install", "upgrade"):
@@ -329,8 +438,11 @@ def main(argv=None):
     commands["install"].add_argument("--checks", type=names(installer.CHECKS), default=[], help=f"optional checks: {', '.join(installer.CHECKS)}")
     commands["install"].add_argument("--merge", action="store_true", help="append a block to an existing AGENTS.md, CLAUDE.md or GEMINI.md")
     commands["install"].add_argument("--project-instructions", type=Path)
-    for name in ("fetch", "verify", "run"):
+    for name in ("status", "fetch", "verify", "run"):
         commands[name].add_argument("--cache", type=Path, default=default_cache())
+    for name in ("status", "verify"):
+        commands[name].add_argument("--json", action="store_true", help="print one machine-readable result")
+    commands["verify"].add_argument("--verbose", action="store_true", help="include complete captured diagnostics of non-passing checks")
     commands["verify"].add_argument("--only", nargs="+", metavar="NAME", help="some of the selected checks; the others are listed as NOT_RUN")
     commands["verify"].add_argument("--reports", type=Path, help="keep the tools' reports in this directory")
     commands["run"].add_argument("tool", choices=TOOLS)
@@ -344,11 +456,18 @@ def main(argv=None):
             return command(args)
         return globals()[args.name](installer.project_root(args.project), args)
     except Refused as exc:
-        print(f"REFUSED\n  {exc.args[0]}: {exc.args[1]}")
-        return 2 if exc.args[0] == "E_FRAMEWORK" else 1
+        code, reason = (2 if exc.args[0] == "E_FRAMEWORK" else 1), f"{exc.args[0]}: {exc.args[1]}"
+        result = "REFUSED"
     except (ai.Unusable, upstreams.Unusable, ti.Blocked, OSError) as exc:
-        print(f"BLOCKED\n  {exc}")
-        return 2
+        code, reason, result = 2, str(exc), "BLOCKED"
+    if getattr(args, "json", False):
+        print(json.dumps({"schema": f"uag-{args.name}/1",
+                          "scope": "NOT_RUN" if result == "REFUSED" else "INCOMPLETE",
+                          "setup": "NOT_CONFIRMED", "verdict": "BLOCKED" if code == 2 else "FAIL",
+                          "exit_code": code, "error": reason}, indent=2))
+    else:
+        print(f"{result}\n  {reason}")
+    return code
 
 
 if __name__ == "__main__":

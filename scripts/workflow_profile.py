@@ -132,6 +132,11 @@ def check(project):
 def ownership(workflow, superpowers=True):
     """{step: owner} for a selected workflow (or None)."""
     owners = {**OWNERS[workflow], **UAG}
+    if not superpowers:
+        owners["completion claims"] = "UAG check_completion.py"
+        if workflow is None:
+            owners["planning"] = "agent, under governance/RULES.md"
+            owners["task tracking"] = "agent, following the plan and governance/RULES.md"
     for step, skill in SUPERPOWERS.items():
         owners[step] = skill if superpowers else "agent, under governance/RULES.md"
     return {step: owners[step] for step in STEPS}

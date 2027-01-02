@@ -2,7 +2,7 @@
 
 ## From a requirement to an accepted claim
 
-A whole run in a new project, on Linux x86-64 with CPython 3.14. The output was taken from a run on 2027-01-01; local paths are replaced and long lists shortened.
+A whole run in a new project, on Linux x86-64 with CPython 3.14. The output was taken from a run on 2027-01-02, that of `fetch` from one on 2027-01-01; local paths are replaced and long lists shortened.
 
 The project has one function and three tests:
 
@@ -43,10 +43,14 @@ A `pyproject.toml` with `pythonpath = ["."]` for pytest, and everything committe
 ```console
 $ python3 -I -S ~/universal-ai-governance/scripts/uag.py detect
 Kind of project:   Python package (pyproject.toml)
-Test tools fit:    python
+Test languages detected: python
 Static analysis:   Python
 ...
+Component candidate .: Python package (pyproject.toml)
+
 Rules and agent files fit every project. Optional checks for this one: --checks testing,enforcement
+Choose 'testing' only if the tests run with pytest, Mocha or 'dotnet test'; no other test runner is supported.
+These are candidate checks, not confirmed runners. Check the configuration and actual results before relying on them.
 
 $ python3 -I -S ~/universal-ai-governance/scripts/uag.py install --checks testing,enforcement --write
 create AGENTS.md
@@ -70,9 +74,12 @@ BLOCKED        tests python
     BLOCKED tests
       E_TOOL_UNAVAILABLE: TEST-10 is unavailable: MISSING: not fetched (run upstreams.py fetch)
 ...
+Scope: ALL_SELECTED; a successful result is limited to the checks that ran.
+Project-check coverage: BLOCKED
 BLOCKED: 0 of 2 selected checks passed
 
 $ python3 -I -S governance/uag.py fetch
+...
 VERIFIED ENF-17 Conftest 0.71.1 at 8f7ac015cb51 (2 pinned files)
 VERIFIED ENF-18 Semgrep 1.190.0 at 59a2f3607a3f (7 pinned files)
 VERIFIED ENF-19 Gitleaks 8.30.1 at 83d9cd684c87 (2 pinned files)
@@ -82,6 +89,8 @@ $ python3 -I -S governance/uag.py verify
 PASS           setup: complete, current and valid
 PASS           tests python
 PASS           enforcement
+Scope: ALL_SELECTED; a successful result is limited to the checks that ran.
+Project-check coverage: PASS
 PASS: 2 of 2 selected checks passed
 ```
 

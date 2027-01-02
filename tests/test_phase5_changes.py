@@ -2,7 +2,8 @@
 
 The name of this file is historical: it held the remediation of the Phase 5 audit to its list, against the Phase 4
 merge. That remediation, its list and the record of its merge are in 240b780, where Phase 6 starts, so the rule now
-holds against that commit: verification/phase-6-changes.json names each file that differs, with its hash before and
+holds against that commit: verification/phase-6-changes.json names each file that differs, including the daily-use
+readiness follow-up, with its hash before and
 after and the reason. Any other difference fails, and so does a further change of a listed file. The hash of the list
 stands here, so an edit of the list is noticed too. Nothing here shows who approved it.
 test_verify_phase3b.py tests that rule of Phase 3B on the merge it was written for.
@@ -22,7 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 BASE = "ea7bd16b16825c952a6f06e279470c0da2286ed5"  # the Phase 4 merge, which the auditor examined; test_secure_start.py uses it
 BASELINE = "240b780d9b1f26f6af973208274b2269911c2b8a"  # the merge that closed out Phase 5; documented changes are counted from it
 LIST = "verification/phase-6-changes.json"
-LIST_SHA256 = "89530402ee30a263a357cc4063843db20834e2949ae0c725a5c7578e4eeadfe8"
+LIST_SHA256 = "2b40ab7bd89b10ffb00de087c4fd451950522b225567fec93fe753fd515be835"
 # The Markdown in docs/, and these files by their exact name: the README, the report of this phase, the list and this file.
 # Everything else that Git knows, or would add, is compared.
 NOT_COMPARED = ("README.md", "verification/phase-6-release.md", LIST, "tests/test_phase5_changes.py")
@@ -66,7 +67,9 @@ class DocumentedChangesTests(unittest.TestCase):
             shutil.copytree(ROOT, root, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
             verifier, criteria, program, workflow = "scripts/verify_phase3a.py", "verification/acceptance/phase-3b.json", "scripts/ci.py", ".github/workflows/governance.yml"
             listed, earlier = "THIRD_PARTY_NOTICES.md", "verification/phase-5-changes.json"
-            for name in (verifier, criteria, program, workflow, earlier, listed, "tests/test_ci.py"):
+            readiness = ("scripts/installer.py", "scripts/uag.py", "scripts/workflow_profile.py",
+                         "tests/test_uag.py", "tests/test_workflow_profile.py")
+            for name in (verifier, criteria, program, workflow, earlier, listed, *readiness, "tests/test_ci.py"):
                 path = root / name
                 kept = path.read_bytes()
                 path.write_bytes(kept + b"\n")
